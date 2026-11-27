@@ -16,7 +16,11 @@ import {
 } from "./coordinateMapAStarAdapter.js"
 import { AStarSearchService } from "../aStarSearch/aStarSearch.js"
 import type { AStarGraph } from "../aStarSearch/aStarGraph.js"
-import type { BattleSquaddieId } from "../squaddie/inBattle/battleSquaddieId.js"
+import {
+    type BattleSquaddieId,
+    BattleSquaddieIdService,
+    battleSquaddieIdSchema,
+} from "../squaddie/inBattle/battleSquaddieId.js"
 import { SquaddieIdConverterService } from "../squaddie/idConverterService.js"
 
 export type OffsetMaybeOffmapCoordinate = {
@@ -38,11 +42,6 @@ export interface CoordinateMap {
     coordinateBySquaddie: Map<string, OffsetMaybeOffmapCoordinate>
     coordinatesSquaddiesCannotStopOn: Set<string>
 }
-
-const battleSquaddieIdSchema = z.object({
-    inBattleSquaddieId: z.number(),
-    outOfBattleSquaddieId: z.string(),
-})
 
 const coordinateSchema = z.object({
     row: z.number(),
@@ -94,10 +93,7 @@ export const CoordinateMapService = {
         coordinate,
     }: {
         map: CoordinateMap
-        squaddieId: {
-            outOfBattleSquaddieId: string
-            inBattleSquaddieId: number
-        }
+        squaddieId: BattleSquaddieId
         coordinate: OffsetMaybeOffmapCoordinate
     }): CoordinateMap => {
         const copyMap = cloneCoordinateMap(map)
@@ -149,10 +145,7 @@ export const CoordinateMapService = {
         squaddieId,
     }: {
         map: CoordinateMap
-        squaddieId: {
-            outOfBattleSquaddieId: string
-            inBattleSquaddieId: number
-        }
+        squaddieId: BattleSquaddieId
     }): OffsetMaybeOffmapCoordinate | undefined {
         return map.coordinateBySquaddie.get(
             SquaddieIdConverterService.squaddieIdToKey(squaddieId)
@@ -175,10 +168,7 @@ export const CoordinateMapService = {
         squaddieId,
     }: {
         map: CoordinateMap
-        squaddieId: {
-            outOfBattleSquaddieId: string
-            inBattleSquaddieId: number
-        }
+        squaddieId: BattleSquaddieId
     }): CoordinateMap => {
         const squaddieKey =
             SquaddieIdConverterService.squaddieIdToKey(squaddieId)
@@ -200,10 +190,7 @@ export const CoordinateMapService = {
     getAllSquaddieCoordinatesOnMap: (
         map: CoordinateMap
     ): {
-        squaddieId: {
-            outOfBattleSquaddieId: string
-            inBattleSquaddieId: number
-        }
+        squaddieId: BattleSquaddieId
         coordinate: OffsetMaybeOffmapCoordinate
     }[] => {
         let squaddieCoordinateInfo = []
@@ -373,10 +360,11 @@ export const CoordinateMapService = {
             CoordinateMapService.getAllSquaddieCoordinatesOnMap(map)
         for (const info of allSquaddies) {
             if (
-                info.squaddieId.inBattleSquaddieId ===
-                    squaddieId?.inBattleSquaddieId &&
-                info.squaddieId.outOfBattleSquaddieId ===
-                    squaddieId.outOfBattleSquaddieId
+                squaddieId != undefined &&
+                BattleSquaddieIdService.isSameSquaddie(
+                    info.squaddieId,
+                    squaddieId
+                )
             )
                 continue
             if (

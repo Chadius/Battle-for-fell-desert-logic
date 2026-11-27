@@ -11,10 +11,8 @@ import { MissionObjectiveCriteriaService } from "../../missionObjectiveCriteria.
 import { MissionStateService } from "../../missionState.js"
 import { MissionManager } from "../../missionManager.js"
 import type { SerializedInMissionSummary } from "../../inMissionSummary.js"
-import {
-    type BattleSquaddieId,
-    InBattleSquaddieService,
-} from "../../../squaddie/inBattle/inBattleSquaddie.js"
+import type { BattleSquaddieId } from "../../../squaddie/inBattle/battleSquaddieId.js"
+import { InBattleSquaddieService } from "../../../squaddie/inBattle/inBattleSquaddie.js"
 import { AttributeScore } from "../../../proficiency/attributeScore.js"
 
 describe("InMissionSummary", () => {

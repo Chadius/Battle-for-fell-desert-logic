@@ -1,3 +1,4 @@
+import type { BattleSquaddieId } from "../../squaddie/inBattle/battleSquaddieId.js"
 import { z } from "zod"
 import type {
     MissionTurnHistoryEntry,
@@ -158,10 +159,7 @@ export const MissionHistoryService = {
     }: {
         history: MissionHistory
         turnNumber: number
-        squaddieId: {
-            inBattleSquaddieId: number
-            outOfBattleSquaddieId: string
-        }
+        squaddieId: BattleSquaddieId
     }): SquaddieTurnActionRecord[] | undefined => {
         throwIfHistoryIsUndefined(history, "getActionsBySquaddieInTurn")
 

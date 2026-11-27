@@ -32,7 +32,7 @@ import type { OffsetCoordinate } from "./offsetCoordinate.js"
 import { SquaddieAffiliation } from "../affiliation/affiliation.js"
 import { OutOfBattleSquaddieTestSetup } from "../testUtils/outOfBattleSquaddieTestSetup.js"
 import type { OutOfBattleSquaddieManager } from "../squaddie/outOfBattle/outOfBattleSquaddieManager.js"
-import type { BattleSquaddieId } from "../squaddie/inBattle/inBattleSquaddie.js"
+import type { BattleSquaddieId } from "../squaddie/inBattle/battleSquaddieId.js"
 
 describe("coordinateMapAStarAdapter", () => {
     let manager: InBattleSquaddieManager

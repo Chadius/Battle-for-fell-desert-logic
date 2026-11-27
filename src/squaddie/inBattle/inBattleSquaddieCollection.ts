@@ -1,6 +1,6 @@
 import { z } from "zod"
+import type { BattleSquaddieId } from "./battleSquaddieId.js"
 import {
-    type BattleSquaddieId,
     type InBattleSquaddie,
     InBattleSquaddieService,
     serializedInBattleSquaddieSchema,

@@ -1,5 +1,8 @@
 import { z } from "zod"
-import type { BattleSquaddieId } from "../squaddie/inBattle/battleSquaddieId.js"
+import {
+    type BattleSquaddieId,
+    battleSquaddieIdSchema,
+} from "../squaddie/inBattle/battleSquaddieId.js"
 
 export interface DeployedCampaignSquaddie {
     campaignSquaddieId: string
@@ -8,10 +11,7 @@ export interface DeployedCampaignSquaddie {
 
 export const deployedCampaignSquaddieSchema = z.object({
     campaignSquaddieId: z.string().min(1),
-    battleSquaddieId: z.object({
-        inBattleSquaddieId: z.number(),
-        outOfBattleSquaddieId: z.string().min(1),
-    }),
+    battleSquaddieId: battleSquaddieIdSchema,
 })
 
 export type SerializedDeployedCampaignSquaddie = z.infer<

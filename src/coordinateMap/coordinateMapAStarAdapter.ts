@@ -298,29 +298,12 @@ export class CoordinateMapAStarAdapter
 
     private getLocationsWithSquaddiesCannotStopOn() {
         if (this.searchLimits?.stopOnSquaddies) return []
-        const allSquaddieInfoOnMap =
-            CoordinateMapService.getAllSquaddieCoordinatesOnMap(
-                this.map
-            ).filter(
-                (info) =>
-                    info.coordinate.row != undefined &&
-                    info.coordinate.col != undefined
-            )
-
-        if (this.searchLimits?.squaddieId == undefined)
-            return allSquaddieInfoOnMap
-
         return CoordinateMapService.getAllSquaddieCoordinatesOnMap(
             this.map
         ).filter(
             (info) =>
-                this.searchLimits?.squaddieId == undefined ||
-                !(
-                    info.squaddieId.inBattleSquaddieId ==
-                        this.searchLimits?.squaddieId?.inBattleSquaddieId &&
-                    info.squaddieId.outOfBattleSquaddieId ==
-                        this.searchLimits?.squaddieId?.outOfBattleSquaddieId
-                )
+                info.coordinate.row != undefined &&
+                info.coordinate.col != undefined
         )
     }
 
@@ -346,14 +329,6 @@ export class CoordinateMapAStarAdapter
                 conditionType: SquaddieConditionType.ELUSIVE,
             })
         if (elusiveCondition > 0) return defaultValue
-
-        if (
-            squaddieIdInfo.inBattleSquaddieId ==
-                this.searchLimits.squaddieId.inBattleSquaddieId &&
-            squaddieIdInfo.outOfBattleSquaddieId ==
-                this.searchLimits.squaddieId.outOfBattleSquaddieId
-        )
-            return defaultValue
 
         const squaddieInfo =
             this.inBattleSquaddieManager?.getSquaddie(squaddieIdInfo)

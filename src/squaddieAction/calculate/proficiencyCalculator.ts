@@ -18,10 +18,7 @@ export const ProficiencyCalculator = {
         squaddieAction,
         inBattleSquaddieManager,
     }: {
-        actor: {
-            inBattleSquaddieId: number
-            outOfBattleSquaddieId: string
-        }
+        actor: BattleSquaddieId
         squaddieAction: SquaddieAction
         inBattleSquaddieManager: InBattleSquaddieManager
     }): number => {

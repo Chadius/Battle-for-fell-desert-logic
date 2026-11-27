@@ -19,7 +19,10 @@ import {
     CoordinateCalculator,
     CoordinateDirection,
 } from "../../../coordinateMap/coordinateCalculator.js"
-import type { BattleSquaddieId } from "../../../squaddie/inBattle/battleSquaddieId.js"
+import {
+    type BattleSquaddieId,
+    BattleSquaddieIdService,
+} from "../../../squaddie/inBattle/battleSquaddieId.js"
 
 export interface AoeCoverage {
     affectedCoordinates: OffsetCoordinate[]
@@ -487,9 +490,7 @@ const filterByAffiliation = ({
             .affiliation
 
     return candidates.filter((candidate) => {
-        const isSelf =
-            candidate.inBattleSquaddieId === actor.inBattleSquaddieId &&
-            candidate.outOfBattleSquaddieId === actor.outOfBattleSquaddieId
+        const isSelf = BattleSquaddieIdService.isSameSquaddie(candidate, actor)
 
         if (isSelf) return affiliationRelationship.self
 

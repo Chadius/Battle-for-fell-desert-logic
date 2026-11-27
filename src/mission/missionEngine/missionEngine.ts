@@ -1926,11 +1926,7 @@ export class MissionEngine {
             return { isValid: true }
         }
 
-        const actorKey = SquaddieIdConverterService.squaddieIdToKey(actor)
-        if (
-            SquaddieIdConverterService.squaddieIdToKey(squaddieMidTurnId) ===
-            actorKey
-        ) {
+        if (BattleSquaddieIdService.isSameSquaddie(squaddieMidTurnId, actor)) {
             return { isValid: true }
         }
 

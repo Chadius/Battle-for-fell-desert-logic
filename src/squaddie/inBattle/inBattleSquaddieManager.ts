@@ -6,7 +6,8 @@ import {
 import type { OutOfBattleSquaddieManager } from "../outOfBattle/outOfBattleSquaddieManager.js"
 import type { OutOfBattleSquaddie } from "../outOfBattle/outOfBattleSquaddie.js"
 import type { OutOfBattleSquaddieAttributeSheet } from "../outOfBattle/outOfBattleSquaddieAttributeSheet.js"
-import type { BattleSquaddieId, InBattleSquaddie } from "./inBattleSquaddie.js"
+import type { BattleSquaddieId } from "./battleSquaddieId.js"
+import type { InBattleSquaddie } from "./inBattleSquaddie.js"
 import type { AttributeScoreType } from "../../proficiency/attributeScore.js"
 import {
     type SquaddieCondition,

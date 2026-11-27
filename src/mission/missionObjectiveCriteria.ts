@@ -3,7 +3,10 @@ import type { EnumLike } from "../enum.js"
 import type { TSquaddieAffiliation } from "../affiliation/affiliation.js"
 import { SquaddieIdConverterService } from "../squaddie/idConverterService.js"
 import { InBattleSquaddieManager } from "../squaddie/inBattle/inBattleSquaddieManager.js"
-import type { BattleSquaddieId } from "../squaddie/inBattle/battleSquaddieId.js"
+import {
+    type BattleSquaddieId,
+    battleSquaddieIdSchema,
+} from "../squaddie/inBattle/battleSquaddieId.js"
 import { SquaddieConditionService } from "../proficiency/squaddieCondition.js"
 import type { SquaddieActionResult } from "../squaddieAction/calculate/result/squaddieActionResult.js"
 import type { ActionResult } from "./actionResult.js"
@@ -62,28 +65,23 @@ export type MissionObjectiveCriteria =
     | PhaseReachedCriteria
     | ArmyLeaderDefeatedCriteria
 
-const serializedBattleSquaddieIdSchema = z.object({
-    inBattleSquaddieId: z.number(),
-    outOfBattleSquaddieId: z.string().min(1),
-})
-
 const allSquaddiesDefeatedCriteriaSchema = z.object({
     type: z.literal(MissionObjectiveCriteriaType.ALL_SQUADDIES_DEFEATED),
     affiliations: z.array(z.string()).optional(),
     outOfBattleSquaddieIds: z.array(z.string()).optional(),
-    battleSquaddieIds: z.array(serializedBattleSquaddieIdSchema).optional(),
+    battleSquaddieIds: z.array(battleSquaddieIdSchema).optional(),
 })
 
 const specificSquaddiesInjuredCriteriaSchema = z.object({
     type: z.literal(MissionObjectiveCriteriaType.SPECIFIC_SQUADDIES_INJURED),
     outOfBattleSquaddieIds: z.array(z.string()).optional(),
-    battleSquaddieIds: z.array(serializedBattleSquaddieIdSchema).optional(),
+    battleSquaddieIds: z.array(battleSquaddieIdSchema).optional(),
 })
 
 const specificSquaddiesDefeatedCriteriaSchema = z.object({
     type: z.literal(MissionObjectiveCriteriaType.SPECIFIC_SQUADDIES_DEFEATED),
     outOfBattleSquaddieIds: z.array(z.string()).optional(),
-    battleSquaddieIds: z.array(serializedBattleSquaddieIdSchema).optional(),
+    battleSquaddieIds: z.array(battleSquaddieIdSchema).optional(),
 })
 
 const phaseReachedCriteriaSchema = z.object({
@@ -312,10 +310,7 @@ export const MissionObjectiveCriteriaService = {
         type: string
         affiliations?: string[]
         outOfBattleSquaddieIds?: string[]
-        battleSquaddieIds?: {
-            inBattleSquaddieId: number
-            outOfBattleSquaddieId: string
-        }[]
+        battleSquaddieIds?: BattleSquaddieId[]
         turnCount?: number
         missionAffiliationTurn?: string
     }): MissionObjectiveCriteria => {

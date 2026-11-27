@@ -1,3 +1,4 @@
+import type { BattleSquaddieId } from "../../squaddie/inBattle/battleSquaddieId.js"
 import type { InBattleSquaddieManager } from "../../squaddie/inBattle/inBattleSquaddieManager.js"
 import type { CoordinateMapCollectionManager } from "../../coordinateMap/coordinateMapManager.js"
 import type { SquaddieAction } from "../squaddieAction.js"
@@ -31,9 +32,9 @@ export const SneakAttackCalculator = {
         inBattleSquaddieManager,
         map,
     }: {
-        actor: { inBattleSquaddieId: number; outOfBattleSquaddieId: string }
+        actor: BattleSquaddieId
         actorPassiveSneakAttack: number
-        target: { inBattleSquaddieId: number; outOfBattleSquaddieId: string }
+        target: BattleSquaddieId
         squaddieAction: SquaddieAction
         damageEffect: SquaddieActionEffect["damage"] | undefined
         degreeOfSuccess: TDegreeOfSuccess
@@ -66,8 +67,8 @@ const isVulnerable = ({
     inBattleSquaddieManager,
     map,
 }: {
-    actor: { inBattleSquaddieId: number; outOfBattleSquaddieId: string }
-    target: { inBattleSquaddieId: number; outOfBattleSquaddieId: string }
+    actor: BattleSquaddieId
+    target: BattleSquaddieId
     inBattleSquaddieManager: InBattleSquaddieManager
     map?: { mapId: string; manager: CoordinateMapCollectionManager }
 }): boolean => {

@@ -17,6 +17,7 @@ import { SquaddieIdConverterService } from "../../squaddie/idConverterService.js
 import {
     type BattleSquaddieId,
     BattleSquaddieIdService,
+    battleSquaddieIdSchema,
 } from "../../squaddie/inBattle/battleSquaddieId.js"
 import {
     type MissionStatistics,
@@ -43,12 +44,7 @@ export type SerializedSquaddieTurnActionRecord = Omit<
 export const squaddieTurnActionRecordSchema = z.object({
     action: z.object({ id: z.string() }),
     results: z.array(squaddieActionResultSchema),
-    actor: z
-        .object({
-            inBattleSquaddieId: z.number(),
-            outOfBattleSquaddieId: z.string(),
-        })
-        .optional(),
+    actor: battleSquaddieIdSchema.optional(),
     sequenceNumber: z.number().optional(),
     missionStatisticsChange: missionStatisticsSchema.optional(),
 })

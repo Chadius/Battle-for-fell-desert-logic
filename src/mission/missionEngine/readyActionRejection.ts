@@ -1,5 +1,5 @@
 import type { EnumLike } from "../../enum.js"
-import type { BattleSquaddieId } from "../../squaddie/inBattle/inBattleSquaddie.js"
+import type { BattleSquaddieId } from "../../squaddie/inBattle/battleSquaddieId.js"
 import type { SquaddieActionRejection } from "../../squaddieAction/calculate/validity/squaddieActionRejection.js"
 
 export interface ReadyActionAnotherSquaddieHasReadiedActionRejection {

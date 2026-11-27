@@ -18,10 +18,8 @@ import {
     ActionRangeService,
     type TActionRange,
 } from "../../actionRange.js"
-import type {
-    BattleSquaddieId,
-    InBattleSquaddie,
-} from "../../../squaddie/inBattle/inBattleSquaddie.js"
+import type { BattleSquaddieId } from "../../../squaddie/inBattle/battleSquaddieId.js"
+import type { InBattleSquaddie } from "../../../squaddie/inBattle/inBattleSquaddie.js"
 import type { OutOfBattleSquaddie } from "../../../squaddie/outOfBattle/outOfBattleSquaddie.js"
 import type { OutOfBattleSquaddieAttributeSheet } from "../../../squaddie/outOfBattle/outOfBattleSquaddieAttributeSheet.js"
 import { ProficiencyLevelConst } from "../../../proficiency/proficiencyLevel.js"
@@ -111,14 +109,8 @@ export const SquaddieActionResultCalculator = {
             coordinateMapCollectionManager?: CoordinateMapCollectionManager
         }
         degreeOfSuccess: TDegreeOfSuccess
-        actor: {
-            inBattleSquaddieId: number
-            outOfBattleSquaddieId: string
-        }
-        targets: {
-            inBattleSquaddieId: number
-            outOfBattleSquaddieId: string
-        }[]
+        actor: BattleSquaddieId
+        targets: BattleSquaddieId[]
         action: {
             id: string
             decisions?: SquaddieActionDecisions
@@ -261,14 +253,8 @@ export const SquaddieActionResultCalculator = {
             squaddieActionManager: SquaddieActionManager
             coordinateMapCollectionManager?: CoordinateMapCollectionManager
         }
-        actor: {
-            inBattleSquaddieId: number
-            outOfBattleSquaddieId: string
-        }
-        targets: {
-            inBattleSquaddieId: number
-            outOfBattleSquaddieId: string
-        }[]
+        actor: BattleSquaddieId
+        targets: BattleSquaddieId[]
         action: {
             id: string
             decisions?: SquaddieActionDecisions
@@ -358,14 +344,8 @@ export const SquaddieActionResultCalculator = {
         inBattleSquaddieManager,
         map,
     }: {
-        actor: {
-            inBattleSquaddieId: number
-            outOfBattleSquaddieId: string
-        }
-        targets: {
-            inBattleSquaddieId: number
-            outOfBattleSquaddieId: string
-        }[]
+        actor: BattleSquaddieId
+        targets: BattleSquaddieId[]
         action: {
             id: string
             manager: SquaddieActionManager
@@ -1614,14 +1594,8 @@ const computeModifierBreakdown = ({
     inBattleSquaddieManager,
     map,
 }: {
-    actor: {
-        inBattleSquaddieId: number
-        outOfBattleSquaddieId: string
-    }
-    target: {
-        inBattleSquaddieId: number
-        outOfBattleSquaddieId: string
-    }
+    actor: BattleSquaddieId
+    target: BattleSquaddieId
     action: {
         id: string
         manager: SquaddieActionManager
@@ -1738,13 +1712,13 @@ const calculateActionResultsWithoutRolls = ({
     action,
     map,
 }: {
-    targets: { inBattleSquaddieId: number; outOfBattleSquaddieId: string }[]
+    targets: BattleSquaddieId[]
     managers: {
         inBattleSquaddieManager: InBattleSquaddieManager
         squaddieActionManager: SquaddieActionManager
         coordinateMapCollectionManager?: CoordinateMapCollectionManager
     }
-    actor: { inBattleSquaddieId: number; outOfBattleSquaddieId: string }
+    actor: BattleSquaddieId
     action: { id: string; decisions?: SquaddieActionDecisions }
     map?: {
         mapId: string
@@ -1797,13 +1771,13 @@ const calculateWithTargetRolls = ({
     map,
     challengeModifierSetting,
 }: {
-    targets: { inBattleSquaddieId: number; outOfBattleSquaddieId: string }[]
+    targets: BattleSquaddieId[]
     managers: {
         inBattleSquaddieManager: InBattleSquaddieManager
         squaddieActionManager: SquaddieActionManager
         coordinateMapCollectionManager?: CoordinateMapCollectionManager
     }
-    actor: { inBattleSquaddieId: number; outOfBattleSquaddieId: string }
+    actor: BattleSquaddieId
     action: { id: string; decisions?: SquaddieActionDecisions }
     rollGenerator: RollGenerator
     map?: { mapId: string }
@@ -1954,7 +1928,7 @@ const calculateWithActorRoll = ({
     map,
     challengeModifierSetting,
 }: {
-    actor: { inBattleSquaddieId: number; outOfBattleSquaddieId: string }
+    actor: BattleSquaddieId
     squaddieAction: SquaddieAction
     managers: {
         inBattleSquaddieManager: InBattleSquaddieManager
@@ -1962,7 +1936,7 @@ const calculateWithActorRoll = ({
         coordinateMapCollectionManager?: CoordinateMapCollectionManager
     }
     rollGenerator: RollGenerator
-    targets: { inBattleSquaddieId: number; outOfBattleSquaddieId: string }[]
+    targets: BattleSquaddieId[]
     action: { id: string; decisions?: SquaddieActionDecisions }
     map: { mapId: string } | undefined
     challengeModifierSetting?: ChallengeModifierSetting
@@ -2129,7 +2103,7 @@ const calculateAllTargetEffects = ({
     actorSquaddie,
     coordinateMap,
 }: {
-    targets: { inBattleSquaddieId: number; outOfBattleSquaddieId: string }[]
+    targets: BattleSquaddieId[]
     squaddieAction: SquaddieAction
     degreeOfSuccess: TDegreeOfSuccess
     scatterDestinations: Map<string, OffsetCoordinate | undefined>

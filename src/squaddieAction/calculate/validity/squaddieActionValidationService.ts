@@ -1,3 +1,4 @@
+import { BattleSquaddieIdService } from "../../../squaddie/inBattle/battleSquaddieId.js"
 import type { InBattleSquaddieManager } from "../../../squaddie/inBattle/inBattleSquaddieManager.js"
 import type { SquaddieActionManager } from "../../squaddieActionManager.js"
 import type { CoordinateMapCollectionManager } from "../../../coordinateMap/coordinateMapManager.js"
@@ -42,10 +43,8 @@ import {
     SquaddieActionRejectionReason,
 } from "./squaddieActionRejection.js"
 import { SquaddieIdConverterService } from "../../../squaddie/idConverterService.js"
-import type {
-    BattleSquaddieId,
-    InBattleSquaddie,
-} from "../../../squaddie/inBattle/inBattleSquaddie.js"
+import type { BattleSquaddieId } from "../../../squaddie/inBattle/battleSquaddieId.js"
+import type { InBattleSquaddie } from "../../../squaddie/inBattle/inBattleSquaddie.js"
 import { AoeTargetResolutionService } from "../aoe/aoeTargetResolutionService.js"
 import { LineOfSightService } from "../../../coordinateMap/lineOfSightService.js"
 import {
@@ -932,9 +931,7 @@ const filterTargetsByAffiliation = ({
             .affiliation
 
     return targets.filter((target) => {
-        const isSelf =
-            target.inBattleSquaddieId === actor.inBattleSquaddieId &&
-            target.outOfBattleSquaddieId === actor.outOfBattleSquaddieId
+        const isSelf = BattleSquaddieIdService.isSameSquaddie(target, actor)
 
         if (isSelf) {
             return affiliationRelationship.self
@@ -1514,10 +1511,8 @@ const validateTargetsCanBeAffected = ({
         })
 
         const targetResults = results.filter((result) =>
-            targets.some(
-                (t) =>
-                    t.inBattleSquaddieId === result.inBattleSquaddieId &&
-                    t.outOfBattleSquaddieId === result.outOfBattleSquaddieId
+            targets.some((target) =>
+                BattleSquaddieIdService.isSameSquaddie(target, result)
             )
         )
 
@@ -1653,10 +1648,8 @@ const validateTargetAtCenter = ({
         }
     }
 
-    const isInTargetList = targets.some(
-        (t) =>
-            t.inBattleSquaddieId === squaddieAtCenter.inBattleSquaddieId &&
-            t.outOfBattleSquaddieId === squaddieAtCenter.outOfBattleSquaddieId
+    const isInTargetList = targets.some((target) =>
+        BattleSquaddieIdService.isSameSquaddie(target, squaddieAtCenter)
     )
 
     if (!isInTargetList) {
@@ -2369,10 +2362,8 @@ const checkIfActionHasEffectOnTargets = ({
         })
 
         const targetResults = results.filter((result) =>
-            targets.some(
-                (t) =>
-                    t.inBattleSquaddieId === result.inBattleSquaddieId &&
-                    t.outOfBattleSquaddieId === result.outOfBattleSquaddieId
+            targets.some((target) =>
+                BattleSquaddieIdService.isSameSquaddie(target, result)
             )
         )
 

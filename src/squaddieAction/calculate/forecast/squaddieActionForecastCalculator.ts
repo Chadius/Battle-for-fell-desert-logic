@@ -25,14 +25,8 @@ export const SquaddieActionForecastCalculator = {
         map,
     }: {
         inBattleSquaddieManager: InBattleSquaddieManager
-        actor: {
-            inBattleSquaddieId: number
-            outOfBattleSquaddieId: string
-        }
-        targets: {
-            inBattleSquaddieId: number
-            outOfBattleSquaddieId: string
-        }[]
+        actor: BattleSquaddieId
+        targets: BattleSquaddieId[]
         action: {
             id: string
             manager: SquaddieActionManager
@@ -178,7 +172,7 @@ const forecastWithTargetRolls = ({
     squaddieAction,
     actorBonus,
 }: {
-    targets: { inBattleSquaddieId: number; outOfBattleSquaddieId: string }[]
+    targets: BattleSquaddieId[]
     inBattleSquaddieManager: InBattleSquaddieManager
     squaddieAction: SquaddieAction
     actorBonus: number

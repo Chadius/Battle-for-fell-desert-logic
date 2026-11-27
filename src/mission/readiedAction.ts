@@ -1,14 +1,9 @@
+import type { BattleSquaddieId } from "../squaddie/inBattle/battleSquaddieId.js"
 import type { SquaddieActionDecisions } from "../squaddieAction/calculate/result/squaddieActionResultCalculator.js"
 
 export interface ReadiedAction {
-    actor: {
-        inBattleSquaddieId: number
-        outOfBattleSquaddieId: string
-    }
-    targets: {
-        inBattleSquaddieId: number
-        outOfBattleSquaddieId: string
-    }[]
+    actor: BattleSquaddieId
+    targets: BattleSquaddieId[]
     action: {
         id: string
         decisions?: SquaddieActionDecisions

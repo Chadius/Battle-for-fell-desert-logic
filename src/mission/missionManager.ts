@@ -70,7 +70,10 @@ import {
     type TSquaddieConditionDecaysAt,
     type TSquaddieConditionType,
 } from "../proficiency/squaddieCondition.js"
-import type { BattleSquaddieId } from "../squaddie/inBattle/battleSquaddieId.js"
+import {
+    type BattleSquaddieId,
+    BattleSquaddieIdService,
+} from "../squaddie/inBattle/battleSquaddieId.js"
 import type { MissionDeployment } from "./missionDeployment.js"
 import { MovieManager } from "../movie/movieManager.js"
 import {
@@ -256,14 +259,8 @@ export class MissionManager {
         action,
         rollGenerator,
     }: {
-        actor: {
-            inBattleSquaddieId: number
-            outOfBattleSquaddieId: string
-        }
-        targets: {
-            inBattleSquaddieId: number
-            outOfBattleSquaddieId: string
-        }[]
+        actor: BattleSquaddieId
+        targets: BattleSquaddieId[]
         action: {
             id: string
             decisions?: SquaddieActionDecisions
@@ -433,11 +430,8 @@ export class MissionManager {
     }
 
     private readonly removeDefeatedSquaddiesFromMap = (
-        actor: { inBattleSquaddieId: number; outOfBattleSquaddieId: string },
-        targets: {
-            inBattleSquaddieId: number
-            outOfBattleSquaddieId: string
-        }[]
+        actor: BattleSquaddieId,
+        targets: BattleSquaddieId[]
     ) => {
         const involvedSquaddies = [
             actor,
@@ -543,7 +537,7 @@ export class MissionManager {
         targetResult,
     }: {
         actorAffiliation: TSquaddieAffiliation
-        target: { inBattleSquaddieId: number; outOfBattleSquaddieId: string }
+        target: BattleSquaddieId
         targetResult: TargetResult
     }): MissionStatistics {
         const targetAffiliation =
@@ -729,14 +723,8 @@ export class MissionManager {
         targets,
         action,
     }: {
-        actor: {
-            inBattleSquaddieId: number
-            outOfBattleSquaddieId: string
-        }
-        targets: {
-            inBattleSquaddieId: number
-            outOfBattleSquaddieId: string
-        }[]
+        actor: BattleSquaddieId
+        targets: BattleSquaddieId[]
         action: {
             id: string
             decisions?: SquaddieActionDecisions
@@ -907,20 +895,15 @@ export class MissionManager {
         return this.coordinateMapCollectionManager!.serializeMap(mapId)
     }
 
-    getSquaddieAffiliation({
-        inBattleSquaddieId,
-        outOfBattleSquaddieId,
-    }: {
-        inBattleSquaddieId: number
-        outOfBattleSquaddieId: string
-    }): TSquaddieAffiliation {
+    getSquaddieAffiliation(
+        battleSquaddieId: BattleSquaddieId
+    ): TSquaddieAffiliation {
         this.throwIfInBattleSquaddieManagerIsUndefined(
             this.getSquaddieAffiliation.name
         )
-        return this.inBattleSquaddieManager!.getSquaddieAffiliation({
-            inBattleSquaddieId,
-            outOfBattleSquaddieId,
-        })
+        return this.inBattleSquaddieManager!.getSquaddieAffiliation(
+            battleSquaddieId
+        )
     }
 
     getSquaddieMidTurnForAffiliation(
@@ -965,14 +948,13 @@ export class MissionManager {
             return false
         }
 
-        const battleSquaddieKey =
-            SquaddieIdConverterService.squaddieIdToKey(battleSquaddieId)
         return squaddieTurnRecord.actions.some(
             (squaddieTurnActionRecord) =>
                 squaddieTurnActionRecord.actor != undefined &&
-                SquaddieIdConverterService.squaddieIdToKey(
-                    squaddieTurnActionRecord.actor
-                ) === battleSquaddieKey
+                BattleSquaddieIdService.isSameSquaddie(
+                    squaddieTurnActionRecord.actor,
+                    battleSquaddieId
+                )
         )
     }
 

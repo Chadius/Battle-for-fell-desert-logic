@@ -24,8 +24,6 @@ import type { SquaddieActionEffect } from "../../squaddieAction/squaddieActionEf
 
 export const DEFAULT_ACTION_POINTS = 3
 
-export type { BattleSquaddieId } from "./battleSquaddieId.js"
-
 export interface InBattleSquaddie {
     id: number
     outOfBattleSquaddieId: string
