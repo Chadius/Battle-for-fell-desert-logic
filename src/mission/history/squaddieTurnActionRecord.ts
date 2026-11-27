@@ -12,12 +12,12 @@ import {
     SquaddieAffiliationService,
     type TSquaddieAffiliation,
 } from "../../affiliation/affiliation.js"
-import {
-    DegreeOfSuccess,
-    type TDegreeOfSuccess,
-} from "../../degreesOfSuccess/degreeOfSuccess.js"
+import { DegreeOfSuccess } from "../../degreesOfSuccess/degreeOfSuccess.js"
 import { SquaddieIdConverterService } from "../../squaddie/idConverterService.js"
-import type { BattleSquaddieId } from "../../squaddie/inBattle/battleSquaddieId.js"
+import {
+    type BattleSquaddieId,
+    BattleSquaddieIdService,
+} from "../../squaddie/inBattle/battleSquaddieId.js"
 import {
     type MissionStatistics,
     missionStatisticsSchema,
@@ -57,9 +57,9 @@ export const SquaddieTurnActionRecordUndoBlockedReason = {
     NO_ACTION_TO_UNDO: "NO_ACTION_TO_UNDO",
     NO_RECORDED_RESULTS: "NO_RECORDED_RESULTS",
     ACTION_TYPE_CANNOT_BE_UNDONE: "ACTION_TYPE_CANNOT_BE_UNDONE",
-    ACTION_DID_NOT_SUCCEED: "ACTION_DID_NOT_SUCCEED",
     ACTION_TARGETED_ENEMIES: "ACTION_TARGETED_ENEMIES",
     ACTOR_IS_NOT_PLAYER_AFFILIATED: "ACTOR_IS_NOT_PLAYER_AFFILIATED",
+    NO_HUMAN_SQUADDIE_CAN_ACT_AFTERWARD: "NO_HUMAN_SQUADDIE_CAN_ACT_AFTERWARD",
 } as const satisfies Record<string, string>
 export type TSquaddieTurnActionRecordUndoBlockedReason = EnumLike<
     typeof SquaddieTurnActionRecordUndoBlockedReason
@@ -73,8 +73,15 @@ export type UndoResult =
     | { success: true; removedAction: SquaddieTurnActionRecord }
     | { success: false; reason: TSquaddieTurnActionRecordUndoBlockedReason }
 
-type IsPlayerAllowedToUndoInput = {
+export interface UndoBlockedReasonForActionRecordInput {
     squaddieTurnActionRecord: SquaddieTurnActionRecord
+    squaddieAffiliations: Map<string, TSquaddieAffiliation>
+    squaddieAction: SquaddieAction | undefined
+}
+
+export interface UndoBlockedReasonForActionInput {
+    actor: BattleSquaddieId
+    targets: BattleSquaddieId[]
     squaddieAffiliations: Map<string, TSquaddieAffiliation>
     squaddieAction: SquaddieAction | undefined
 }
@@ -185,25 +192,36 @@ export const SquaddieTurnActionRecordService = {
         }
     },
 
-    isPlayerAllowedToUndo: (
-        input: IsPlayerAllowedToUndoInput
+    calculateUndoBlockedReasonForActionRecord: ({
+        squaddieTurnActionRecord,
+        squaddieAffiliations,
+        squaddieAction,
+    }: UndoBlockedReasonForActionRecordInput): TSquaddieTurnActionRecordUndoBlockedReason | null => {
+        const actorResult = squaddieTurnActionRecord.results[0]
+        if (actorResult == undefined)
+            return SquaddieTurnActionRecordUndoBlockedReason.NO_RECORDED_RESULTS
+
+        return SquaddieTurnActionRecordService.calculateUndoBlockedReasonForAction(
+            {
+                actor: actorResult,
+                targets: squaddieTurnActionRecord.results,
+                squaddieAffiliations,
+                squaddieAction,
+            }
+        )
+    },
+
+    calculateUndoBlockedReasonForAction: (
+        input: UndoBlockedReasonForActionInput
     ): TSquaddieTurnActionRecordUndoBlockedReason | null =>
-        noRecordedResultsReason(input) ??
         actionCannotSucceedReason(input) ??
         actorIsNotPlayerAffiliatedReason(input) ??
-        resultsBlockUndoReason(input),
+        actionTargetedEnemiesReason(input),
 }
-
-const noRecordedResultsReason = ({
-    squaddieTurnActionRecord,
-}: IsPlayerAllowedToUndoInput): TSquaddieTurnActionRecordUndoBlockedReason | null =>
-    squaddieTurnActionRecord.results[0] == undefined
-        ? SquaddieTurnActionRecordUndoBlockedReason.NO_RECORDED_RESULTS
-        : null
 
 const actionCannotSucceedReason = ({
     squaddieAction,
-}: IsPlayerAllowedToUndoInput): TSquaddieTurnActionRecordUndoBlockedReason | null =>
+}: UndoBlockedReasonForActionInput): TSquaddieTurnActionRecordUndoBlockedReason | null =>
     squaddieAction?.degreesOfSuccess?.some(
         (degreeOfSuccess) =>
             degreeOfSuccess != DegreeOfSuccess.SUCCESS &&
@@ -212,85 +230,50 @@ const actionCannotSucceedReason = ({
         ? SquaddieTurnActionRecordUndoBlockedReason.ACTION_TYPE_CANNOT_BE_UNDONE
         : null
 
-const actorIsNotPlayerAffiliatedReason = (
-    input: IsPlayerAllowedToUndoInput
-): TSquaddieTurnActionRecordUndoBlockedReason | null =>
-    actorAffiliationOrThrow(input) === SquaddieAffiliation.PLAYER
+const actorIsNotPlayerAffiliatedReason = ({
+    actor,
+    squaddieAffiliations,
+}: UndoBlockedReasonForActionInput): TSquaddieTurnActionRecordUndoBlockedReason | null =>
+    affiliationOrThrow(squaddieAffiliations, actor) ===
+    SquaddieAffiliation.PLAYER
         ? null
         : SquaddieTurnActionRecordUndoBlockedReason.ACTOR_IS_NOT_PLAYER_AFFILIATED
 
-const resultsBlockUndoReason = (
-    input: IsPlayerAllowedToUndoInput
-): TSquaddieTurnActionRecordUndoBlockedReason | null => {
-    const { squaddieTurnActionRecord, squaddieAffiliations } = input
-    const actorResult = squaddieTurnActionRecord.results[0]
-    const actorAffiliation = actorAffiliationOrThrow(input)
-
-    for (const result of squaddieTurnActionRecord.results) {
-        const degreeOfSuccess = getDegreeOfSuccess(result)
-        if (
-            degreeOfSuccess != undefined &&
-            degreeOfSuccess !== DegreeOfSuccess.SUCCESS
-        ) {
-            return SquaddieTurnActionRecordUndoBlockedReason.ACTION_DID_NOT_SUCCEED
-        }
-
-        if (isSameSquaddie(result, actorResult)) continue
-
-        const targetAffiliation = affiliationOrThrow(
-            squaddieAffiliations,
-            result
-        )
-        if (
-            !SquaddieAffiliationService.areFriends({
-                actor: actorAffiliation,
-                target: targetAffiliation,
-            })
-        ) {
-            return SquaddieTurnActionRecordUndoBlockedReason.ACTION_TARGETED_ENEMIES
-        }
-    }
-
-    return null
-}
-
-const isSameSquaddie = (
-    left: SquaddieActionResult,
-    right: SquaddieActionResult
-): boolean =>
-    left.inBattleSquaddieId === right.inBattleSquaddieId &&
-    left.outOfBattleSquaddieId === right.outOfBattleSquaddieId
-
-const actorAffiliationOrThrow = ({
-    squaddieTurnActionRecord,
+const actionTargetedEnemiesReason = ({
+    actor,
+    targets,
     squaddieAffiliations,
-}: IsPlayerAllowedToUndoInput): TSquaddieAffiliation =>
-    affiliationOrThrow(
-        squaddieAffiliations,
-        squaddieTurnActionRecord.results[0]
-    )
+}: UndoBlockedReasonForActionInput): TSquaddieTurnActionRecordUndoBlockedReason | null => {
+    const actorAffiliation = affiliationOrThrow(squaddieAffiliations, actor)
+    const targetedAnEnemy = targets
+        .filter(
+            (target) => !BattleSquaddieIdService.isSameSquaddie(target, actor)
+        )
+        .some(
+            (target) =>
+                !SquaddieAffiliationService.areFriends({
+                    actor: actorAffiliation,
+                    target: affiliationOrThrow(squaddieAffiliations, target),
+                })
+        )
+    return targetedAnEnemy
+        ? SquaddieTurnActionRecordUndoBlockedReason.ACTION_TARGETED_ENEMIES
+        : null
+}
 
 const affiliationOrThrow = (
     squaddieAffiliations: Map<string, TSquaddieAffiliation>,
-    result: SquaddieActionResult
+    battleSquaddieId: BattleSquaddieId
 ): TSquaddieAffiliation => {
-    const squaddieKey = SquaddieIdConverterService.squaddieIdToKey(result)
+    const squaddieKey =
+        SquaddieIdConverterService.squaddieIdToKey(battleSquaddieId)
     const affiliation = squaddieAffiliations.get(squaddieKey)
     if (!affiliation) {
         throw new Error(
-            `[SquaddieTurnActionRecord.isPlayerAllowedToUndo]: ${squaddieKey} does not have an affiliation`
+            `[SquaddieTurnActionRecordService.calculateUndoBlockedReasonForAction]: ${squaddieKey} does not have an affiliation`
         )
     }
     return affiliation
-}
-
-const getDegreeOfSuccess = (
-    result: SquaddieActionResult
-): TDegreeOfSuccess | undefined => {
-    const extendedResult = result as SquaddieActionResult & {
-        degreeOfSuccess?: TDegreeOfSuccess
-    }
-    return extendedResult.degreeOfSuccess
 }
 
 const throwIfEntryIsUndefined = (

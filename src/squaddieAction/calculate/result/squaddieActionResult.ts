@@ -11,7 +11,10 @@ import type {
 } from "../../../proficiency/squaddieCondition.js"
 import { coordinateMovePathSchema } from "../../../coordinateMap/path/path.js"
 import type { CoordinateMovePath } from "../../../coordinateMap/path/path.js"
-import type { BattleSquaddieId } from "../../../squaddie/inBattle/battleSquaddieId.js"
+import {
+    type BattleSquaddieId,
+    BattleSquaddieIdService,
+} from "../../../squaddie/inBattle/battleSquaddieId.js"
 import { SquaddieIdConverterService } from "../../../squaddie/idConverterService.js"
 
 export type DamageResult = {
@@ -187,6 +190,22 @@ export const SquaddieActionResultService = {
         [
             ...new Set(results.map(SquaddieIdConverterService.squaddieIdToKey)),
         ].map(SquaddieIdConverterService.keyToSquaddieId),
+
+    calculateActionPointChangeForSquaddie: (
+        results: SquaddieActionResult[],
+        battleSquaddieId: BattleSquaddieId
+    ): number =>
+        results
+            .filter((result) =>
+                BattleSquaddieIdService.isSameSquaddie(result, battleSquaddieId)
+            )
+            .reduce(
+                (actionPointChange, result) =>
+                    actionPointChange +
+                    (result.actionPoints?.restore?.net ?? 0) -
+                    (result.actionPoints?.spent ?? 0),
+                0
+            ),
 
     clone: (original: SquaddieActionResult): SquaddieActionResult => {
         let cloned: SquaddieActionResult = {

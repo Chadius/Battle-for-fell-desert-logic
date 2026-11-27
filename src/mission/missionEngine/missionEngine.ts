@@ -56,7 +56,10 @@ import {
     MissionObjectiveProgressService,
     type MissionObjectiveStatus,
 } from "../missionObjectiveProgress.js"
-import type { BattleSquaddieId } from "../../squaddie/inBattle/battleSquaddieId.js"
+import {
+    type BattleSquaddieId,
+    BattleSquaddieIdService,
+} from "../../squaddie/inBattle/battleSquaddieId.js"
 import type { SquaddieInfo } from "../../squaddie/inBattle/squaddieInfo.js"
 import {
     MissionTurnService,
@@ -753,6 +756,76 @@ export class MissionEngine {
         )
     }
 
+    forecastUndoAvailabilityForReadiedAction(): UndoAvailability {
+        this.throwIfMissionManagerIsUndefined(
+            this.forecastUndoAvailabilityForReadiedAction.name
+        )
+        this.throwIfReadiedActionIsUndefined(
+            this.forecastUndoAvailabilityForReadiedAction.name
+        )
+
+        const reason =
+            this.undoBlockedReasonForReadiedAction() ??
+            this.noHumanSquaddieCanActAfterReadiedActionReason()
+        return reason == null ? { canUndo: true } : { canUndo: false, reason }
+    }
+
+    private undoBlockedReasonForReadiedAction(): TSquaddieTurnActionRecordUndoBlockedReason | null {
+        const { actor, targets, action } = this.readiedAction!
+        return SquaddieTurnActionRecordService.calculateUndoBlockedReasonForAction(
+            {
+                actor,
+                targets,
+                squaddieAffiliations: this.squaddieAffiliationsForSquaddies([
+                    actor,
+                    ...targets,
+                ]),
+                squaddieAction: this.missionManager!.squaddieActionManager?.get(
+                    action.id
+                ),
+            }
+        )
+    }
+
+    private noHumanSquaddieCanActAfterReadiedActionReason(): TSquaddieTurnActionRecordUndoBlockedReason | null {
+        const actor = this.readiedAction!.actor
+        if (this.canAnotherHumanControlledSquaddieAct(actor)) return null
+
+        return this.couldReadiedActionExhaustActor()
+            ? SquaddieTurnActionRecordUndoBlockedReason.NO_HUMAN_SQUADDIE_CAN_ACT_AFTERWARD
+            : null
+    }
+
+    private canAnotherHumanControlledSquaddieAct(
+        actor: BattleSquaddieId
+    ): boolean {
+        return this.getHumanControlledSquaddiesWhoCanActThisPhase().some(
+            (humanControlledSquaddieId) =>
+                !BattleSquaddieIdService.isSameSquaddie(
+                    humanControlledSquaddieId,
+                    actor
+                )
+        )
+    }
+
+    private couldReadiedActionExhaustActor(): boolean {
+        const actor = this.readiedAction!.actor
+        const currentActionPoints =
+            this.getSquaddieInfo(actor).currentActionPoints
+
+        return this.missionManager!.previewActionResults(this.readiedAction!)
+            .map(({ squaddieActionResults }) =>
+                SquaddieActionResultService.calculateActionPointChangeForSquaddie(
+                    squaddieActionResults,
+                    actor
+                )
+            )
+            .some(
+                (actionPointChange) =>
+                    currentActionPoints + actionPointChange <= 0
+            )
+    }
+
     canUndoLastPlayerUndoableAction(): UndoAvailability {
         this.throwIfMissionManagerIsUndefined(
             this.canUndoLastPlayerUndoableAction.name
@@ -767,7 +840,9 @@ export class MissionEngine {
             }
         }
 
-        const reason = this.undoBlockReason(squaddieTurnActionRecord)
+        const reason = this.undoBlockedReasonForActionRecord(
+            squaddieTurnActionRecord
+        )
         return reason == null ? { canUndo: true } : { canUndo: false, reason }
     }
 
@@ -785,7 +860,9 @@ export class MissionEngine {
             }
         }
 
-        const reason = this.undoBlockReason(squaddieTurnActionRecord)
+        const reason = this.undoBlockedReasonForActionRecord(
+            squaddieTurnActionRecord
+        )
         if (reason != null) {
             return { success: false, reason }
         }
@@ -799,34 +876,38 @@ export class MissionEngine {
         return { success: true, removedAction: squaddieTurnActionRecord }
     }
 
-    private undoBlockReason(
+    private undoBlockedReasonForActionRecord(
         squaddieTurnActionRecord: SquaddieTurnActionRecord
     ): TSquaddieTurnActionRecordUndoBlockedReason | null {
-        return SquaddieTurnActionRecordService.isPlayerAllowedToUndo({
-            squaddieTurnActionRecord,
-            squaddieAffiliations: this.squaddieAffiliationsForResults(
-                squaddieTurnActionRecord.results
-            ),
-            squaddieAction: this.missionManager!.squaddieActionManager?.get(
-                squaddieTurnActionRecord.action.id
-            ),
-        })
+        return SquaddieTurnActionRecordService.calculateUndoBlockedReasonForActionRecord(
+            {
+                squaddieTurnActionRecord,
+                squaddieAffiliations: this.squaddieAffiliationsForSquaddies(
+                    squaddieTurnActionRecord.results
+                ),
+                squaddieAction: this.missionManager!.squaddieActionManager?.get(
+                    squaddieTurnActionRecord.action.id
+                ),
+            }
+        )
     }
 
-    private squaddieAffiliationsForResults(
-        squaddieActionResults: SquaddieActionResult[]
+    private squaddieAffiliationsForSquaddies(
+        battleSquaddieIds: BattleSquaddieId[]
     ): Map<string, TSquaddieAffiliation> {
         return new Map(
-            squaddieActionResults.map((result) => [
-                SquaddieIdConverterService.squaddieIdToKey({
-                    inBattleSquaddieId: result.inBattleSquaddieId,
-                    outOfBattleSquaddieId: result.outOfBattleSquaddieId,
-                }),
-                this.missionManager!.getSquaddieAffiliation({
-                    inBattleSquaddieId: result.inBattleSquaddieId,
-                    outOfBattleSquaddieId: result.outOfBattleSquaddieId,
-                }),
-            ])
+            battleSquaddieIds.map(
+                ({ inBattleSquaddieId, outOfBattleSquaddieId }) => [
+                    SquaddieIdConverterService.squaddieIdToKey({
+                        inBattleSquaddieId,
+                        outOfBattleSquaddieId,
+                    }),
+                    this.missionManager!.getSquaddieAffiliation({
+                        inBattleSquaddieId,
+                        outOfBattleSquaddieId,
+                    }),
+                ]
+            )
         )
     }
 
@@ -954,15 +1035,15 @@ export class MissionEngine {
 
     private canSkipAffiliationTurn(): boolean {
         while (true) {
+            if (
+                this.getHumanControlledSquaddiesWhoCanActThisPhase().length > 0
+            ) {
+                return false
+            }
+
             const squaddiesWhoCanAct = this.getSquaddiesWhoCanActThisPhase()
             if (squaddiesWhoCanAct.length === 0) {
                 return true
-            }
-
-            const humanSquaddies =
-                this.getHumanControlledSquaddiesWhoCanAct(squaddiesWhoCanAct)
-            if (humanSquaddies.length > 0) {
-                return false
             }
 
             const actionPreloaded = this.prepareNextAiAction(
@@ -972,11 +1053,9 @@ export class MissionEngine {
         }
     }
 
-    private getHumanControlledSquaddiesWhoCanAct(
-        squaddies: BattleSquaddieId[]
-    ): BattleSquaddieId[] {
+    private getHumanControlledSquaddiesWhoCanActThisPhase(): BattleSquaddieId[] {
         const missionState = this.missionManager?.missionState
-        return squaddies.filter((squaddieId) => {
+        return this.getSquaddiesWhoCanActThisPhase().filter((squaddieId) => {
             const affiliation =
                 this.missionManager!.getSquaddieAffiliation(squaddieId)
             const controllerType =

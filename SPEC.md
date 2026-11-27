@@ -228,6 +228,15 @@ the mission from starting: `NO_PLAYER_SQUADDIE_CAN_DEPLOY` means every campaign 
 and the mission has no player squaddies of its own. The undo methods return the same kind of union:
 `UndoAvailability` (`canUndo` or a `reason`) and `UndoResult` (the `removedAction` or a `reason`).
 
+`MissionEngine.forecastUndoAvailabilityForReadiedAction()` answers, before the roll, whether the
+player could undo the readied action, as an `UndoAvailability`. The answer never depends on the
+roll: an action that could do anything but Success or Critical is `ACTION_TYPE_CANNOT_BE_UNDONE`,
+and a Critical can be undone like a Success. It applies the same before-roll rules as undo
+(`SquaddieTurnActionRecordService.calculateUndoBlockedReasonForAction`), plus
+`NO_HUMAN_SQUADDIE_CAN_ACT_AFTERWARD`: if the action could leave the actor with no AP while no
+other human-controlled squaddie can act, control passes on and the record is no longer last. Undo
+only reverses the most recent action, so "can undo" means "until you act again".
+
 `MissionEngine.hasSquaddieActedThisTurn(squaddieId)` reports whether that one squaddie has acted this
 turn (including a 0-AP action or `endSquaddieTurn`); undoing their only action makes it false again.
 "Turn" is the whole round, so it stays true through later phases until `turnCount` advances.
