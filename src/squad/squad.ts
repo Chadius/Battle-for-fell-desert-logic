@@ -33,10 +33,10 @@ export const SquadService = {
     }): Squad => {
         throwIfSquadIsUndefined(squad, "addOrUpdateSquaddie")
         const newSquad = clone(squad)
-        if (!squad.squaddies.has(outOfBattleSquaddieId)) {
-            squad.squaddies.set(outOfBattleSquaddieId, new Map())
+        if (!newSquad.squaddies.has(outOfBattleSquaddieId)) {
+            newSquad.squaddies.set(outOfBattleSquaddieId, new Map())
         }
-        squad.squaddies
+        newSquad.squaddies
             .get(outOfBattleSquaddieId)
             ?.set(inBattleSquaddieId, role)
         return newSquad
