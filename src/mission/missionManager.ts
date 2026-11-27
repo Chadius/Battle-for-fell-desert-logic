@@ -1049,7 +1049,7 @@ export class MissionManager {
 
             const dispelledConditions =
                 this.inBattleSquaddieManager!.reduceConditionDurationsByOneRound(
-                    { ...battleSquaddieId, decaysAt }
+                    { battleSquaddieId, decaysAt }
                 )
             if (dispelledConditions.length == 0) continue
 

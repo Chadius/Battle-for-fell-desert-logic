@@ -86,7 +86,7 @@ describe("SquaddieActionValidationService", () => {
 
         it("reports the action points needed and remaining", () => {
             inBattleSquaddieManager.spendActionPoints({
-                ...actor,
+                battleSquaddieId: actor,
                 actionPoints: 1,
             })
 
@@ -146,7 +146,7 @@ describe("SquaddieActionValidationService", () => {
 
         it("returns invalid when action costs 'all' and squaddie cannot act", () => {
             inBattleSquaddieManager.spendActionPoints({
-                ...actor,
+                battleSquaddieId: actor,
                 actionPoints: 3,
             })
 

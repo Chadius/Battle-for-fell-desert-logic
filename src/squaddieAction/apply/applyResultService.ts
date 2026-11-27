@@ -70,8 +70,10 @@ const applyActionPointsResultToSquaddie = ({
     if (result.actionPoints == undefined) return
 
     inBattleSquaddieManager.spendActionPoints({
-        inBattleSquaddieId: result.inBattleSquaddieId,
-        outOfBattleSquaddieId: result.outOfBattleSquaddieId,
+        battleSquaddieId: {
+            inBattleSquaddieId: result.inBattleSquaddieId,
+            outOfBattleSquaddieId: result.outOfBattleSquaddieId,
+        },
         actionPoints: result.actionPoints.spent,
     })
 }
@@ -86,8 +88,10 @@ const applyActionPointsRestorationResultToSquaddie = ({
     if (result.actionPoints?.restore == undefined) return
 
     inBattleSquaddieManager.restoreActionPoints({
-        inBattleSquaddieId: result.inBattleSquaddieId,
-        outOfBattleSquaddieId: result.outOfBattleSquaddieId,
+        battleSquaddieId: {
+            inBattleSquaddieId: result.inBattleSquaddieId,
+            outOfBattleSquaddieId: result.outOfBattleSquaddieId,
+        },
         actionPoints: result.actionPoints.restore.net,
     })
 }
@@ -102,8 +106,10 @@ const applyDamageResultToSquaddie = ({
     if (result.damage == undefined) return
 
     inBattleSquaddieManager.dealDamageToSquaddie({
-        inBattleSquaddieId: result.inBattleSquaddieId,
-        outOfBattleSquaddieId: result.outOfBattleSquaddieId,
+        battleSquaddieId: {
+            inBattleSquaddieId: result.inBattleSquaddieId,
+            outOfBattleSquaddieId: result.outOfBattleSquaddieId,
+        },
         damage: {
             amount: result.damage.raw,
             type: result.damage.type,
@@ -121,8 +127,10 @@ const applyHealingResultToSquaddie = ({
     if (result.healing == undefined) return
 
     inBattleSquaddieManager.giveHealingToSquaddie({
-        inBattleSquaddieId: result.inBattleSquaddieId,
-        outOfBattleSquaddieId: result.outOfBattleSquaddieId,
+        battleSquaddieId: {
+            inBattleSquaddieId: result.inBattleSquaddieId,
+            outOfBattleSquaddieId: result.outOfBattleSquaddieId,
+        },
         healing: result.healing,
     })
 }
@@ -137,8 +145,10 @@ const applyConditionsAddResultToSquaddie = ({
     if (result.conditionsAdded == undefined) return
 
     inBattleSquaddieManager.addConditionsToSquaddie({
-        inBattleSquaddieId: result.inBattleSquaddieId,
-        outOfBattleSquaddieId: result.outOfBattleSquaddieId,
+        battleSquaddieId: {
+            inBattleSquaddieId: result.inBattleSquaddieId,
+            outOfBattleSquaddieId: result.outOfBattleSquaddieId,
+        },
         conditions: result.conditionsAdded,
     })
 }
@@ -153,8 +163,10 @@ const dispelConditionsResultToSquaddie = ({
     if (result.dispel == undefined) return
 
     inBattleSquaddieManager.dispelConditions({
-        inBattleSquaddieId: result.inBattleSquaddieId,
-        outOfBattleSquaddieId: result.outOfBattleSquaddieId,
+        battleSquaddieId: {
+            inBattleSquaddieId: result.inBattleSquaddieId,
+            outOfBattleSquaddieId: result.outOfBattleSquaddieId,
+        },
         ...result.dispel,
     })
 }
@@ -169,8 +181,10 @@ const treatConditionsResultToSquaddie = ({
     if (result.treat == undefined) return
 
     inBattleSquaddieManager.treatConditions({
-        inBattleSquaddieId: result.inBattleSquaddieId,
-        outOfBattleSquaddieId: result.outOfBattleSquaddieId,
+        battleSquaddieId: {
+            inBattleSquaddieId: result.inBattleSquaddieId,
+            outOfBattleSquaddieId: result.outOfBattleSquaddieId,
+        },
         ...result.treat,
     })
 }
@@ -258,8 +272,10 @@ const applyMultipleAttackPenaltyResultToSquaddie = ({
     if (result.multipleAttackPenalty == undefined) return
 
     inBattleSquaddieManager.incrementAttackContributionThisTurn({
-        inBattleSquaddieId: result.inBattleSquaddieId,
-        outOfBattleSquaddieId: result.outOfBattleSquaddieId,
+        battleSquaddieId: {
+            inBattleSquaddieId: result.inBattleSquaddieId,
+            outOfBattleSquaddieId: result.outOfBattleSquaddieId,
+        },
         amount: result.multipleAttackPenalty.contribution,
     })
 }

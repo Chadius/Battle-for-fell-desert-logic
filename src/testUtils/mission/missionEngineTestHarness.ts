@@ -665,7 +665,7 @@ export class MissionEngineTestHarness extends MissionEngine {
         const { current } =
             inBattleSquaddieManager.getActionPoints(battleSquaddieId)
         inBattleSquaddieManager.spendActionPoints({
-            ...battleSquaddieId,
+            battleSquaddieId,
             actionPoints: current,
         })
     }
@@ -689,7 +689,7 @@ export class MissionEngineTestHarness extends MissionEngine {
 
     defeatSlitherDemon(): void {
         this.missionManager!.inBattleSquaddieManager!.dealDamageToSquaddie({
-            ...this.slitherDemonSquaddieId,
+            battleSquaddieId: this.slitherDemonSquaddieId,
             damage: { amount: 999, type: undefined },
         })
     }

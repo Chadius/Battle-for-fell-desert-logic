@@ -254,7 +254,7 @@ export function createTwoPlayerMission({
     if (startingDamage > 0) {
         for (const playerId of [player1Id, player2Id]) {
             inBattleSquaddieManager.dealDamageToSquaddie({
-                ...playerId,
+                battleSquaddieId: playerId,
                 damage: { amount: startingDamage, type: undefined },
             })
         }

@@ -1,85 +1,71 @@
 import { beforeEach, describe, expect, it } from "vitest"
 import { SquaddieRole } from "./roles.js"
-import {
-    type SquadCollection,
-    SquadCollectionService,
-} from "./squadCollection.js"
+import { SquadCollectionService } from "./squadCollection.js"
 import { SquadManager } from "./squadManager.js"
-import { SquadService } from "./squad.js"
+import { type Squad, SquadService } from "./squad.js"
 import { SquaddieAffiliation } from "../affiliation/affiliation.js"
+import type { BattleSquaddieId } from "../squaddie/inBattle/battleSquaddieId.js"
 
 describe("Squad Manager", () => {
-    let manager: SquadManager
-    let collection: SquadCollection
+    const firstSoldierId: BattleSquaddieId = {
+        inBattleSquaddieId: 0,
+        outOfBattleSquaddieId: "soldier",
+    }
+    const secondSoldierId: BattleSquaddieId = {
+        inBattleSquaddieId: 1,
+        outOfBattleSquaddieId: "soldier",
+    }
+    let squadManager: SquadManager
+    let squad: Squad
 
     beforeEach(() => {
-        collection = SquadCollectionService.new()
-        manager = new SquadManager(collection)
-    })
-
-    it("can add a squad", () => {
-        const squad = SquadService.new({
+        squadManager = new SquadManager(SquadCollectionService.new())
+        squad = SquadService.new({
             id: "squad",
             affiliation: SquaddieAffiliation.PLAYER,
             squaddies: new Map([
                 [
                     "soldier",
                     new Map([
-                        [0, SquaddieRole.NONE],
-                        [1, SquaddieRole.NONE],
+                        [firstSoldierId.inBattleSquaddieId, SquaddieRole.NONE],
+                        [secondSoldierId.inBattleSquaddieId, SquaddieRole.NONE],
                     ]),
                 ],
             ]),
         })
-        manager.addSquad(squad)
-        expect(manager.getSquad(squad.id)).toEqual(squad)
+        squadManager.addSquad(squad)
     })
-    it("can remove a squaddie from a squad", () => {
-        const squad = SquadService.new({
-            id: "squad",
-            affiliation: SquaddieAffiliation.PLAYER,
-            squaddies: new Map([
-                [
-                    "soldier",
-                    new Map([
-                        [0, SquaddieRole.NONE],
-                        [1, SquaddieRole.NONE],
-                    ]),
-                ],
-            ]),
+
+    describe("when a squad is added", () => {
+        it("returns that squad by its ID", () => {
+            expect(squadManager.getSquad(squad.id)).toEqual(squad)
         })
-        manager.addSquad(squad)
-        manager.addSquaddie({
-            squadId: squad.id,
-            outOfBattleSquaddieId: "soldier",
-            inBattleSquaddieId: 0,
-            role: SquaddieRole.NONE,
-        })
-        manager.addSquaddie({
-            squadId: squad.id,
-            outOfBattleSquaddieId: "soldier",
-            inBattleSquaddieId: 1,
-            role: SquaddieRole.NONE,
-        })
-        manager.removeSquaddie({
-            squadId: squad.id,
-            outOfBattleSquaddieId: "soldier",
-            inBattleSquaddieId: 0,
+    })
+
+    describe("when one of two squaddies sharing an out-of-battle ID is removed", () => {
+        beforeEach(() => {
+            squadManager.removeSquaddie({
+                squadId: squad.id,
+                battleSquaddieId: firstSoldierId,
+            })
         })
 
-        expect(
-            manager.doesSquaddieExist({
-                squadId: squad.id,
-                outOfBattleSquaddieId: "soldier",
-                inBattleSquaddieId: 0,
-            })
-        ).toBeFalsy()
-        expect(
-            manager.doesSquaddieExist({
-                squadId: squad.id,
-                outOfBattleSquaddieId: "soldier",
-                inBattleSquaddieId: 1,
-            })
-        ).toBeTruthy()
+        it("no longer has the removed squaddie", () => {
+            expect(
+                squadManager.doesSquaddieExist({
+                    squadId: squad.id,
+                    battleSquaddieId: firstSoldierId,
+                })
+            ).toBe(false)
+        })
+
+        it("keeps the other squaddie", () => {
+            expect(
+                squadManager.doesSquaddieExist({
+                    squadId: squad.id,
+                    battleSquaddieId: secondSoldierId,
+                })
+            ).toBe(true)
+        })
     })
 })

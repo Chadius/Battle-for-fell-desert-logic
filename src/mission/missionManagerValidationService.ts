@@ -9,6 +9,7 @@ import type { ArmyManager } from "../campaign/army/armyManager.js"
 import { CampaignSquaddieDeploymentCoordinateCollectionService } from "./campaignSquaddieDeploymentCoordinateCollection.js"
 import { CampaignSquaddieDeploymentValidationService } from "./campaignSquaddieDeploymentValidationService.js"
 import { SquaddieActionService } from "../squaddieAction/squaddieAction.js"
+import type { BattleSquaddieId } from "../squaddie/inBattle/battleSquaddieId.js"
 
 export interface MissionManagerValidationInput {
     missionState?: MissionState
@@ -121,8 +122,10 @@ const validateInBattleSquaddieReferences = (
             errors.push(
                 ...validateItemIdsUsed(
                     inBattleSquaddie.itemIdsUsed,
-                    inBattleSquaddie.id,
-                    outOfBattleSquaddieId,
+                    {
+                        inBattleSquaddieId: inBattleSquaddie.id,
+                        outOfBattleSquaddieId,
+                    },
                     input
                 )
             )
@@ -216,8 +219,7 @@ const validateActionIds = (
 
 const validateItemIdsUsed = (
     itemIdsUsed: string[],
-    inBattleSquaddieId: number,
-    outOfBattleSquaddieId: string,
+    battleSquaddieId: BattleSquaddieId,
     input: MissionManagerValidationInput
 ): string[] => {
     const squaddieItemManager =
@@ -228,7 +230,7 @@ const validateItemIdsUsed = (
         .filter((itemId) => !squaddieItemManager.has(itemId))
         .map(
             (itemId) =>
-                `[MissionManagerValidationService.validate]: item "${itemId}" used by inBattleSquaddie "${outOfBattleSquaddieId}.${inBattleSquaddieId}" not found in squaddieItemManager`
+                `[MissionManagerValidationService.validate]: item "${itemId}" used by inBattleSquaddie "${battleSquaddieId.outOfBattleSquaddieId}.${battleSquaddieId.inBattleSquaddieId}" not found in squaddieItemManager`
         )
 }
 

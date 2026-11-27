@@ -47,16 +47,14 @@ describe("FRIGHTENED condition", () => {
 
     const addFrightenedToActor = (amount: number = 1) => {
         inBattleSquaddieManager.addConditionsToSquaddie({
-            inBattleSquaddieId: actor.inBattleSquaddieId,
-            outOfBattleSquaddieId: actor.outOfBattleSquaddieId,
+            battleSquaddieId: actor,
             conditions: [makeFrightened(amount)],
         })
     }
 
     const addFrightenedToTarget = (amount: number = 1) => {
         inBattleSquaddieManager.addConditionsToSquaddie({
-            inBattleSquaddieId: target.inBattleSquaddieId,
-            outOfBattleSquaddieId: target.outOfBattleSquaddieId,
+            battleSquaddieId: target,
             conditions: [makeFrightened(amount)],
         })
     }
@@ -332,7 +330,7 @@ describe("FRIGHTENED condition", () => {
                 })
 
             const successKey = SquaddieActionForecastCalculator.getForecastKey({
-                ...target,
+                battleSquaddieId: target,
                 degreeOfSuccess: DegreeOfSuccess.SUCCESS,
             })
 
@@ -457,7 +455,7 @@ describe("FRIGHTENED condition", () => {
                 })
 
             const successKey = SquaddieActionForecastCalculator.getForecastKey({
-                ...target,
+                battleSquaddieId: target,
                 degreeOfSuccess: DegreeOfSuccess.SUCCESS,
             })
 

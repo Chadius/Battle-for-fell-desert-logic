@@ -100,8 +100,10 @@ describe("ArmyLeaderDefeatedCriteria", () => {
                 MissionObjectiveCriteriaService.newArmyLeaderDefeatedCriteria()
 
             manager.dealDamageToSquaddie({
-                inBattleSquaddieId: 0,
-                outOfBattleSquaddieId: "leader-out-of-battle",
+                battleSquaddieId: {
+                    inBattleSquaddieId: 0,
+                    outOfBattleSquaddieId: "leader-out-of-battle",
+                },
                 damage: {
                     amount: 10,
                     type: AttributeScore.BODY,

@@ -150,7 +150,7 @@ export class CampaignTestHarness extends MissionEngine {
             outOfBattleSquaddieId
         )) {
             inBattleSquaddieManager.dealDamageToSquaddie({
-                ...battleSquaddieId,
+                battleSquaddieId,
                 damage: {
                     amount: inBattleSquaddieManager.getHitPoints(
                         battleSquaddieId

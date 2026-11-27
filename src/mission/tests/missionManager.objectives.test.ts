@@ -247,8 +247,7 @@ describe("MissionManager", () => {
             })
 
             inBattleSquaddieManager.dealDamageToSquaddie({
-                inBattleSquaddieId: enemySquaddieId.inBattleSquaddieId,
-                outOfBattleSquaddieId: enemySquaddieId.outOfBattleSquaddieId,
+                battleSquaddieId: enemySquaddieId,
                 damage: {
                     amount: 999,
                     type: AttributeScore.BODY,
@@ -292,8 +291,7 @@ describe("MissionManager", () => {
             })
 
             inBattleSquaddieManager.dealDamageToSquaddie({
-                inBattleSquaddieId: enemySquaddieId.inBattleSquaddieId,
-                outOfBattleSquaddieId: enemySquaddieId.outOfBattleSquaddieId,
+                battleSquaddieId: enemySquaddieId,
                 damage: {
                     amount: 999,
                     type: AttributeScore.BODY,
@@ -783,7 +781,7 @@ describe("MissionManager", () => {
             })
 
             inBattleSquaddieManager.spendActionPoints({
-                ...player1SquaddieId,
+                battleSquaddieId: player1SquaddieId,
                 actionPoints: 1,
             })
 
@@ -813,7 +811,7 @@ describe("MissionManager", () => {
             })
 
             inBattleSquaddieManager.spendActionPoints({
-                ...player1SquaddieId,
+                battleSquaddieId: player1SquaddieId,
                 actionPoints: 3,
             })
 
@@ -842,7 +840,7 @@ describe("MissionManager", () => {
                 ],
             })
             inBattleSquaddieManager.spendActionPoints({
-                ...player1SquaddieId,
+                battleSquaddieId: player1SquaddieId,
                 actionPoints: 1,
             })
 
@@ -856,7 +854,7 @@ describe("MissionManager", () => {
                 ],
             })
             inBattleSquaddieManager.spendActionPoints({
-                ...player2SquaddieId,
+                battleSquaddieId: player2SquaddieId,
                 actionPoints: 3,
             })
 
@@ -891,7 +889,7 @@ describe("MissionManager", () => {
             })
 
             inBattleSquaddieManager.dealDamageToSquaddie({
-                ...player1SquaddieId,
+                battleSquaddieId: player1SquaddieId,
                 damage: {
                     amount: 999,
                     type: AttributeScore.BODY,
@@ -913,7 +911,7 @@ describe("MissionManager", () => {
             )
 
             inBattleSquaddieManager.dealDamageToSquaddie({
-                ...player1SquaddieId,
+                battleSquaddieId: player1SquaddieId,
                 damage: {
                     amount: 999,
                     type: AttributeScore.BODY,

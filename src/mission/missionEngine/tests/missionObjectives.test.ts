@@ -70,12 +70,12 @@ describe("MissionObjectives", () => {
                 })
 
             inBattleSquaddieManager.dealDamageToSquaddie({
-                ...deadEnemySquaddieId,
+                battleSquaddieId: deadEnemySquaddieId,
                 damage: { amount: 100, type: undefined },
             })
 
             inBattleSquaddieManager.dealDamageToSquaddie({
-                ...deadAllySquaddieId,
+                battleSquaddieId: deadAllySquaddieId,
                 damage: { amount: 100, type: undefined },
             })
         })
@@ -285,7 +285,7 @@ describe("MissionObjectives", () => {
                 })
 
             inBattleSquaddieManager.dealDamageToSquaddie({
-                ...deadEnemySquaddieId,
+                battleSquaddieId: deadEnemySquaddieId,
                 damage: { amount: 100, type: undefined },
             })
         })

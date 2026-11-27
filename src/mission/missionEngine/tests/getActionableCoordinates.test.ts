@@ -168,7 +168,7 @@ describe("previewing the coordinates a squaddie can act upon", () => {
         beforeEach(() => {
             const { current } = inBattleSquaddieManager.getActionPoints(enemyId)
             inBattleSquaddieManager.spendActionPoints({
-                ...enemyId,
+                battleSquaddieId: enemyId,
                 actionPoints: current,
             })
         })

@@ -29,9 +29,8 @@ export interface CoordinateMapSearchLimits {
     moveThroughWalls?: boolean
     stopOnSquaddies?: boolean
     reduceMoveCosts?: boolean
-    squaddieId?: {
-        inBattleSquaddieId: number
-        outOfBattleSquaddieId: string
+    searchingSquaddie?: {
+        battleSquaddieId: BattleSquaddieId
         affiliation: TSquaddieAffiliation
     }
 }
@@ -69,24 +68,17 @@ export class CoordinateMapAStarAdapter
         manager: InBattleSquaddieManager
         battleSquaddieId: BattleSquaddieId
     }): CoordinateMapSearchLimits {
-        const { inBattleSquaddieId, outOfBattleSquaddieId } = battleSquaddieId
-
         const moveLimits = manager.getSquaddieMovementInfo({
-            inBattleSquaddieId,
-            outOfBattleSquaddieId,
+            battleSquaddieId,
         })
 
         const hustleConditionAmount =
             manager.calculateConditionAmountForSquaddie({
-                inBattleSquaddieId,
-                outOfBattleSquaddieId,
+                battleSquaddieId,
                 conditionType: SquaddieConditionType.HUSTLE,
             })
 
-        const affiliation = manager.getSquaddieAffiliation({
-            inBattleSquaddieId,
-            outOfBattleSquaddieId,
-        })
+        const affiliation = manager.getSquaddieAffiliation(battleSquaddieId)
 
         return {
             maximumMoveCost: moveLimits.maximumMovementCost,
@@ -95,9 +87,8 @@ export class CoordinateMapAStarAdapter
             stopOnSquaddies: moveLimits.stopOnSquaddies,
             reduceMoveCosts:
                 moveLimits.reduceMoveCosts || hustleConditionAmount > 0,
-            squaddieId: {
-                inBattleSquaddieId: inBattleSquaddieId,
-                outOfBattleSquaddieId: outOfBattleSquaddieId,
+            searchingSquaddie: {
+                battleSquaddieId,
                 affiliation,
             },
         }
@@ -200,7 +191,7 @@ export class CoordinateMapAStarAdapter
         return CoordinateMapService.canSquaddieStopAtCoordinate({
             map: this.map,
             coordinate: currentNode,
-            squaddieId: this.searchLimits?.squaddieId,
+            squaddieId: this.searchLimits?.searchingSquaddie?.battleSquaddieId,
         })
     }
 
@@ -315,30 +306,34 @@ export class CoordinateMapAStarAdapter
         const defaultValue = { blockedBySquaddie: false }
 
         if (!this.inBattleSquaddieManager) return defaultValue
-        if (this.searchLimits?.squaddieId == undefined) return defaultValue
+        const searchingSquaddie = this.searchLimits?.searchingSquaddie
+        if (searchingSquaddie == undefined) return defaultValue
 
-        const squaddieIdInfo = CoordinateMapService.getSquaddieAtCoordinate({
-            map: this.map,
-            coordinate,
-        })
-        if (!squaddieIdInfo) return defaultValue
+        const occupyingSquaddieId =
+            CoordinateMapService.getSquaddieAtCoordinate({
+                map: this.map,
+                coordinate,
+            })
+        if (!occupyingSquaddieId) return defaultValue
 
         const elusiveCondition =
             this.inBattleSquaddieManager.calculateConditionAmountForSquaddie({
-                ...this.searchLimits.squaddieId,
+                battleSquaddieId: searchingSquaddie.battleSquaddieId,
                 conditionType: SquaddieConditionType.ELUSIVE,
             })
         if (elusiveCondition > 0) return defaultValue
 
         const squaddieInfo =
-            this.inBattleSquaddieManager?.getSquaddie(squaddieIdInfo)
+            this.inBattleSquaddieManager?.getSquaddie(occupyingSquaddieId)
 
         if (!squaddieInfo) return defaultValue
 
         const otherAffiliation =
-            this.inBattleSquaddieManager.getSquaddieAffiliation(squaddieIdInfo)
+            this.inBattleSquaddieManager.getSquaddieAffiliation(
+                occupyingSquaddieId
+            )
         const otherSquaddieIsFriendly = SquaddieAffiliationService.areFriends({
-            actor: this.searchLimits.squaddieId.affiliation,
+            actor: searchingSquaddie.affiliation,
             target: otherAffiliation,
         })
 

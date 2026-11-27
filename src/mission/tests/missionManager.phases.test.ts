@@ -153,7 +153,7 @@ describe("MissionManager", () => {
 
         it("returns TURN_END when no squaddies can act", () => {
             inBattleSquaddieManager.spendActionPoints({
-                ...playerSquaddieId,
+                battleSquaddieId: playerSquaddieId,
                 actionPoints: 3,
             })
 
@@ -339,7 +339,7 @@ describe("MissionManager", () => {
 
         it("resets action points when transitioning TURN_START to PLAYER_TURN_START", () => {
             inBattleSquaddieManager.spendActionPoints({
-                ...playerSquaddieId,
+                battleSquaddieId: playerSquaddieId,
                 actionPoints: 3,
             })
 
@@ -375,7 +375,7 @@ describe("MissionManager", () => {
 
         it("resets action points when transitioning PLAYER_TURN_END to ALLY_TURN_START", () => {
             inBattleSquaddieManager.spendActionPoints({
-                ...allySquaddieId,
+                battleSquaddieId: allySquaddieId,
                 actionPoints: 3,
             })
 
@@ -410,7 +410,7 @@ describe("MissionManager", () => {
 
         it("does NOT reset action points when transitioning PLAYER_TURN_START to PLAYER_TURN", () => {
             inBattleSquaddieManager.spendActionPoints({
-                ...playerSquaddieId,
+                battleSquaddieId: playerSquaddieId,
                 actionPoints: 1,
             })
 
@@ -442,7 +442,7 @@ describe("MissionManager", () => {
 
         it("does NOT reset action points when transitioning PLAYER_TURN to PLAYER_TURN_END", () => {
             inBattleSquaddieManager.spendActionPoints({
-                ...playerSquaddieId,
+                battleSquaddieId: playerSquaddieId,
                 actionPoints: 3,
             })
 

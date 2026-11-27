@@ -1286,8 +1286,7 @@ describe("SquaddieActionResultCalculator", () => {
 
             it("multipleAttackPenalty is 3 when one previous weapon attack", () => {
                 inBattleSquaddieManager.incrementAttackContributionThisTurn({
-                    inBattleSquaddieId: actor.inBattleSquaddieId,
-                    outOfBattleSquaddieId: actor.outOfBattleSquaddieId,
+                    battleSquaddieId: actor,
                     amount: 1,
                 })
 
@@ -1309,8 +1308,7 @@ describe("SquaddieActionResultCalculator", () => {
 
             it("multipleAttackPenalty is 6 when two or more previous weapon attacks", () => {
                 inBattleSquaddieManager.incrementAttackContributionThisTurn({
-                    inBattleSquaddieId: actor.inBattleSquaddieId,
-                    outOfBattleSquaddieId: actor.outOfBattleSquaddieId,
+                    battleSquaddieId: actor,
                     amount: 2,
                 })
 
@@ -1332,8 +1330,7 @@ describe("SquaddieActionResultCalculator", () => {
 
             it("multipleAttackPenalty is 0 for actions that do not apply MAP", () => {
                 inBattleSquaddieManager.incrementAttackContributionThisTurn({
-                    inBattleSquaddieId: actor.inBattleSquaddieId,
-                    outOfBattleSquaddieId: actor.outOfBattleSquaddieId,
+                    battleSquaddieId: actor,
                     amount: 2,
                 })
 
@@ -2041,7 +2038,7 @@ describe("SquaddieActionResultCalculator", () => {
 
         it("second attack (count 1) has MAP -3 penalty applied", () => {
             inBattleSquaddieManager.incrementAttackContributionThisTurn({
-                ...actor,
+                battleSquaddieId: actor,
                 amount: 1,
             })
 
@@ -2067,7 +2064,7 @@ describe("SquaddieActionResultCalculator", () => {
 
         it("third attack (count 2) has MAP -6 penalty applied", () => {
             inBattleSquaddieManager.incrementAttackContributionThisTurn({
-                ...actor,
+                battleSquaddieId: actor,
                 amount: 2,
             })
 
@@ -2093,7 +2090,7 @@ describe("SquaddieActionResultCalculator", () => {
 
         it("non-weapon action does not receive MAP penalty even with high attackContributionThisTurn", () => {
             inBattleSquaddieManager.incrementAttackContributionThisTurn({
-                ...actor,
+                battleSquaddieId: actor,
                 amount: 5,
             })
 

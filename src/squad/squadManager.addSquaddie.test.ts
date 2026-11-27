@@ -31,12 +31,12 @@ describe("SquadManager.addSquaddie", () => {
         beforeEach(() => {
             squadManager.addSquaddie({
                 squadId: "squad",
-                ...soldierId,
+                battleSquaddieId: soldierId,
                 role: SquaddieRole.NONE,
             })
             squadManager.addSquaddie({
                 squadId: "squad",
-                ...archerId,
+                battleSquaddieId: archerId,
                 role: SquaddieRole.NONE,
             })
         })
@@ -45,7 +45,7 @@ describe("SquadManager.addSquaddie", () => {
             expect(
                 squadManager.doesSquaddieExist({
                     squadId: "squad",
-                    ...soldierId,
+                    battleSquaddieId: soldierId,
                 })
             ).toBe(true)
         })
@@ -54,9 +54,18 @@ describe("SquadManager.addSquaddie", () => {
             expect(
                 squadManager.doesSquaddieExist({
                     squadId: "squad",
-                    ...archerId,
+                    battleSquaddieId: archerId,
                 })
             ).toBe(true)
+        })
+
+        it("returns the squad member with the ID it was added with", () => {
+            expect(
+                squadManager.getSquaddie({
+                    squadId: "squad",
+                    battleSquaddieId: archerId,
+                })
+            ).toEqual({ battleSquaddieId: archerId, role: SquaddieRole.NONE })
         })
     })
 })

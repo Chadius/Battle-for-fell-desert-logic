@@ -109,7 +109,7 @@ describe("MissionEngine.getConsumableItems", () => {
         const missionEngine = new MissionEngine(missionManager)
 
         inBattleSquaddieManager.useItem({
-            ...playerSquaddieId,
+            battleSquaddieId: playerSquaddieId,
             itemId: "healScroll",
         })
 

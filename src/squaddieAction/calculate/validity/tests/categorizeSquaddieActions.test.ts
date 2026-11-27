@@ -226,7 +226,7 @@ describe("categorizeSquaddieActions", () => {
         })
 
         inBattleSquaddieManager.spendActionPoints({
-            ...actor,
+            battleSquaddieId: actor,
             actionPoints: 3,
         })
 
@@ -358,7 +358,7 @@ describe("categorizeSquaddieActions", () => {
         })
 
         inBattleSquaddieManager.dealDamageToSquaddie({
-            ...actor,
+            battleSquaddieId: actor,
             damage: { amount: 3, type: undefined },
         })
 
@@ -477,7 +477,7 @@ describe("categorizeSquaddieActions", () => {
             coordinate: { row: 0, col: 0 },
         })
         inBattleSquaddieManager.addConditionsToSquaddie({
-            ...ally,
+            battleSquaddieId: ally,
             conditions: [
                 SquaddieConditionService.new({
                     type: SquaddieConditionType.ABSORB,

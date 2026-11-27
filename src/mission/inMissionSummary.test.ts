@@ -141,8 +141,7 @@ describe("InMissionSummary", () => {
 
         it("marks objective as completed when criteria are met", () => {
             inBattleSquaddieManager.dealDamageToSquaddie({
-                inBattleSquaddieId: squaddieId.inBattleSquaddieId,
-                outOfBattleSquaddieId: squaddieId.outOfBattleSquaddieId,
+                battleSquaddieId: squaddieId,
                 damage: { amount: 100, type: undefined },
             })
 
@@ -352,10 +351,13 @@ describe("InMissionSummary", () => {
                 outOfBattleSquaddieId: "squaddie-1",
             })
             tempManager.dealDamageToSquaddie({
-                ...tempId,
+                battleSquaddieId: tempId,
                 damage: { amount: 3, type: undefined },
             })
-            tempManager.spendActionPoints({ ...tempId, actionPoints: 2 })
+            tempManager.spendActionPoints({
+                battleSquaddieId: tempId,
+                actionPoints: 2,
+            })
             const savedState: InMissionSummary = {
                 mapId: "",
                 missionObjectives: [],

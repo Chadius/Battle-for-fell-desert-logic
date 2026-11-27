@@ -24,7 +24,7 @@ describe("ProficiencyCalculator and Off-Guard", () => {
 
     const addOffGuardToTarget = (amount: number | undefined) => {
         inBattleSquaddieManager.addConditionsToSquaddie({
-            ...target,
+            battleSquaddieId: target,
             conditions: [
                 SquaddieConditionService.new({
                     type: SquaddieConditionType.OFF_GUARD,

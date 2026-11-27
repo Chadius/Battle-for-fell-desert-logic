@@ -106,8 +106,7 @@ describe("ProficiencyCalculator", () => {
             })
 
             const expectedBonus = inBattleSquaddieManager.getProficiencyBonus({
-                inBattleSquaddieId: actor.inBattleSquaddieId,
-                outOfBattleSquaddieId: actor.outOfBattleSquaddieId,
+                battleSquaddieId: actor,
                 type: ProficiencyType.WEAPON_MARTIAL,
             }).total
 
@@ -129,8 +128,7 @@ describe("ProficiencyCalculator", () => {
                 )!
 
             const expectedBonus = inBattleSquaddieManager.getProficiencyBonus({
-                inBattleSquaddieId: target.inBattleSquaddieId,
-                outOfBattleSquaddieId: target.outOfBattleSquaddieId,
+                battleSquaddieId: target,
                 type: defensiveProficiencyType,
             }).total
 

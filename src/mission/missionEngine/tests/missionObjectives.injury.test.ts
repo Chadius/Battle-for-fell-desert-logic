@@ -121,7 +121,7 @@ describe("MissionEngine — SPECIFIC_SQUADDIES_INJURED objective", () => {
         it("the objective does not fire when the attack kills the squaddie", () => {
             harness.missionManager!.inBattleSquaddieManager!.dealDamageToSquaddie(
                 {
-                    ...harness.getSlitherDemonSquaddieId(),
+                    battleSquaddieId: harness.getSlitherDemonSquaddieId(),
                     damage: { amount: 1, type: undefined },
                 }
             )

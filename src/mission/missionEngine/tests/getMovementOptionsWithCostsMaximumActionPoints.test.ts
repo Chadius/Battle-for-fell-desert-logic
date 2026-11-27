@@ -30,7 +30,7 @@ const applySlowed = (
     amount: number
 ) => {
     harness.missionManager!.inBattleSquaddieManager!.addConditionsToSquaddie({
-        ...squaddieId,
+        battleSquaddieId: squaddieId,
         conditions: [
             SquaddieConditionService.new({
                 type: SquaddieConditionType.SLOWED,

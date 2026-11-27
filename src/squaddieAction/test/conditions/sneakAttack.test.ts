@@ -40,8 +40,7 @@ describe("Sneak Attack", () => {
 
     const addOffGuardToTarget = () => {
         inBattleSquaddieManager.addConditionsToSquaddie({
-            inBattleSquaddieId: target.inBattleSquaddieId,
-            outOfBattleSquaddieId: target.outOfBattleSquaddieId,
+            battleSquaddieId: target,
             conditions: [
                 SquaddieConditionService.new({
                     type: SquaddieConditionType.OFF_GUARD,

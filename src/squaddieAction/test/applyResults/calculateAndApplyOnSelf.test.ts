@@ -281,8 +281,7 @@ describe("Squaddie resolves actions on themself", () => {
 
         expect(
             inBattleSquaddieManager.calculateConditionAmountForSquaddie({
-                inBattleSquaddieId,
-                outOfBattleSquaddieId,
+                battleSquaddieId: { inBattleSquaddieId, outOfBattleSquaddieId },
                 conditionType: SquaddieConditionType.ARMOR,
             })
         ).toEqual(0)
@@ -294,8 +293,7 @@ describe("Squaddie resolves actions on themself", () => {
 
         expect(
             inBattleSquaddieManager.calculateConditionAmountForSquaddie({
-                inBattleSquaddieId,
-                outOfBattleSquaddieId,
+                battleSquaddieId: { inBattleSquaddieId, outOfBattleSquaddieId },
                 conditionType: SquaddieConditionType.ARMOR,
             })
         ).toEqual(1)
@@ -464,8 +462,10 @@ describe("Squaddie resolves actions on themself", () => {
                     let actionPointsSpentOnMovement =
                         inBattleSquaddieManager.calculateActionPointsForMovement(
                             {
-                                inBattleSquaddieId,
-                                outOfBattleSquaddieId,
+                                battleSquaddieId: {
+                                    inBattleSquaddieId,
+                                    outOfBattleSquaddieId,
+                                },
                                 movementCost:
                                     CoordinateMovePathService.getTotalMoveCost(
                                         resultWithMovement!.movement!

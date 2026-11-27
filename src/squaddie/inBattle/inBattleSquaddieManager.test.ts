@@ -297,10 +297,7 @@ describe("In Battle Squaddie Manager", () => {
             )
             expect(
                 manager.previewDamageToSquaddie({
-                    inBattleSquaddieId:
-                        inBattleSquaddie00Id!.inBattleSquaddieId,
-                    outOfBattleSquaddieId:
-                        inBattleSquaddie00Id!.outOfBattleSquaddieId,
+                    battleSquaddieId: inBattleSquaddie00Id!,
                     damage: {
                         amount: 4,
                         type: AttributeScore.BODY,
@@ -328,9 +325,7 @@ describe("In Battle Squaddie Manager", () => {
             )
 
             manager.dealDamageToSquaddie({
-                inBattleSquaddieId: inBattleSquaddie00Id!.inBattleSquaddieId,
-                outOfBattleSquaddieId:
-                    inBattleSquaddie00Id!.outOfBattleSquaddieId,
+                battleSquaddieId: inBattleSquaddie00Id!,
                 damage: {
                     amount: 4,
                     type: AttributeScore.BODY,
@@ -358,10 +353,7 @@ describe("In Battle Squaddie Manager", () => {
 
             expect(
                 manager.previewDamageToSquaddie({
-                    inBattleSquaddieId:
-                        inBattleSquaddie00Id!.inBattleSquaddieId,
-                    outOfBattleSquaddieId:
-                        inBattleSquaddie00Id!.outOfBattleSquaddieId,
+                    battleSquaddieId: inBattleSquaddie00Id!,
                     damage: {
                         amount: attributeSheet.maxHitPoints * 2,
                         type: AttributeScore.BODY,
@@ -402,19 +394,13 @@ describe("In Battle Squaddie Manager", () => {
 
             it("can report if damage is reduced", () => {
                 manager.addConditionsToSquaddie({
-                    inBattleSquaddieId:
-                        inBattleSquaddie00Id!.inBattleSquaddieId,
-                    outOfBattleSquaddieId:
-                        inBattleSquaddie00Id!.outOfBattleSquaddieId,
+                    battleSquaddieId: inBattleSquaddie00Id!,
                     conditions: [absorb1],
                 })
 
                 expect(
                     manager.previewDamageToSquaddie({
-                        inBattleSquaddieId:
-                            inBattleSquaddie00Id!.inBattleSquaddieId,
-                        outOfBattleSquaddieId:
-                            inBattleSquaddie00Id!.outOfBattleSquaddieId,
+                        battleSquaddieId: inBattleSquaddie00Id!,
                         damage: {
                             amount: 3,
                             type: AttributeScore.BODY,
@@ -431,19 +417,13 @@ describe("In Battle Squaddie Manager", () => {
 
             it("ABSORB value will be reduced when damage is reduced", () => {
                 manager.addConditionsToSquaddie({
-                    inBattleSquaddieId:
-                        inBattleSquaddie00Id!.inBattleSquaddieId,
-                    outOfBattleSquaddieId:
-                        inBattleSquaddie00Id!.outOfBattleSquaddieId,
+                    battleSquaddieId: inBattleSquaddie00Id!,
                     conditions: [absorb5],
                 })
 
                 expect(
                     manager.previewDamageToSquaddie({
-                        inBattleSquaddieId:
-                            inBattleSquaddie00Id!.inBattleSquaddieId,
-                        outOfBattleSquaddieId:
-                            inBattleSquaddie00Id!.outOfBattleSquaddieId,
+                        battleSquaddieId: inBattleSquaddie00Id!,
                         damage: {
                             amount: 3,
                             type: AttributeScore.BODY,
@@ -458,10 +438,7 @@ describe("In Battle Squaddie Manager", () => {
                 )
 
                 manager.dealDamageToSquaddie({
-                    inBattleSquaddieId:
-                        inBattleSquaddie00Id!.inBattleSquaddieId,
-                    outOfBattleSquaddieId:
-                        inBattleSquaddie00Id!.outOfBattleSquaddieId,
+                    battleSquaddieId: inBattleSquaddie00Id!,
                     damage: {
                         amount: 3,
                         type: AttributeScore.BODY,
@@ -470,10 +447,7 @@ describe("In Battle Squaddie Manager", () => {
 
                 expect(
                     manager.calculateConditionAmountForSquaddie({
-                        inBattleSquaddieId:
-                            inBattleSquaddie00Id!.inBattleSquaddieId,
-                        outOfBattleSquaddieId:
-                            inBattleSquaddie00Id!.outOfBattleSquaddieId,
+                        battleSquaddieId: inBattleSquaddie00Id!,
                         conditionType: SquaddieConditionType.ABSORB,
                     })
                 ).toEqual(2)
@@ -501,9 +475,7 @@ describe("In Battle Squaddie Manager", () => {
             ).toEqual(new Map())
 
             const preview = manager.previewAddConditionsToSquaddie({
-                inBattleSquaddieId: inBattleSquaddie00Id!.inBattleSquaddieId,
-                outOfBattleSquaddieId:
-                    inBattleSquaddie00Id!.outOfBattleSquaddieId,
+                battleSquaddieId: inBattleSquaddie00Id!,
                 conditions: [absorb],
             })
             expect(preview.newConditions).toEqual([absorb])
@@ -521,9 +493,7 @@ describe("In Battle Squaddie Manager", () => {
             ).toEqual(new Map())
 
             manager.addConditionsToSquaddie({
-                inBattleSquaddieId: inBattleSquaddie00Id!.inBattleSquaddieId,
-                outOfBattleSquaddieId:
-                    inBattleSquaddie00Id!.outOfBattleSquaddieId,
+                battleSquaddieId: inBattleSquaddie00Id!,
                 conditions: [absorb],
             })
 
@@ -582,9 +552,7 @@ describe("In Battle Squaddie Manager", () => {
             })
 
             manager.addConditionsToSquaddie({
-                inBattleSquaddieId: inBattleSquaddie00Id!.inBattleSquaddieId,
-                outOfBattleSquaddieId:
-                    inBattleSquaddie00Id!.outOfBattleSquaddieId,
+                battleSquaddieId: inBattleSquaddie00Id!,
                 conditions: [
                     armorPositive1ShortDuration,
                     armorPositive1LongDuration,
@@ -633,9 +601,7 @@ describe("In Battle Squaddie Manager", () => {
             })
 
             manager.addConditionsToSquaddie({
-                inBattleSquaddieId: inBattleSquaddie00Id!.inBattleSquaddieId,
-                outOfBattleSquaddieId:
-                    inBattleSquaddie00Id!.outOfBattleSquaddieId,
+                battleSquaddieId: inBattleSquaddie00Id!,
                 conditions: [armorNegative2Forever, armorPositive1Forever],
             })
 
@@ -679,9 +645,7 @@ describe("In Battle Squaddie Manager", () => {
             })
 
             manager.addConditionsToSquaddie({
-                inBattleSquaddieId: inBattleSquaddie00Id!.inBattleSquaddieId,
-                outOfBattleSquaddieId:
-                    inBattleSquaddie00Id!.outOfBattleSquaddieId,
+                battleSquaddieId: inBattleSquaddie00Id!,
                 conditions: [elusive2, elusive5],
             })
 
@@ -760,10 +724,7 @@ describe("In Battle Squaddie Manager", () => {
 
             it("can reduce duration of attribute modifiers and remove expired ones", () => {
                 manager.addConditionsToSquaddie({
-                    inBattleSquaddieId:
-                        inBattleSquaddie00Id!.inBattleSquaddieId,
-                    outOfBattleSquaddieId:
-                        inBattleSquaddie00Id!.outOfBattleSquaddieId,
+                    battleSquaddieId: inBattleSquaddie00Id!,
                     conditions: [
                         elusive2,
                         armorNegative2ShortDuration,
@@ -774,10 +735,7 @@ describe("In Battle Squaddie Manager", () => {
                 })
 
                 manager.reduceConditionDurationsByOneRound({
-                    inBattleSquaddieId:
-                        inBattleSquaddie00Id!.inBattleSquaddieId,
-                    outOfBattleSquaddieId:
-                        inBattleSquaddie00Id!.outOfBattleSquaddieId,
+                    battleSquaddieId: inBattleSquaddie00Id!,
                     decaysAt: SquaddieConditionDecaysAt.TURN_END,
                 })
 
@@ -806,10 +764,7 @@ describe("In Battle Squaddie Manager", () => {
             describe("can dispel helpful condition", () => {
                 beforeEach(() => {
                     manager.addConditionsToSquaddie({
-                        inBattleSquaddieId:
-                            inBattleSquaddie00Id!.inBattleSquaddieId,
-                        outOfBattleSquaddieId:
-                            inBattleSquaddie00Id!.outOfBattleSquaddieId,
+                        battleSquaddieId: inBattleSquaddie00Id!,
                         conditions: [
                             elusive2,
                             armorNegative2ShortDuration,
@@ -823,10 +778,7 @@ describe("In Battle Squaddie Manager", () => {
                     expect(
                         manager
                             .previewDispelConditions({
-                                inBattleSquaddieId:
-                                    inBattleSquaddie00Id.inBattleSquaddieId,
-                                outOfBattleSquaddieId:
-                                    inBattleSquaddie00Id.outOfBattleSquaddieId,
+                                battleSquaddieId: inBattleSquaddie00Id,
                                 conditionTypes: {
                                     types: [SquaddieConditionType.ELUSIVE],
                                 },
@@ -851,10 +803,7 @@ describe("In Battle Squaddie Manager", () => {
 
                 it("can dispel all helpful conditions", () => {
                     let dispelledConditions = manager.previewDispelConditions({
-                        inBattleSquaddieId:
-                            inBattleSquaddie00Id.inBattleSquaddieId,
-                        outOfBattleSquaddieId:
-                            inBattleSquaddie00Id.outOfBattleSquaddieId,
+                        battleSquaddieId: inBattleSquaddie00Id,
                         conditionTypes: { all: true },
                         amount: 4,
                     }).dispelledConditions
@@ -881,10 +830,7 @@ describe("In Battle Squaddie Manager", () => {
                     ).toEqual([elusive2])
 
                     manager.dispelConditions({
-                        inBattleSquaddieId:
-                            inBattleSquaddie00Id.inBattleSquaddieId,
-                        outOfBattleSquaddieId:
-                            inBattleSquaddie00Id.outOfBattleSquaddieId,
+                        battleSquaddieId: inBattleSquaddie00Id,
                         conditionTypes: { all: true },
                         amount: 4,
                     })
@@ -925,10 +871,7 @@ describe("In Battle Squaddie Manager", () => {
 
                 it("can dispel multiple conditions", () => {
                     manager.dispelConditions({
-                        inBattleSquaddieId:
-                            inBattleSquaddie00Id.inBattleSquaddieId,
-                        outOfBattleSquaddieId:
-                            inBattleSquaddie00Id.outOfBattleSquaddieId,
+                        battleSquaddieId: inBattleSquaddie00Id,
                         conditionTypes: {
                             types: [
                                 SquaddieConditionType.ABSORB,
@@ -993,10 +936,7 @@ describe("In Battle Squaddie Manager", () => {
                         source: SquaddieConditionSource.PHYSICAL,
                     })
                     manager.addConditionsToSquaddie({
-                        inBattleSquaddieId:
-                            inBattleSquaddie00Id!.inBattleSquaddieId,
-                        outOfBattleSquaddieId:
-                            inBattleSquaddie00Id!.outOfBattleSquaddieId,
+                        battleSquaddieId: inBattleSquaddie00Id!,
                         conditions: [
                             elusive2,
                             armorNegative3ShortDuration,
@@ -1009,10 +949,7 @@ describe("In Battle Squaddie Manager", () => {
                     expect(
                         manager
                             .previewTreatConditions({
-                                inBattleSquaddieId:
-                                    inBattleSquaddie00Id.inBattleSquaddieId,
-                                outOfBattleSquaddieId:
-                                    inBattleSquaddie00Id.outOfBattleSquaddieId,
+                                battleSquaddieId: inBattleSquaddie00Id,
                                 conditionTypes: {
                                     types: [SquaddieConditionType.SLOWED],
                                 },
@@ -1037,10 +974,7 @@ describe("In Battle Squaddie Manager", () => {
                     ).toHaveLength(1)
 
                     manager.treatConditions({
-                        inBattleSquaddieId:
-                            inBattleSquaddie00Id.inBattleSquaddieId,
-                        outOfBattleSquaddieId:
-                            inBattleSquaddie00Id.outOfBattleSquaddieId,
+                        battleSquaddieId: inBattleSquaddie00Id,
                         conditionTypes: {
                             types: [SquaddieConditionType.SLOWED],
                         },
@@ -1072,10 +1006,7 @@ describe("In Battle Squaddie Manager", () => {
 
                 it("can treat multiple named conditions", () => {
                     manager.treatConditions({
-                        inBattleSquaddieId:
-                            inBattleSquaddie00Id.inBattleSquaddieId,
-                        outOfBattleSquaddieId:
-                            inBattleSquaddie00Id.outOfBattleSquaddieId,
+                        battleSquaddieId: inBattleSquaddie00Id,
                         conditionTypes: {
                             types: [
                                 SquaddieConditionType.SLOWED,
@@ -1118,10 +1049,7 @@ describe("In Battle Squaddie Manager", () => {
 
                 it("can treat all hindering conditions", () => {
                     let treatedConditions = manager.previewTreatConditions({
-                        inBattleSquaddieId:
-                            inBattleSquaddie00Id.inBattleSquaddieId,
-                        outOfBattleSquaddieId:
-                            inBattleSquaddie00Id.outOfBattleSquaddieId,
+                        battleSquaddieId: inBattleSquaddie00Id,
                         conditionTypes: { all: true },
                         amount: 2,
                     }).treatedConditions
@@ -1146,10 +1074,7 @@ describe("In Battle Squaddie Manager", () => {
                     ])
 
                     manager.treatConditions({
-                        inBattleSquaddieId:
-                            inBattleSquaddie00Id.inBattleSquaddieId,
-                        outOfBattleSquaddieId:
-                            inBattleSquaddie00Id.outOfBattleSquaddieId,
+                        battleSquaddieId: inBattleSquaddie00Id,
                         conditionTypes: { all: true },
                         amount: 2,
                     })
@@ -1212,9 +1137,7 @@ describe("In Battle Squaddie Manager", () => {
             )
 
             manager.dealDamageToSquaddie({
-                inBattleSquaddieId: inBattleSquaddie00Id!.inBattleSquaddieId,
-                outOfBattleSquaddieId:
-                    inBattleSquaddie00Id!.outOfBattleSquaddieId,
+                battleSquaddieId: inBattleSquaddie00Id!,
                 damage: {
                     amount: 4,
                     type: AttributeScore.BODY,
@@ -1223,10 +1146,7 @@ describe("In Battle Squaddie Manager", () => {
 
             expect(
                 manager.previewHealingToSquaddie({
-                    inBattleSquaddieId:
-                        inBattleSquaddie00Id!.inBattleSquaddieId,
-                    outOfBattleSquaddieId:
-                        inBattleSquaddie00Id!.outOfBattleSquaddieId,
+                    battleSquaddieId: inBattleSquaddie00Id!,
                     healing: {
                         raw: attributeSheet.maxHitPoints * 2,
                         attributeScoreType: AttributeScore.BODY,
@@ -1253,9 +1173,7 @@ describe("In Battle Squaddie Manager", () => {
             )
 
             manager.giveHealingToSquaddie({
-                inBattleSquaddieId: inBattleSquaddie00Id!.inBattleSquaddieId,
-                outOfBattleSquaddieId:
-                    inBattleSquaddie00Id!.outOfBattleSquaddieId,
+                battleSquaddieId: inBattleSquaddie00Id!,
                 healing: {
                     raw: attributeSheet.maxHitPoints * 2,
                     attributeScoreType: AttributeScore.BODY,
@@ -1291,7 +1209,7 @@ describe("In Battle Squaddie Manager", () => {
             )
 
             manager.spendActionPoints({
-                ...inBattleSquaddie00Id!,
+                battleSquaddieId: inBattleSquaddie00Id!,
                 actionPoints: 1,
             })
 
@@ -1308,7 +1226,7 @@ describe("In Battle Squaddie Manager", () => {
             })
 
             manager.spendActionPoints({
-                ...inBattleSquaddie00Id!,
+                battleSquaddieId: inBattleSquaddie00Id!,
                 actionPoints: 3,
             })
 
@@ -1348,7 +1266,7 @@ describe("In Battle Squaddie Manager", () => {
                 })
 
                 manager.addConditionsToSquaddie({
-                    ...inBattleSquaddie00Id!,
+                    battleSquaddieId: inBattleSquaddie00Id!,
                     conditions: [slowedCondition],
                 })
 
@@ -1373,7 +1291,7 @@ describe("In Battle Squaddie Manager", () => {
                 })
 
                 manager.addConditionsToSquaddie({
-                    ...inBattleSquaddie00Id!,
+                    battleSquaddieId: inBattleSquaddie00Id!,
                     conditions: [slowedCondition],
                 })
 
@@ -1408,7 +1326,7 @@ describe("In Battle Squaddie Manager", () => {
                 })
 
                 manager.addConditionsToSquaddie({
-                    ...inBattleSquaddie00Id!,
+                    battleSquaddieId: inBattleSquaddie00Id!,
                     conditions: [slowedCondition1, slowedCondition2],
                 })
 
@@ -1444,7 +1362,7 @@ describe("In Battle Squaddie Manager", () => {
                 })
 
                 manager.addConditionsToSquaddie({
-                    ...inBattleSquaddie00Id!,
+                    battleSquaddieId: inBattleSquaddie00Id!,
                     conditions: [slowedPhysical, slowedElemental],
                 })
 
@@ -1478,7 +1396,7 @@ describe("In Battle Squaddie Manager", () => {
                 })
 
                 manager.addConditionsToSquaddie({
-                    ...inBattleSquaddie00Id!,
+                    battleSquaddieId: inBattleSquaddie00Id!,
                     conditions: [slowedPhysical2, slowedPhysical1],
                 })
 
@@ -1505,12 +1423,12 @@ describe("In Battle Squaddie Manager", () => {
                 })
 
                 manager.addConditionsToSquaddie({
-                    ...inBattleSquaddie00Id!,
+                    battleSquaddieId: inBattleSquaddie00Id!,
                     conditions: [slowedCondition],
                 })
 
                 manager.spendActionPoints({
-                    ...inBattleSquaddie00Id!,
+                    battleSquaddieId: inBattleSquaddie00Id!,
                     actionPoints: 2,
                 })
 
@@ -1539,7 +1457,7 @@ describe("In Battle Squaddie Manager", () => {
                 })
 
                 manager.addConditionsToSquaddie({
-                    ...inBattleSquaddie00Id!,
+                    battleSquaddieId: inBattleSquaddie00Id!,
                     conditions: [slowedCondition],
                 })
 
@@ -1559,8 +1477,14 @@ describe("In Battle Squaddie Manager", () => {
                     outOfBattleSquaddieId: outOfBattleSquaddie0.id,
                 })
 
-                manager.spendActionPoints({ ...id!, actionPoints: 2 })
-                manager.restoreActionPoints({ ...id!, actionPoints: 1 })
+                manager.spendActionPoints({
+                    battleSquaddieId: id!,
+                    actionPoints: 2,
+                })
+                manager.restoreActionPoints({
+                    battleSquaddieId: id!,
+                    actionPoints: 1,
+                })
 
                 expect(manager.getActionPoints(id!)).toEqual(
                     expect.objectContaining({ current: 2 })
@@ -1572,8 +1496,14 @@ describe("In Battle Squaddie Manager", () => {
                     outOfBattleSquaddieId: outOfBattleSquaddie0.id,
                 })
 
-                manager.spendActionPoints({ ...id!, actionPoints: 1 })
-                manager.restoreActionPoints({ ...id!, actionPoints: 5 })
+                manager.spendActionPoints({
+                    battleSquaddieId: id!,
+                    actionPoints: 1,
+                })
+                manager.restoreActionPoints({
+                    battleSquaddieId: id!,
+                    actionPoints: 5,
+                })
 
                 expect(manager.getActionPoints(id!)).toEqual(
                     expect.objectContaining({ current: 3 })
@@ -1596,12 +1526,18 @@ describe("In Battle Squaddie Manager", () => {
                 })
 
                 manager.addConditionsToSquaddie({
-                    ...id!,
+                    battleSquaddieId: id!,
                     conditions: [slowedCondition],
                 })
 
-                manager.spendActionPoints({ ...id!, actionPoints: 2 })
-                manager.restoreActionPoints({ ...id!, actionPoints: 5 })
+                manager.spendActionPoints({
+                    battleSquaddieId: id!,
+                    actionPoints: 2,
+                })
+                manager.restoreActionPoints({
+                    battleSquaddieId: id!,
+                    actionPoints: 5,
+                })
 
                 expect(manager.getActionPoints(id!)).toEqual(
                     expect.objectContaining({ current: 2 })
@@ -1613,9 +1549,12 @@ describe("In Battle Squaddie Manager", () => {
                     outOfBattleSquaddieId: outOfBattleSquaddie0.id,
                 })
 
-                manager.spendActionPoints({ ...id!, actionPoints: 2 })
+                manager.spendActionPoints({
+                    battleSquaddieId: id!,
+                    actionPoints: 2,
+                })
                 const preview = manager.previewRestoreActionPoints({
-                    ...id!,
+                    battleSquaddieId: id!,
                     actionPoints: 1,
                 })
 
@@ -1646,7 +1585,7 @@ describe("In Battle Squaddie Manager", () => {
             })
 
             manager.spendActionPoints({
-                ...inBattleSquaddie00Id!,
+                battleSquaddieId: inBattleSquaddie00Id!,
                 actionPoints: 3,
             })
 
@@ -1676,7 +1615,7 @@ describe("In Battle Squaddie Manager", () => {
             })
 
             manager.dealDamageToSquaddie({
-                ...inBattleSquaddie00Id!,
+                battleSquaddieId: inBattleSquaddie00Id!,
                 damage: {
                     amount: 5,
                     type: AttributeScore.BODY,
@@ -1708,7 +1647,7 @@ describe("In Battle Squaddie Manager", () => {
             })
 
             manager.dealDamageToSquaddie({
-                ...inBattleSquaddie00Id!,
+                battleSquaddieId: inBattleSquaddie00Id!,
                 damage: {
                     amount: 5,
                     type: AttributeScore.BODY,
@@ -1724,7 +1663,7 @@ describe("In Battle Squaddie Manager", () => {
             })
 
             manager.dealDamageToSquaddie({
-                ...inBattleSquaddie00Id!,
+                battleSquaddieId: inBattleSquaddie00Id!,
                 damage: {
                     amount: 10,
                     type: AttributeScore.BODY,
@@ -1742,21 +1681,21 @@ describe("In Battle Squaddie Manager", () => {
             })
             expect(
                 manager.getProficiencyLevel({
-                    ...inBattleSquaddie00Id!,
+                    battleSquaddieId: inBattleSquaddie00Id!,
                     type: ProficiencyType.DEFEND_BODY,
                 })
             ).toEqual(ProficiencyLevel.NOVICE)
 
             expect(
                 manager.getProficiencyLevel({
-                    ...inBattleSquaddie00Id!,
+                    battleSquaddieId: inBattleSquaddie00Id!,
                     type: ProficiencyType.SKILL_BODY,
                 })
             ).toEqual(ProficiencyLevel.EXPERT)
 
             expect(
                 manager.getProficiencyLevel({
-                    ...inBattleSquaddie00Id!,
+                    battleSquaddieId: inBattleSquaddie00Id!,
                     type: ProficiencyType.SKILL_SOUL,
                 })
             ).toEqual(ProficiencyLevel.UNTRAINED)
@@ -1777,19 +1716,19 @@ describe("In Battle Squaddie Manager", () => {
             })
             expect(
                 manager.getAttributeScore({
-                    ...inBattleSquaddie00Id!,
+                    battleSquaddieId: inBattleSquaddie00Id!,
                     type: AttributeScore.BODY,
                 })
             ).toEqual(5)
             expect(
                 manager.getAttributeScore({
-                    ...inBattleSquaddie00Id!,
+                    battleSquaddieId: inBattleSquaddie00Id!,
                     type: AttributeScore.MIND,
                 })
             ).toEqual(7)
             expect(
                 manager.getAttributeScore({
-                    ...inBattleSquaddie00Id!,
+                    battleSquaddieId: inBattleSquaddie00Id!,
                     type: AttributeScore.SOUL,
                 })
             ).toEqual(3)
@@ -1800,7 +1739,7 @@ describe("In Battle Squaddie Manager", () => {
             })
             expect(
                 manager.getProficiencyBonus({
-                    ...inBattleSquaddie00Id!,
+                    battleSquaddieId: inBattleSquaddie00Id!,
                     type: ProficiencyType.DEFEND_BODY,
                 }).total
             ).toEqual(
@@ -1813,7 +1752,7 @@ describe("In Battle Squaddie Manager", () => {
 
             expect(
                 manager.getProficiencyBonus({
-                    ...inBattleSquaddie00Id!,
+                    battleSquaddieId: inBattleSquaddie00Id!,
                     type: ProficiencyType.ARMOR,
                 }).total
             ).toEqual(
@@ -1887,7 +1826,7 @@ describe("In Battle Squaddie Manager", () => {
                 ])
             )
             manager.useItem({
-                ...inBattleSquaddie00Id!,
+                battleSquaddieId: inBattleSquaddie00Id!,
                 itemId: "healScroll",
             })
             expect(
@@ -1900,7 +1839,7 @@ describe("In Battle Squaddie Manager", () => {
                 ])
             )
             manager.useItem({
-                ...inBattleSquaddie00Id!,
+                battleSquaddieId: inBattleSquaddie00Id!,
                 itemId: "healScroll",
             })
             expect(
@@ -1946,14 +1885,12 @@ describe("In Battle Squaddie Manager", () => {
                 source: SquaddieConditionSource.PHYSICAL,
             })
             manager.addConditionsToSquaddie({
-                inBattleSquaddieId: inBattleSquaddie00Id!.inBattleSquaddieId,
-                outOfBattleSquaddieId:
-                    inBattleSquaddie00Id!.outOfBattleSquaddieId,
+                battleSquaddieId: inBattleSquaddie00Id!,
                 conditions: [armorPositive1LongDuration],
             })
             expect(
                 manager.getProficiencyBonus({
-                    ...inBattleSquaddie00Id!,
+                    battleSquaddieId: inBattleSquaddie00Id!,
                     type: ProficiencyType.ARMOR,
                 }).total
             ).toEqual(
@@ -2026,7 +1963,7 @@ describe("In Battle Squaddie Manager", () => {
             outOfBattleSquaddieId: outOfBattleSquaddie0.id,
         })
         const movementInfo = manager.getSquaddieMovementInfo({
-            ...inBattleSquaddie00Id,
+            battleSquaddieId: inBattleSquaddie00Id,
         })
         const actions = manager.getActionPoints({ ...inBattleSquaddie00Id })
         expect(movementInfo).toEqual({
@@ -2050,26 +1987,26 @@ describe("In Battle Squaddie Manager", () => {
 
         const spendExactAmountRequired =
             manager.calculateActionPointsForMovement({
-                ...inBattleSquaddie00Id,
+                battleSquaddieId: inBattleSquaddie00Id,
                 movementCost: 4,
             })
         expect(spendExactAmountRequired).toBe(2)
 
         const actionPoints2 = manager.calculateActionPointsForMovement({
-            ...inBattleSquaddie00Id,
+            battleSquaddieId: inBattleSquaddie00Id,
             movementCost: 5,
         })
         expect(actionPoints2).toBe(3)
 
         const spendAtLeast1ForMovement =
             manager.calculateActionPointsForMovement({
-                ...inBattleSquaddie00Id,
+                battleSquaddieId: inBattleSquaddie00Id,
                 movementCost: 1,
             })
         expect(spendAtLeast1ForMovement).toBe(1)
 
         const noActionPointsSpent = manager.calculateActionPointsForMovement({
-            ...inBattleSquaddie00Id,
+            battleSquaddieId: inBattleSquaddie00Id,
             movementCost: 0,
         })
         expect(noActionPointsSpent).toBe(0)
@@ -2295,7 +2232,7 @@ describe("In Battle Squaddie Manager", () => {
             })
 
             manager.dealDamageToSquaddie({
-                ...inBattleSquaddie00Id,
+                battleSquaddieId: inBattleSquaddie00Id,
                 damage: { amount: 3, type: undefined },
             })
 
@@ -2312,7 +2249,7 @@ describe("In Battle Squaddie Manager", () => {
             })
 
             manager.spendActionPoints({
-                ...inBattleSquaddie00Id,
+                battleSquaddieId: inBattleSquaddie00Id,
                 actionPoints: 2,
             })
 
@@ -2328,7 +2265,7 @@ describe("In Battle Squaddie Manager", () => {
             })
 
             manager.spendActionPoints({
-                ...inBattleSquaddie00Id,
+                battleSquaddieId: inBattleSquaddie00Id,
                 actionPoints: 3,
             })
 
@@ -2354,7 +2291,7 @@ describe("In Battle Squaddie Manager", () => {
             })
 
             manager.addConditionsToSquaddie({
-                ...inBattleSquaddie00Id,
+                battleSquaddieId: inBattleSquaddie00Id,
                 conditions: [armorCondition],
             })
 
@@ -2371,7 +2308,7 @@ describe("In Battle Squaddie Manager", () => {
             })
 
             manager.dealDamageToSquaddie({
-                ...inBattleSquaddie00Id,
+                battleSquaddieId: inBattleSquaddie00Id,
                 damage: { amount: 100, type: undefined },
             })
 
@@ -2400,7 +2337,7 @@ describe("In Battle Squaddie Manager", () => {
             })
 
             manager.useItem({
-                ...inBattleSquaddie00Id,
+                battleSquaddieId: inBattleSquaddie00Id,
                 itemId: "healScroll",
             })
 

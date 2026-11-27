@@ -96,12 +96,12 @@ describe("getSquaddieInfo", () => {
         const missionEngine = new MissionEngine(missionManager)
 
         inBattleSquaddieManager.dealDamageToSquaddie({
-            ...playerSquaddieId,
+            battleSquaddieId: playerSquaddieId,
             damage: { amount: 4, type: undefined },
         })
 
         inBattleSquaddieManager.spendActionPoints({
-            ...playerSquaddieId,
+            battleSquaddieId: playerSquaddieId,
             actionPoints: 2,
         })
 
@@ -120,7 +120,7 @@ describe("getSquaddieInfo", () => {
         const missionEngine = new MissionEngine(missionManager)
 
         inBattleSquaddieManager.spendActionPoints({
-            ...playerSquaddieId,
+            battleSquaddieId: playerSquaddieId,
             actionPoints: 3,
         })
 

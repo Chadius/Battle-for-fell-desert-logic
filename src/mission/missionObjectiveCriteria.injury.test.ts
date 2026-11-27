@@ -666,7 +666,7 @@ describe("SpecificSquaddiesInjuredCriteria", () => {
                 outOfBattleSquaddieId: "enemy1",
             })
             manager2.dealDamageToSquaddie({
-                ...enemy1Id,
+                battleSquaddieId: enemy1Id,
                 damage: { amount: 100, type: undefined },
             })
 

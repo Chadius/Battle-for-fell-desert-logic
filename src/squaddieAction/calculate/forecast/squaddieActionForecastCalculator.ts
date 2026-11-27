@@ -115,28 +115,18 @@ export const SquaddieActionForecastCalculator = {
 
             for (const [degreeOfSuccess, probability] of probabilities) {
                 const forecastKey = getForecastKey({
+                    battleSquaddieId: target,
                     degreeOfSuccess,
-                    ...target,
                 })
                 chances.set(forecastKey, probability)
             }
         }
         return chances
     },
-    getForecastKey: ({
-        inBattleSquaddieId,
-        outOfBattleSquaddieId,
-        degreeOfSuccess,
-    }: {
-        inBattleSquaddieId: number
-        outOfBattleSquaddieId: string
+    getForecastKey: (params: {
+        battleSquaddieId: BattleSquaddieId
         degreeOfSuccess: TDegreeOfSuccess
-    }): string =>
-        getForecastKey({
-            inBattleSquaddieId,
-            outOfBattleSquaddieId,
-            degreeOfSuccess,
-        }),
+    }): string => getForecastKey(params),
     parseForecastKey: (
         key: string
     ): {
@@ -156,15 +146,13 @@ export const SquaddieActionForecastCalculator = {
 }
 
 const getForecastKey = ({
-    inBattleSquaddieId,
-    outOfBattleSquaddieId,
+    battleSquaddieId,
     degreeOfSuccess,
 }: {
-    inBattleSquaddieId: number
-    outOfBattleSquaddieId: string
+    battleSquaddieId: BattleSquaddieId
     degreeOfSuccess: TDegreeOfSuccess
 }): string =>
-    `${SquaddieIdConverterService.squaddieIdToKey({ inBattleSquaddieId, outOfBattleSquaddieId })}+++${degreeOfSuccess}`
+    `${SquaddieIdConverterService.squaddieIdToKey(battleSquaddieId)}${SquaddieIdConverterService.separator}${degreeOfSuccess}`
 
 const forecastWithTargetRolls = ({
     targets,
@@ -204,7 +192,10 @@ const forecastWithTargetRolls = ({
         })
 
         for (const [degreeOfSuccess, probability] of probabilities) {
-            const forecastKey = getForecastKey({ degreeOfSuccess, ...target })
+            const forecastKey = getForecastKey({
+                battleSquaddieId: target,
+                degreeOfSuccess,
+            })
             chances.set(forecastKey, probability)
         }
     }

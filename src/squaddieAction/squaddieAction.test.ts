@@ -378,12 +378,12 @@ describe("SquaddieActionService", () => {
 
             const criticalKey = SquaddieActionForecastCalculator.getForecastKey(
                 {
-                    ...targetId,
+                    battleSquaddieId: targetId,
                     degreeOfSuccess: DegreeOfSuccess.CRITICAL,
                 }
             )
             const successKey = SquaddieActionForecastCalculator.getForecastKey({
-                ...targetId,
+                battleSquaddieId: targetId,
                 degreeOfSuccess: DegreeOfSuccess.SUCCESS,
             })
 

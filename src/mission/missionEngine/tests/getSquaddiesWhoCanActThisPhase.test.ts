@@ -113,7 +113,7 @@ describe("getSquaddiesWhoCanActThisPhase", () => {
 
     it("excludes squaddies who cannot act (no action points)", () => {
         inBattleSquaddieManager.spendActionPoints({
-            ...playerSquaddieId,
+            battleSquaddieId: playerSquaddieId,
             actionPoints: 3,
         })
 

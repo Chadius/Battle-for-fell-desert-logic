@@ -1284,10 +1284,7 @@ const validateMovementPathByDistance = ({
         destination
     )
     const maximumMovementCost = inBattleSquaddieManager.getSquaddieMovementInfo(
-        {
-            inBattleSquaddieId: actor.inBattleSquaddieId,
-            outOfBattleSquaddieId: actor.outOfBattleSquaddieId,
-        }
+        { battleSquaddieId: actor }
     ).maximumMovementCost
     if (hexDistance > maximumMovementCost) {
         return {
@@ -1414,8 +1411,7 @@ const applyMovementOverrides = ({
     if (needsMovementPointsPerAction) {
         const { movementPointsPerAction } =
             inBattleSquaddieManager.getSquaddieMovementInfo({
-                inBattleSquaddieId: actor.inBattleSquaddieId,
-                outOfBattleSquaddieId: actor.outOfBattleSquaddieId,
+                battleSquaddieId: actor,
             })
         if (actionPointCostOverride != undefined) {
             searchLimits.maximumMoveCost =
@@ -1986,7 +1982,7 @@ const generateMovementOptions = ({
 
     const movementInfo =
         managers.inBattleSquaddieManager.getSquaddieMovementInfo({
-            ...actor,
+            battleSquaddieId: actor,
             actionPoints: currentActionPoints,
         })
 
@@ -2009,11 +2005,7 @@ const generateMovementOptions = ({
             const pathCost = CoordinateMovePathService.getTotalMoveCost(path)
             const actionPointsSpent =
                 managers.inBattleSquaddieManager.calculateActionPointsForMovement(
-                    {
-                        inBattleSquaddieId: actor.inBattleSquaddieId,
-                        outOfBattleSquaddieId: actor.outOfBattleSquaddieId,
-                        movementCost: pathCost,
-                    }
+                    { battleSquaddieId: actor, movementCost: pathCost }
                 )
             return currentActionPoints.current - actionPointsSpent
         },

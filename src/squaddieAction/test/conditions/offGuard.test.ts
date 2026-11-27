@@ -39,8 +39,7 @@ describe("OFF_GUARD condition", () => {
 
     const addOffGuardToTarget = () => {
         inBattleSquaddieManager.addConditionsToSquaddie({
-            inBattleSquaddieId: target.inBattleSquaddieId,
-            outOfBattleSquaddieId: target.outOfBattleSquaddieId,
+            battleSquaddieId: target,
             conditions: [
                 SquaddieConditionService.new({
                     type: SquaddieConditionType.OFF_GUARD,
@@ -247,11 +246,11 @@ describe("OFF_GUARD condition", () => {
                 })
 
             const successKey = SquaddieActionForecastCalculator.getForecastKey({
-                ...target,
+                battleSquaddieId: target,
                 degreeOfSuccess: DegreeOfSuccess.SUCCESS,
             })
             const failureKey = SquaddieActionForecastCalculator.getForecastKey({
-                ...target,
+                battleSquaddieId: target,
                 degreeOfSuccess: DegreeOfSuccess.FAILURE,
             })
 
@@ -492,8 +491,7 @@ describe("OFF_GUARD condition", () => {
 
         it("flanking does not stack with OFF_GUARD", () => {
             inBattleSquaddieManager.addConditionsToSquaddie({
-                inBattleSquaddieId: target.inBattleSquaddieId,
-                outOfBattleSquaddieId: target.outOfBattleSquaddieId,
+                battleSquaddieId: target,
                 conditions: [
                     SquaddieConditionService.new({
                         type: SquaddieConditionType.OFF_GUARD,

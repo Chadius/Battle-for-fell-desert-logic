@@ -468,7 +468,7 @@ describe("MissionTurn", () => {
 
             it("ALLY_TURN with all Ally squaddies at 0 HP transitions to ALLY_TURN_END", () => {
                 inBattleSquaddieManager.dealDamageToSquaddie({
-                    ...allySquaddieId,
+                    battleSquaddieId: allySquaddieId,
                     damage: {
                         amount: 5,
                         type: AttributeScore.BODY,
@@ -492,7 +492,7 @@ describe("MissionTurn", () => {
 
             it("ENEMY_TURN with all Enemy squaddies out of actions transitions to ENEMY_TURN_END", () => {
                 inBattleSquaddieManager.spendActionPoints({
-                    ...enemySquaddieId,
+                    battleSquaddieId: enemySquaddieId,
                     actionPoints: 3,
                 })
 
@@ -661,12 +661,12 @@ describe("MissionTurn", () => {
 
         it("will restore actions for all squaddies of the given affiliation", () => {
             inBattleSquaddieManager.spendActionPoints({
-                ...playerSquaddie2Id,
+                battleSquaddieId: playerSquaddie2Id,
                 actionPoints: 3,
             })
 
             inBattleSquaddieManager.spendActionPoints({
-                ...enemySquaddieId,
+                battleSquaddieId: enemySquaddieId,
                 actionPoints: 3,
             })
 

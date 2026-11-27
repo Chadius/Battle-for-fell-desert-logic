@@ -46,8 +46,9 @@ export class SimpleAggressorStrategy implements AiStrategy {
             inBattleSquaddieManager.getSquaddieAffiliation(actorIds)
 
         const actionPoints = inBattleSquaddieManager.getActionPoints(actorIds)
-        const movementInfo =
-            inBattleSquaddieManager.getSquaddieMovementInfo(actorIds)
+        const movementInfo = inBattleSquaddieManager.getSquaddieMovementInfo({
+            battleSquaddieId: actorIds,
+        })
 
         const allOnMap =
             coordinateMapCollectionManager.getAllSquaddieCoordinatesOnMap(mapId)
@@ -244,7 +245,7 @@ const findMoveTowardHostile = ({
 
     const moveCost = CoordinateMovePathService.getTotalMoveCost(path)
     const apCost = inBattleSquaddieManager.calculateActionPointsForMovement({
-        ...actorIds,
+        battleSquaddieId: actorIds,
         movementCost: moveCost,
     })
 

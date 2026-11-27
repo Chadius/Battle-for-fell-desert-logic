@@ -229,7 +229,7 @@ describe("MissionEngine.getTargetDestinationsForAction", () => {
         describe("when the actor has spent all its action points", () => {
             it("offers no Leap destinations under the default query", () => {
                 missionManager.inBattleSquaddieManager!.spendActionPoints({
-                    ...actorId,
+                    battleSquaddieId: actorId,
                     actionPoints: DEFAULT_ACTION_POINTS,
                 })
 
@@ -248,7 +248,7 @@ describe("MissionEngine.getTargetDestinationsForAction", () => {
                         leapActionId
                     )
                 missionManager.inBattleSquaddieManager!.spendActionPoints({
-                    ...actorId,
+                    battleSquaddieId: actorId,
                     actionPoints: DEFAULT_ACTION_POINTS,
                 })
 

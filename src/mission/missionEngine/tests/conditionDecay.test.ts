@@ -39,7 +39,7 @@ describe("conditionDecay", () => {
     ) =>
         harness.missionManager!.inBattleSquaddieManager!.addConditionsToSquaddie(
             {
-                ...squaddieId,
+                battleSquaddieId: squaddieId,
                 conditions: [
                     SquaddieConditionService.new({
                         type: SquaddieConditionType.ARMOR,
@@ -54,7 +54,7 @@ describe("conditionDecay", () => {
     const getArmorAmount = (squaddieId: BattleSquaddieId) =>
         harness.missionManager!.inBattleSquaddieManager!.calculateConditionAmountForSquaddie(
             {
-                ...squaddieId,
+                battleSquaddieId: squaddieId,
                 conditionType: SquaddieConditionType.ARMOR,
             }
         )

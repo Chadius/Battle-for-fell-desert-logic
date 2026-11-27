@@ -455,16 +455,20 @@ describe("Mission Objective", () => {
             })
 
             manager.dealDamageToSquaddie({
-                inBattleSquaddieId: 0,
-                outOfBattleSquaddieId: "enemy1",
+                battleSquaddieId: {
+                    inBattleSquaddieId: 0,
+                    outOfBattleSquaddieId: "enemy1",
+                },
                 damage: {
                     amount: 10,
                     type: AttributeScore.BODY,
                 },
             })
             manager.dealDamageToSquaddie({
-                inBattleSquaddieId: 0,
-                outOfBattleSquaddieId: "boss",
+                battleSquaddieId: {
+                    inBattleSquaddieId: 0,
+                    outOfBattleSquaddieId: "boss",
+                },
                 damage: {
                     amount: 10,
                     type: AttributeScore.BODY,
@@ -492,8 +496,10 @@ describe("Mission Objective", () => {
             })
 
             manager.dealDamageToSquaddie({
-                inBattleSquaddieId: 0,
-                outOfBattleSquaddieId: "enemy1",
+                battleSquaddieId: {
+                    inBattleSquaddieId: 0,
+                    outOfBattleSquaddieId: "enemy1",
+                },
                 damage: {
                     amount: 10,
                     type: AttributeScore.BODY,
@@ -546,8 +552,10 @@ describe("Mission Objective", () => {
             })
 
             manager.dealDamageToSquaddie({
-                inBattleSquaddieId: 0,
-                outOfBattleSquaddieId: "enemy1",
+                battleSquaddieId: {
+                    inBattleSquaddieId: 0,
+                    outOfBattleSquaddieId: "enemy1",
+                },
                 damage: {
                     amount: 10,
                     type: AttributeScore.BODY,
@@ -559,8 +567,10 @@ describe("Mission Objective", () => {
             )
 
             manager.dealDamageToSquaddie({
-                inBattleSquaddieId: 0,
-                outOfBattleSquaddieId: "boss",
+                battleSquaddieId: {
+                    inBattleSquaddieId: 0,
+                    outOfBattleSquaddieId: "boss",
+                },
                 damage: {
                     amount: 10,
                     type: AttributeScore.BODY,
@@ -719,8 +729,10 @@ describe("Mission Objective", () => {
             })
 
             manager.dealDamageToSquaddie({
-                inBattleSquaddieId: 0,
-                outOfBattleSquaddieId: "enemy1",
+                battleSquaddieId: {
+                    inBattleSquaddieId: 0,
+                    outOfBattleSquaddieId: "enemy1",
+                },
                 damage: {
                     amount: 10,
                     type: AttributeScore.BODY,

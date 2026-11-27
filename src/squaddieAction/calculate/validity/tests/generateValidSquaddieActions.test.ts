@@ -186,7 +186,7 @@ describe("generateValidSquaddieActions", () => {
         })
 
         inBattleSquaddieManager.dealDamageToSquaddie({
-            ...ally,
+            battleSquaddieId: ally,
             damage: { amount: 5, type: undefined },
         })
     })
@@ -385,7 +385,7 @@ describe("generateValidSquaddieActions", () => {
 
         it("does not generate options for actions requiring more action points than available", () => {
             inBattleSquaddieManager.spendActionPoints({
-                ...actor,
+                battleSquaddieId: actor,
                 actionPoints: 3,
             })
 

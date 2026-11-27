@@ -225,8 +225,10 @@ describe("Squaddie Actions on a friend", () => {
 
     it("will calculate healing the target up to full HP", () => {
         inBattleSquaddieManager.dealDamageToSquaddie({
-            inBattleSquaddieId: targetInBattleSquaddieId,
-            outOfBattleSquaddieId: targetOutOfBattleSquaddieId,
+            battleSquaddieId: {
+                inBattleSquaddieId: targetInBattleSquaddieId,
+                outOfBattleSquaddieId: targetOutOfBattleSquaddieId,
+            },
             damage: {
                 amount: 2,
                 type: AttributeScore.BODY,
@@ -249,8 +251,10 @@ describe("Squaddie Actions on a friend", () => {
 
     it("can apply the healing to the target", () => {
         inBattleSquaddieManager.dealDamageToSquaddie({
-            inBattleSquaddieId: targetInBattleSquaddieId,
-            outOfBattleSquaddieId: targetOutOfBattleSquaddieId,
+            battleSquaddieId: {
+                inBattleSquaddieId: targetInBattleSquaddieId,
+                outOfBattleSquaddieId: targetOutOfBattleSquaddieId,
+            },
             damage: {
                 amount: 4,
                 type: AttributeScore.BODY,
@@ -348,8 +352,10 @@ describe("Squaddie Actions on a friend", () => {
 
     it("can use treat to remove conditions", () => {
         inBattleSquaddieManager.addConditionsToSquaddie({
-            inBattleSquaddieId: targetInBattleSquaddieId,
-            outOfBattleSquaddieId: targetOutOfBattleSquaddieId,
+            battleSquaddieId: {
+                inBattleSquaddieId: targetInBattleSquaddieId,
+                outOfBattleSquaddieId: targetOutOfBattleSquaddieId,
+            },
             conditions: [
                 SquaddieConditionService.new({
                     type: SquaddieConditionType.ARMOR,

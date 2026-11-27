@@ -132,7 +132,7 @@ describe("forecasts on effects on yourself", () => {
                 },
             })
         const forecastKey = SquaddieActionForecastCalculator.getForecastKey({
-            ...squaddieId,
+            battleSquaddieId: squaddieId,
             degreeOfSuccess: DegreeOfSuccess.SUCCESS,
         })
         expect(chanceToHitOutOf36.size).toBe(1)

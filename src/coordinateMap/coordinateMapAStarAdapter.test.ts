@@ -105,15 +105,15 @@ describe("coordinateMapAStarAdapter", () => {
                     moveThroughWalls: attributeSheet.movement.moveThroughWalls,
                     stopOnSquaddies: attributeSheet.movement.stopOnSquaddies,
                     reduceMoveCosts: false,
-                    squaddieId: {
-                        ...inBattleSquaddie00Id,
+                    searchingSquaddie: {
+                        battleSquaddieId: inBattleSquaddie00Id,
                         affiliation: SquaddieAffiliation.NONE,
                     },
                 })
             })
             it("will use the HUSTLE condition to minimize movement costs", () => {
                 manager.addConditionsToSquaddie({
-                    ...inBattleSquaddie00Id,
+                    battleSquaddieId: inBattleSquaddie00Id,
                     conditions: [
                         SquaddieConditionService.new({
                             type: SquaddieConditionType.HUSTLE,
@@ -659,7 +659,7 @@ describe("coordinateMapAStarAdapter", () => {
                     outOfBattleSquaddieId: "enemy",
                 })
                 manager.addConditionsToSquaddie({
-                    ...enemySquaddieId,
+                    battleSquaddieId: enemySquaddieId,
                     conditions: [
                         SquaddieConditionService.new({
                             type: SquaddieConditionType.ELUSIVE,

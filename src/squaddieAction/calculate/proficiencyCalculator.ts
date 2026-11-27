@@ -23,8 +23,7 @@ export const ProficiencyCalculator = {
         inBattleSquaddieManager: InBattleSquaddieManager
     }): number => {
         return inBattleSquaddieManager.getProficiencyBonus({
-            inBattleSquaddieId: actor.inBattleSquaddieId,
-            outOfBattleSquaddieId: actor.outOfBattleSquaddieId,
+            battleSquaddieId: actor,
             type: squaddieAction.proficiency,
         }).total
     },
@@ -48,8 +47,7 @@ export const ProficiencyCalculator = {
             return 0
         }
         const baseDefense = inBattleSquaddieManager.getProficiencyBonus({
-            inBattleSquaddieId: target.inBattleSquaddieId,
-            outOfBattleSquaddieId: target.outOfBattleSquaddieId,
+            battleSquaddieId: target,
             type: defensiveProficiencyType,
         }).total
 

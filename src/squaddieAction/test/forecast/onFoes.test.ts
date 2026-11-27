@@ -117,20 +117,20 @@ describe("SquaddieActionForecastCalculator - Actions on Foes", () => {
 
             const criticalKey = SquaddieActionForecastCalculator.getForecastKey(
                 {
-                    ...targetId,
+                    battleSquaddieId: targetId,
                     degreeOfSuccess: DegreeOfSuccess.CRITICAL,
                 }
             )
             const successKey = SquaddieActionForecastCalculator.getForecastKey({
-                ...targetId,
+                battleSquaddieId: targetId,
                 degreeOfSuccess: DegreeOfSuccess.SUCCESS,
             })
             const failureKey = SquaddieActionForecastCalculator.getForecastKey({
-                ...targetId,
+                battleSquaddieId: targetId,
                 degreeOfSuccess: DegreeOfSuccess.FAILURE,
             })
             const botchKey = SquaddieActionForecastCalculator.getForecastKey({
-                ...targetId,
+                battleSquaddieId: targetId,
                 degreeOfSuccess: DegreeOfSuccess.BOTCH,
             })
 
@@ -236,23 +236,23 @@ describe("SquaddieActionForecastCalculator - Actions on Foes", () => {
 
             const target1CriticalKey =
                 SquaddieActionForecastCalculator.getForecastKey({
-                    ...target1Id,
+                    battleSquaddieId: target1Id,
                     degreeOfSuccess: DegreeOfSuccess.CRITICAL,
                 })
             const target1SuccessKey =
                 SquaddieActionForecastCalculator.getForecastKey({
-                    ...target1Id,
+                    battleSquaddieId: target1Id,
                     degreeOfSuccess: DegreeOfSuccess.SUCCESS,
                 })
 
             const target2CriticalKey =
                 SquaddieActionForecastCalculator.getForecastKey({
-                    ...target2Id,
+                    battleSquaddieId: target2Id,
                     degreeOfSuccess: DegreeOfSuccess.CRITICAL,
                 })
             const target2SuccessKey =
                 SquaddieActionForecastCalculator.getForecastKey({
-                    ...target2Id,
+                    battleSquaddieId: target2Id,
                     degreeOfSuccess: DegreeOfSuccess.SUCCESS,
                 })
 
@@ -333,7 +333,7 @@ describe("SquaddieActionForecastCalculator - Actions on Foes", () => {
 
             expect(result.size).toBe(1)
             const successKey = SquaddieActionForecastCalculator.getForecastKey({
-                ...targetId,
+                battleSquaddieId: targetId,
                 degreeOfSuccess: DegreeOfSuccess.SUCCESS,
             })
             expect(result.get(successKey)).toBe(36)
@@ -407,26 +407,26 @@ describe("SquaddieActionForecastCalculator - Actions on Foes", () => {
             expect(result.size).toBe(3)
             const criticalKey = SquaddieActionForecastCalculator.getForecastKey(
                 {
-                    ...targetId,
+                    battleSquaddieId: targetId,
                     degreeOfSuccess: DegreeOfSuccess.CRITICAL,
                 }
             )
             expect(result.has(criticalKey)).toBe(false)
 
             const successKey = SquaddieActionForecastCalculator.getForecastKey({
-                ...targetId,
+                battleSquaddieId: targetId,
                 degreeOfSuccess: DegreeOfSuccess.SUCCESS,
             })
             expect(result.get(successKey)).toBe(35)
 
             const failureKey = SquaddieActionForecastCalculator.getForecastKey({
-                ...targetId,
+                battleSquaddieId: targetId,
                 degreeOfSuccess: DegreeOfSuccess.FAILURE,
             })
             expect(result.get(failureKey)).toBe(1)
 
             const botchKey = SquaddieActionForecastCalculator.getForecastKey({
-                ...targetId,
+                battleSquaddieId: targetId,
                 degreeOfSuccess: DegreeOfSuccess.BOTCH,
             })
             expect(result.get(botchKey)).toBe(0)
@@ -498,27 +498,27 @@ describe("SquaddieActionForecastCalculator - Actions on Foes", () => {
 
             expect(resultWithoutBotch.size).toBe(3)
             const botchKey = SquaddieActionForecastCalculator.getForecastKey({
-                ...targetId,
+                battleSquaddieId: targetId,
                 degreeOfSuccess: DegreeOfSuccess.BOTCH,
             })
             expect(resultWithoutBotch.has(botchKey)).toBe(false)
 
             const criticalKey = SquaddieActionForecastCalculator.getForecastKey(
                 {
-                    ...targetId,
+                    battleSquaddieId: targetId,
                     degreeOfSuccess: DegreeOfSuccess.CRITICAL,
                 }
             )
             expect(resultWithoutBotch.get(criticalKey)).toBe(1)
 
             const successKey = SquaddieActionForecastCalculator.getForecastKey({
-                ...targetId,
+                battleSquaddieId: targetId,
                 degreeOfSuccess: DegreeOfSuccess.SUCCESS,
             })
             expect(resultWithoutBotch.get(successKey)).toBe(5)
 
             const failureKey = SquaddieActionForecastCalculator.getForecastKey({
-                ...targetId,
+                battleSquaddieId: targetId,
                 degreeOfSuccess: DegreeOfSuccess.FAILURE,
             })
             expect(resultWithoutBotch.get(failureKey)).toBe(30)
@@ -595,26 +595,26 @@ describe("SquaddieActionForecastCalculator - Actions on Foes", () => {
 
             const criticalKey = SquaddieActionForecastCalculator.getForecastKey(
                 {
-                    ...targetId,
+                    battleSquaddieId: targetId,
                     degreeOfSuccess: DegreeOfSuccess.CRITICAL,
                 }
             )
             expect(resultCannotSucceed.get(criticalKey)).toBe(0)
 
             const successKey = SquaddieActionForecastCalculator.getForecastKey({
-                ...targetId,
+                battleSquaddieId: targetId,
                 degreeOfSuccess: DegreeOfSuccess.SUCCESS,
             })
             expect(resultCannotSucceed.get(successKey)).toBe(0)
 
             const failureKey = SquaddieActionForecastCalculator.getForecastKey({
-                ...targetId,
+                battleSquaddieId: targetId,
                 degreeOfSuccess: DegreeOfSuccess.FAILURE,
             })
             expect(resultCannotSucceed.get(failureKey)).toBeGreaterThan(0)
 
             const botchKey = SquaddieActionForecastCalculator.getForecastKey({
-                ...targetId,
+                battleSquaddieId: targetId,
                 degreeOfSuccess: DegreeOfSuccess.BOTCH,
             })
             expect(resultCannotSucceed.get(botchKey)).toBeGreaterThan(0)
@@ -670,8 +670,7 @@ describe("SquaddieActionForecastCalculator - Actions on Foes", () => {
                 source: SquaddieConditionSource.PHYSICAL,
             })
             inBattleSquaddieManager.addConditionsToSquaddie({
-                inBattleSquaddieId: targetId.inBattleSquaddieId,
-                outOfBattleSquaddieId: targetId.outOfBattleSquaddieId,
+                battleSquaddieId: targetId,
                 conditions: [armorCondition],
             })
 
@@ -706,7 +705,7 @@ describe("SquaddieActionForecastCalculator - Actions on Foes", () => {
 
             const criticalKey = SquaddieActionForecastCalculator.getForecastKey(
                 {
-                    ...targetId,
+                    battleSquaddieId: targetId,
                     degreeOfSuccess: DegreeOfSuccess.CRITICAL,
                 }
             )
@@ -715,7 +714,7 @@ describe("SquaddieActionForecastCalculator - Actions on Foes", () => {
             )
 
             const successKey = SquaddieActionForecastCalculator.getForecastKey({
-                ...targetId,
+                battleSquaddieId: targetId,
                 degreeOfSuccess: DegreeOfSuccess.SUCCESS,
             })
             expect(resultCannotCriticalAndWillLikelyFail.get(successKey)).toBe(
@@ -723,7 +722,7 @@ describe("SquaddieActionForecastCalculator - Actions on Foes", () => {
             )
 
             const failureKey = SquaddieActionForecastCalculator.getForecastKey({
-                ...targetId,
+                battleSquaddieId: targetId,
                 degreeOfSuccess: DegreeOfSuccess.FAILURE,
             })
             expect(resultCannotCriticalAndWillLikelyFail.get(failureKey)).toBe(
@@ -731,7 +730,7 @@ describe("SquaddieActionForecastCalculator - Actions on Foes", () => {
             )
 
             const botchKey = SquaddieActionForecastCalculator.getForecastKey({
-                ...targetId,
+                battleSquaddieId: targetId,
                 degreeOfSuccess: DegreeOfSuccess.BOTCH,
             })
             expect(resultCannotCriticalAndWillLikelyFail.get(botchKey)).toBe(35)
@@ -811,8 +810,7 @@ describe("SquaddieActionForecastCalculator - Actions on Foes", () => {
                 source: SquaddieConditionSource.PHYSICAL,
             })
             inBattleSquaddieManager.addConditionsToSquaddie({
-                inBattleSquaddieId: targetId.inBattleSquaddieId,
-                outOfBattleSquaddieId: targetId.outOfBattleSquaddieId,
+                battleSquaddieId: targetId,
                 conditions: [absorbCondition],
             })
 
@@ -852,8 +850,7 @@ describe("SquaddieActionForecastCalculator - Actions on Foes", () => {
                 source: SquaddieConditionSource.PHYSICAL,
             })
             inBattleSquaddieManager.addConditionsToSquaddie({
-                inBattleSquaddieId: targetId.inBattleSquaddieId,
-                outOfBattleSquaddieId: targetId.outOfBattleSquaddieId,
+                battleSquaddieId: targetId,
                 conditions: [absorbCondition],
             })
 
@@ -919,8 +916,7 @@ describe("SquaddieActionForecastCalculator - Actions on Foes", () => {
                 source: SquaddieConditionSource.PHYSICAL,
             })
             inBattleSquaddieManager.addConditionsToSquaddie({
-                inBattleSquaddieId: targetId.inBattleSquaddieId,
-                outOfBattleSquaddieId: targetId.outOfBattleSquaddieId,
+                battleSquaddieId: targetId,
                 conditions: [absorbCondition],
             })
 
@@ -963,8 +959,7 @@ describe("SquaddieActionForecastCalculator - Actions on Foes", () => {
                 source: SquaddieConditionSource.ELEMENTAL,
             })
             inBattleSquaddieManager.addConditionsToSquaddie({
-                inBattleSquaddieId: targetId.inBattleSquaddieId,
-                outOfBattleSquaddieId: targetId.outOfBattleSquaddieId,
+                battleSquaddieId: targetId,
                 conditions: [absorbCondition1, absorbCondition2],
             })
 
@@ -1013,8 +1008,7 @@ describe("SquaddieActionForecastCalculator - Actions on Foes", () => {
                 source: SquaddieConditionSource.SPIRITUAL,
             })
             inBattleSquaddieManager.addConditionsToSquaddie({
-                inBattleSquaddieId: targetId.inBattleSquaddieId,
-                outOfBattleSquaddieId: targetId.outOfBattleSquaddieId,
+                battleSquaddieId: targetId,
                 conditions: [absorbElemental, absorbSpiritual],
             })
 

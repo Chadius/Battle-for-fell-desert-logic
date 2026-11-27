@@ -305,8 +305,10 @@ describe("Squaddie Actions against foes", () => {
 
     it("will use absorb to reduce damage taken", () => {
         inBattleSquaddieManager.addConditionsToSquaddie({
-            inBattleSquaddieId: targetInBattleSquaddieId,
-            outOfBattleSquaddieId: targetOutOfBattleSquaddieId,
+            battleSquaddieId: {
+                inBattleSquaddieId: targetInBattleSquaddieId,
+                outOfBattleSquaddieId: targetOutOfBattleSquaddieId,
+            },
             conditions: [
                 SquaddieConditionService.new({
                     duration: undefined,
@@ -375,8 +377,10 @@ describe("Squaddie Actions against foes", () => {
 
         expect(
             inBattleSquaddieManager.calculateConditionAmountForSquaddie({
-                inBattleSquaddieId: targetInBattleSquaddieId,
-                outOfBattleSquaddieId: targetOutOfBattleSquaddieId,
+                battleSquaddieId: {
+                    inBattleSquaddieId: targetInBattleSquaddieId,
+                    outOfBattleSquaddieId: targetOutOfBattleSquaddieId,
+                },
                 conditionType: SquaddieConditionType.ABSORB,
             })
         ).toEqual(0)
@@ -384,8 +388,10 @@ describe("Squaddie Actions against foes", () => {
 
     it("can use dispel to remove conditions", () => {
         inBattleSquaddieManager.addConditionsToSquaddie({
-            inBattleSquaddieId: targetInBattleSquaddieId,
-            outOfBattleSquaddieId: targetOutOfBattleSquaddieId,
+            battleSquaddieId: {
+                inBattleSquaddieId: targetInBattleSquaddieId,
+                outOfBattleSquaddieId: targetOutOfBattleSquaddieId,
+            },
             conditions: [
                 SquaddieConditionService.new({
                     type: SquaddieConditionType.ARMOR,

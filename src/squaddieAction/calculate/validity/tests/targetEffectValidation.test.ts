@@ -203,7 +203,7 @@ describe("target effect validation", () => {
         })
 
         effectInBattleSquaddieManager.dealDamageToSquaddie({
-            ...ally,
+            battleSquaddieId: ally,
             damage: { amount: 3, type: undefined },
         })
 
@@ -248,7 +248,7 @@ describe("target effect validation", () => {
         })
 
         effectInBattleSquaddieManager.dealDamageToSquaddie({
-            ...enemy,
+            battleSquaddieId: enemy,
             damage: { amount: 100, type: undefined },
         })
 
@@ -408,7 +408,7 @@ describe("target effect validation", () => {
         })
 
         effectInBattleSquaddieManager.addConditionsToSquaddie({
-            ...ally,
+            battleSquaddieId: ally,
             conditions: [
                 SquaddieConditionService.new({
                     type: SquaddieConditionType.ARMOR,
@@ -555,7 +555,7 @@ describe("target effect validation", () => {
         })
 
         effectInBattleSquaddieManager.addConditionsToSquaddie({
-            ...ally,
+            battleSquaddieId: ally,
             conditions: [
                 SquaddieConditionService.new({
                     type: SquaddieConditionType.SLOWED,
@@ -797,7 +797,7 @@ describe("target effect validation", () => {
         })
 
         effectInBattleSquaddieManager.dealDamageToSquaddie({
-            ...ally1,
+            battleSquaddieId: ally1,
             damage: { amount: 3, type: undefined },
         })
 

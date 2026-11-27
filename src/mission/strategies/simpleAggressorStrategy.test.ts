@@ -195,7 +195,7 @@ describe("SimpleAggressorStrategy", () => {
         })
 
         inBattleSquaddieManager.spendActionPoints({
-            ...actorId,
+            battleSquaddieId: actorId,
             actionPoints: 2,
         })
 
@@ -236,7 +236,7 @@ describe("SimpleAggressorStrategy", () => {
         })
 
         inBattleSquaddieManager.spendActionPoints({
-            ...actorId,
+            battleSquaddieId: actorId,
             actionPoints: 1,
         })
 

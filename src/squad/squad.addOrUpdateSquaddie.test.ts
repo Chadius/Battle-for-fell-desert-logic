@@ -20,14 +20,14 @@ describe("SquadService.addOrUpdateSquaddie", () => {
         it("returns a squad that gives the squaddie its role", () => {
             const squad = SquadService.addOrUpdateSquaddie({
                 squad: emptySquad(),
-                ...soldierId,
+                battleSquaddieId: soldierId,
                 role: SquaddieRole.NONE,
             })
 
             expect(
                 SquadService.getSquaddieRole({
                     squad,
-                    ...soldierId,
+                    battleSquaddieId: soldierId,
                 })
             ).toBe(SquaddieRole.NONE)
         })
@@ -37,14 +37,14 @@ describe("SquadService.addOrUpdateSquaddie", () => {
 
             SquadService.addOrUpdateSquaddie({
                 squad: original,
-                ...soldierId,
+                battleSquaddieId: soldierId,
                 role: SquaddieRole.NONE,
             })
 
             expect(() =>
                 SquadService.getSquaddieRole({
                     squad: original,
-                    ...soldierId,
+                    battleSquaddieId: soldierId,
                 })
             ).toThrow()
         })

@@ -151,7 +151,7 @@ const createPreviewScenario = ({
         })
         if (squaddiePlacement.woundedByDamage != undefined) {
             inBattleSquaddieManager.dealDamageToSquaddie({
-                ...squaddieId,
+                battleSquaddieId: squaddieId,
                 damage: {
                     amount: squaddiePlacement.woundedByDamage,
                     type: undefined,
@@ -192,7 +192,7 @@ const exhaustActionPoints = (
 ) => {
     const { current } = inBattleSquaddieManager.getActionPoints(squaddieId)
     inBattleSquaddieManager.spendActionPoints({
-        ...squaddieId,
+        battleSquaddieId: squaddieId,
         actionPoints: current,
     })
 }

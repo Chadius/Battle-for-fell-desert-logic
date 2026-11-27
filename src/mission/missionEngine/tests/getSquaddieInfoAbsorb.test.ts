@@ -88,7 +88,7 @@ describe("getSquaddieInfo absorb", () => {
 
         beforeEach(() => {
             inBattleSquaddieManager.addConditionsToSquaddie({
-                ...playerSquaddieId,
+                battleSquaddieId: playerSquaddieId,
                 conditions: [
                     createAbsorbCondition({
                         amount: weakerAbsorb,
@@ -115,7 +115,7 @@ describe("getSquaddieInfo absorb", () => {
 
         beforeEach(() => {
             inBattleSquaddieManager.addConditionsToSquaddie({
-                ...playerSquaddieId,
+                battleSquaddieId: playerSquaddieId,
                 conditions: [
                     createAbsorbCondition({
                         amount: elementalAbsorb,
@@ -142,7 +142,7 @@ describe("getSquaddieInfo absorb", () => {
 
         beforeEach(() => {
             inBattleSquaddieManager.addConditionsToSquaddie({
-                ...playerSquaddieId,
+                battleSquaddieId: playerSquaddieId,
                 conditions: [
                     createAbsorbCondition({
                         amount: startingAbsorb,
@@ -151,7 +151,7 @@ describe("getSquaddieInfo absorb", () => {
                 ],
             })
             inBattleSquaddieManager.dealDamageToSquaddie({
-                ...playerSquaddieId,
+                battleSquaddieId: playerSquaddieId,
                 damage: { amount: damageTaken, type: undefined },
             })
         })

@@ -208,15 +208,13 @@ export const CoordinateMapService = {
     },
     calculateRoute: ({
         map,
-        inBattleSquaddieId,
-        outOfBattleSquaddieId,
+        battleSquaddieId,
         inBattleSquaddieManager,
         stopConditions,
         traversalOverrides,
     }: {
         map: CoordinateMap
-        inBattleSquaddieId: number
-        outOfBattleSquaddieId: string
+        battleSquaddieId: BattleSquaddieId
         inBattleSquaddieManager: InBattleSquaddieManager
         stopConditions: {
             desiredDestination: { row: number; col: number } | undefined
@@ -232,10 +230,7 @@ export const CoordinateMapService = {
 
         const startCoordinate = CoordinateMapService.getSquaddieCoordinate({
             map,
-            squaddieId: {
-                inBattleSquaddieId,
-                outOfBattleSquaddieId,
-            },
+            squaddieId: battleSquaddieId,
         })
 
         if (
@@ -253,8 +248,7 @@ export const CoordinateMapService = {
         const aStarPath = searchForPath({
             map,
             inBattleSquaddieManager,
-            inBattleSquaddieId,
-            outOfBattleSquaddieId,
+            battleSquaddieId,
             start: {
                 row: startCoordinate.row,
                 col: startCoordinate.col,
@@ -604,8 +598,7 @@ const createFallbackPath = ({
 const searchForPath = ({
     map,
     inBattleSquaddieManager,
-    inBattleSquaddieId,
-    outOfBattleSquaddieId,
+    battleSquaddieId,
     start,
     destinationRow,
     destinationCol,
@@ -613,8 +606,7 @@ const searchForPath = ({
 }: {
     map: CoordinateMap
     inBattleSquaddieManager: InBattleSquaddieManager
-    inBattleSquaddieId: number
-    outOfBattleSquaddieId: string
+    battleSquaddieId: BattleSquaddieId
     start: OffsetCoordinate
     destinationRow: number
     destinationCol: number
@@ -627,10 +619,7 @@ const searchForPath = ({
         searchLimits =
             CoordinateMapAStarAdapter.getCoordinateMapSearchLimitsFromSquaddie({
                 manager: inBattleSquaddieManager,
-                battleSquaddieId: {
-                    inBattleSquaddieId,
-                    outOfBattleSquaddieId,
-                },
+                battleSquaddieId,
             })
     } catch {
         searchLimits = undefined

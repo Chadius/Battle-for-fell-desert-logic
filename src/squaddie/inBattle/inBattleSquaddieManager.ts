@@ -136,7 +136,7 @@ export class InBattleSquaddieManager {
         const hitPoints = this.getHitPoints(battleSquaddieId)
 
         const absorbAmount = this.calculateConditionAmountForSquaddie({
-            ...battleSquaddieId,
+            battleSquaddieId,
             conditionType: SquaddieConditionType.ABSORB,
         })
 
@@ -188,11 +188,10 @@ export class InBattleSquaddieManager {
         }
     }
 
-    previewDamageToSquaddie(
-        params: BattleSquaddieId & {
-            damage: { amount: number; type: AttributeScoreType | undefined }
-        }
-    ): DamageResult {
+    previewDamageToSquaddie(params: {
+        battleSquaddieId: BattleSquaddieId
+        damage: { amount: number; type: AttributeScoreType | undefined }
+    }): DamageResult {
         const info = this.damageSquaddie({
             ...params,
             commitChanges: false,
@@ -202,11 +201,10 @@ export class InBattleSquaddieManager {
         return info.damage
     }
 
-    dealDamageToSquaddie(
-        params: BattleSquaddieId & {
-            damage: { amount: number; type: AttributeScoreType | undefined }
-        }
-    ) {
+    dealDamageToSquaddie(params: {
+        battleSquaddieId: BattleSquaddieId
+        damage: { amount: number; type: AttributeScoreType | undefined }
+    }) {
         const info = this.damageSquaddie({
             ...params,
             commitChanges: true,
@@ -216,13 +214,12 @@ export class InBattleSquaddieManager {
         this.inBattleSquaddieCollection = info.collection
     }
 
-    private damageSquaddie(
-        params: BattleSquaddieId & {
-            damage: { amount: number; type: AttributeScoreType | undefined }
-            commitChanges: boolean
-            callName: string
-        }
-    ): {
+    private damageSquaddie(params: {
+        battleSquaddieId: BattleSquaddieId
+        damage: { amount: number; type: AttributeScoreType | undefined }
+        commitChanges: boolean
+        callName: string
+    }): {
         collection: InBattleSquaddieCollection
         damage: DamageResult
     } {
@@ -230,7 +227,7 @@ export class InBattleSquaddieManager {
 
         return InBattleSquaddieCollectionService.dealDamageToSquaddie({
             collection: this.inBattleSquaddieCollection!,
-            battleSquaddieId: params,
+            battleSquaddieId: params.battleSquaddieId,
             damage: params.damage,
             commitChanges: params.commitChanges,
         })
@@ -245,23 +242,21 @@ export class InBattleSquaddieManager {
         })
     }
 
-    calculateConditionAmountForSquaddie(
-        params: BattleSquaddieId & {
-            conditionType: TSquaddieConditionType
-        }
-    ): number {
+    calculateConditionAmountForSquaddie(params: {
+        battleSquaddieId: BattleSquaddieId
+        conditionType: TSquaddieConditionType
+    }): number {
         return InBattleSquaddieCollectionService.calculateConditionAmount({
             collection: this.inBattleSquaddieCollection!,
-            battleSquaddieId: params,
+            battleSquaddieId: params.battleSquaddieId,
             conditionType: params.conditionType,
         })
     }
 
-    previewAddConditionsToSquaddie(
-        params: BattleSquaddieId & {
-            conditions: SquaddieCondition[]
-        }
-    ): {
+    previewAddConditionsToSquaddie(params: {
+        battleSquaddieId: BattleSquaddieId
+        conditions: SquaddieCondition[]
+    }): {
         newConditions: SquaddieCondition[]
         netEffect: Map<
             TSquaddieConditionType,
@@ -277,11 +272,10 @@ export class InBattleSquaddieManager {
         return info.changes
     }
 
-    addConditionsToSquaddie(
-        params: BattleSquaddieId & {
-            conditions: SquaddieCondition[]
-        }
-    ) {
+    addConditionsToSquaddie(params: {
+        battleSquaddieId: BattleSquaddieId
+        conditions: SquaddieCondition[]
+    }) {
         const info = this.addConditions({
             ...params,
             commitChanges: true,
@@ -291,13 +285,12 @@ export class InBattleSquaddieManager {
         this.inBattleSquaddieCollection = info.collection
     }
 
-    private addConditions(
-        params: BattleSquaddieId & {
-            conditions: SquaddieCondition[]
-            commitChanges: boolean
-            callName: string
-        }
-    ): {
+    private addConditions(params: {
+        battleSquaddieId: BattleSquaddieId
+        conditions: SquaddieCondition[]
+        commitChanges: boolean
+        callName: string
+    }): {
         collection: InBattleSquaddieCollection
         changes: {
             newConditions: SquaddieCondition[]
@@ -311,22 +304,21 @@ export class InBattleSquaddieManager {
 
         return InBattleSquaddieCollectionService.addConditionsToSquaddie({
             collection: this.inBattleSquaddieCollection!,
-            battleSquaddieId: params,
+            battleSquaddieId: params.battleSquaddieId,
             conditions: params.conditions,
             commitChanges: params.commitChanges,
         })
     }
 
-    reduceConditionDurationsByOneRound(
-        params: BattleSquaddieId & {
-            decaysAt: TSquaddieConditionDecaysAt
-        }
-    ): TSquaddieConditionType[] {
+    reduceConditionDurationsByOneRound(params: {
+        battleSquaddieId: BattleSquaddieId
+        decaysAt: TSquaddieConditionDecaysAt
+    }): TSquaddieConditionType[] {
         const results =
             InBattleSquaddieCollectionService.reduceConditionDurationsByOneRound(
                 {
                     collection: this.inBattleSquaddieCollection!,
-                    battleSquaddieId: params,
+                    battleSquaddieId: params.battleSquaddieId,
                     commitChanges: true,
                     decaysAt: params.decaysAt,
                 }
@@ -336,11 +328,10 @@ export class InBattleSquaddieManager {
         this.inBattleSquaddieCollection = results.collection
         return results.removedConditions
     }
-    previewHealingToSquaddie(
-        params: BattleSquaddieId & {
-            healing: NonNullable<SquaddieActionEffect["healing"]>
-        }
-    ): {
+    previewHealingToSquaddie(params: {
+        battleSquaddieId: BattleSquaddieId
+        healing: NonNullable<SquaddieActionEffect["healing"]>
+    }): {
         net: number
     } {
         const info = this.giveHealing({
@@ -350,11 +341,10 @@ export class InBattleSquaddieManager {
         return info.healing
     }
 
-    giveHealingToSquaddie(
-        params: BattleSquaddieId & {
-            healing: NonNullable<SquaddieActionEffect["healing"]>
-        }
-    ) {
+    giveHealingToSquaddie(params: {
+        battleSquaddieId: BattleSquaddieId
+        healing: NonNullable<SquaddieActionEffect["healing"]>
+    }) {
         const info = this.giveHealing({
             ...params,
             commitChanges: true,
@@ -362,12 +352,11 @@ export class InBattleSquaddieManager {
         this.inBattleSquaddieCollection = info.collection
     }
 
-    private giveHealing(
-        params: BattleSquaddieId & {
-            healing: NonNullable<SquaddieActionEffect["healing"]>
-            commitChanges: boolean
-        }
-    ): {
+    private giveHealing(params: {
+        battleSquaddieId: BattleSquaddieId
+        healing: NonNullable<SquaddieActionEffect["healing"]>
+        commitChanges: boolean
+    }): {
         collection: InBattleSquaddieCollection
         healing: {
             net: number
@@ -376,7 +365,7 @@ export class InBattleSquaddieManager {
         this.throwIfInBattleSquaddieCollectionIsUndefined(this.giveHealing.name)
         return InBattleSquaddieCollectionService.giveHealingToSquaddie({
             collection: this.inBattleSquaddieCollection!,
-            battleSquaddieId: params,
+            battleSquaddieId: params.battleSquaddieId,
             healing: params.healing,
             commitChanges: params.commitChanges,
         })
@@ -422,59 +411,55 @@ export class InBattleSquaddieManager {
         return squaddieInfo.inBattleSquaddie.hitPoints.current <= 0
     }
 
-    spendActionPoints(
-        params: BattleSquaddieId & {
-            actionPoints: number
-        }
-    ) {
+    spendActionPoints(params: {
+        battleSquaddieId: BattleSquaddieId
+        actionPoints: number
+    }) {
         this.inBattleSquaddieCollection =
             InBattleSquaddieCollectionService.spendActionPoints({
                 commitChanges: true,
                 collection: this.inBattleSquaddieCollection!,
-                battleSquaddieId: params,
+                battleSquaddieId: params.battleSquaddieId,
                 actionPoints: params.actionPoints,
             }).collection
     }
 
-    previewSpendActionPoints(
-        params: BattleSquaddieId & {
-            actionPoints: number
-        }
-    ): { spent: number } {
+    previewSpendActionPoints(params: {
+        battleSquaddieId: BattleSquaddieId
+        actionPoints: number
+    }): { spent: number } {
         return {
             spent: InBattleSquaddieCollectionService.spendActionPoints({
                 commitChanges: false,
                 collection: this.inBattleSquaddieCollection!,
-                battleSquaddieId: params,
+                battleSquaddieId: params.battleSquaddieId,
                 actionPoints: params.actionPoints,
             }).spent,
         }
     }
 
-    restoreActionPoints(
-        params: BattleSquaddieId & {
-            actionPoints: number
-        }
-    ) {
+    restoreActionPoints(params: {
+        battleSquaddieId: BattleSquaddieId
+        actionPoints: number
+    }) {
         this.inBattleSquaddieCollection =
             InBattleSquaddieCollectionService.restoreActionPoints({
                 commitChanges: true,
                 collection: this.inBattleSquaddieCollection!,
-                battleSquaddieId: params,
+                battleSquaddieId: params.battleSquaddieId,
                 actionPoints: params.actionPoints,
             }).collection
     }
 
-    previewRestoreActionPoints(
-        params: BattleSquaddieId & {
-            actionPoints: number
-        }
-    ): { restored: number } {
+    previewRestoreActionPoints(params: {
+        battleSquaddieId: BattleSquaddieId
+        actionPoints: number
+    }): { restored: number } {
         return {
             restored: InBattleSquaddieCollectionService.restoreActionPoints({
                 commitChanges: false,
                 collection: this.inBattleSquaddieCollection!,
-                battleSquaddieId: params,
+                battleSquaddieId: params.battleSquaddieId,
                 actionPoints: params.actionPoints,
             }).restored,
         }
@@ -503,16 +488,15 @@ export class InBattleSquaddieManager {
         })
     }
 
-    incrementAttackContributionThisTurn(
-        params: BattleSquaddieId & {
-            amount: number
-        }
-    ) {
+    incrementAttackContributionThisTurn(params: {
+        battleSquaddieId: BattleSquaddieId
+        amount: number
+    }) {
         this.inBattleSquaddieCollection =
             InBattleSquaddieCollectionService.incrementAttackContributionThisTurn(
                 {
                     collection: this.inBattleSquaddieCollection!,
-                    battleSquaddieId: params,
+                    battleSquaddieId: params.battleSquaddieId,
                     amount: params.amount,
                 }
             )
@@ -536,16 +520,15 @@ export class InBattleSquaddieManager {
             })
     }
 
-    getProficiencyLevel(
-        params: BattleSquaddieId & {
-            type: TProficiencyType
-        }
-    ): TProficiencyLevel {
-        const squaddieInfo = this.getSquaddie(params)
+    getProficiencyLevel(params: {
+        battleSquaddieId: BattleSquaddieId
+        type: TProficiencyType
+    }): TProficiencyLevel {
+        const squaddieInfo = this.getSquaddie(params.battleSquaddieId)
 
         return InBattleSquaddieCollectionService.getProficiencyLevel({
             collection: this.inBattleSquaddieCollection!,
-            battleSquaddieId: params,
+            battleSquaddieId: params.battleSquaddieId,
             attributeSheet: squaddieInfo.attributeSheet,
             type: params.type,
         })
@@ -561,26 +544,24 @@ export class InBattleSquaddieManager {
         })
     }
 
-    getAttributeScore(
-        params: BattleSquaddieId & {
-            type: AttributeScoreType
-        }
-    ): number {
-        const squaddieInfo = this.getSquaddie(params)
+    getAttributeScore(params: {
+        battleSquaddieId: BattleSquaddieId
+        type: AttributeScoreType
+    }): number {
+        const squaddieInfo = this.getSquaddie(params.battleSquaddieId)
 
         return InBattleSquaddieCollectionService.getAttributeScore({
             collection: this.inBattleSquaddieCollection!,
-            battleSquaddieId: params,
+            battleSquaddieId: params.battleSquaddieId,
             attributeSheet: squaddieInfo.attributeSheet,
             type: params.type,
         })
     }
 
-    getProficiencyBonus(
-        params: BattleSquaddieId & {
-            type: TProficiencyType
-        }
-    ): {
+    getProficiencyBonus(params: {
+        battleSquaddieId: BattleSquaddieId
+        type: TProficiencyType
+    }): {
         total: number
         rank: number
         attributeScore: number
@@ -590,18 +571,18 @@ export class InBattleSquaddieManager {
         conditionBonus: number
         conditionPenalty: number
     } {
-        const squaddieInfo = this.getSquaddie(params)
+        const squaddieInfo = this.getSquaddie(params.battleSquaddieId)
 
         let passiveItems: SquaddieItem[] = []
         if (this.squaddieItemManager) {
-            passiveItems = [...this.getPassiveItemIds(params).keys()].map(
-                (itemId: string) => this.squaddieItemManager!.get(itemId)
-            )
+            passiveItems = [
+                ...this.getPassiveItemIds(params.battleSquaddieId).keys(),
+            ].map((itemId: string) => this.squaddieItemManager!.get(itemId))
         }
 
         return InBattleSquaddieCollectionService.getProficiencyBonus({
             collection: this.inBattleSquaddieCollection!,
-            battleSquaddieId: params,
+            battleSquaddieId: params.battleSquaddieId,
             attributeSheet: squaddieInfo.attributeSheet,
             type: params.type,
             passiveItems,
@@ -622,15 +603,14 @@ export class InBattleSquaddieManager {
         return outOfBattleSquaddieInfo
     }
 
-    previewDispelConditions(
-        params: BattleSquaddieId & {
-            conditionTypes: {
-                all?: boolean
-                types?: TSquaddieConditionType[]
-            }
-            amount: number | undefined
+    previewDispelConditions(params: {
+        battleSquaddieId: BattleSquaddieId
+        conditionTypes: {
+            all?: boolean
+            types?: TSquaddieConditionType[]
         }
-    ): {
+        amount: number | undefined
+    }): {
         dispelledConditions: Map<
             TSquaddieConditionType,
             Omit<SquaddieCondition, TSquaddieConditionType>[]
@@ -653,15 +633,14 @@ export class InBattleSquaddieManager {
         }
     }
 
-    dispelConditions(
-        params: BattleSquaddieId & {
-            conditionTypes: {
-                all?: boolean
-                types?: TSquaddieConditionType[]
-            }
-            amount: number | undefined
+    dispelConditions(params: {
+        battleSquaddieId: BattleSquaddieId
+        conditionTypes: {
+            all?: boolean
+            types?: TSquaddieConditionType[]
         }
-    ) {
+        amount: number | undefined
+    }) {
         const info = this.dispelSquaddieConditions({
             ...params,
             commitChanges: true,
@@ -670,17 +649,16 @@ export class InBattleSquaddieManager {
         this.inBattleSquaddieCollection = info.collection
     }
 
-    private dispelSquaddieConditions(
-        params: BattleSquaddieId & {
-            conditionTypes: {
-                all?: boolean
-                types?: TSquaddieConditionType[]
-            }
-            amount: number | undefined
-            commitChanges: boolean
-            callName: string
+    private dispelSquaddieConditions(params: {
+        battleSquaddieId: BattleSquaddieId
+        conditionTypes: {
+            all?: boolean
+            types?: TSquaddieConditionType[]
         }
-    ): {
+        amount: number | undefined
+        commitChanges: boolean
+        callName: string
+    }): {
         collection: InBattleSquaddieCollection
         dispelledConditions: Map<
             TSquaddieConditionType,
@@ -697,22 +675,21 @@ export class InBattleSquaddieManager {
 
         return InBattleSquaddieCollectionService.dispelSquaddieConditions({
             collection: this.inBattleSquaddieCollection!,
-            battleSquaddieId: params,
+            battleSquaddieId: params.battleSquaddieId,
             conditionTypes: params.conditionTypes,
             amount: params.amount,
             commitChanges: params.commitChanges,
         })
     }
 
-    previewTreatConditions(
-        params: BattleSquaddieId & {
-            conditionTypes: {
-                all?: boolean
-                types?: TSquaddieConditionType[]
-            }
-            amount: number | undefined
+    previewTreatConditions(params: {
+        battleSquaddieId: BattleSquaddieId
+        conditionTypes: {
+            all?: boolean
+            types?: TSquaddieConditionType[]
         }
-    ): {
+        amount: number | undefined
+    }): {
         collection: InBattleSquaddieCollection
         treatedConditions: Map<
             TSquaddieConditionType,
@@ -731,15 +708,14 @@ export class InBattleSquaddieManager {
         })
     }
 
-    treatConditions(
-        params: BattleSquaddieId & {
-            conditionTypes: {
-                all?: boolean
-                types?: TSquaddieConditionType[]
-            }
-            amount: number | undefined
+    treatConditions(params: {
+        battleSquaddieId: BattleSquaddieId
+        conditionTypes: {
+            all?: boolean
+            types?: TSquaddieConditionType[]
         }
-    ) {
+        amount: number | undefined
+    }) {
         const info = this.treatSquaddieConditions({
             ...params,
             commitChanges: true,
@@ -748,17 +724,16 @@ export class InBattleSquaddieManager {
         this.inBattleSquaddieCollection = info.collection
     }
 
-    private treatSquaddieConditions(
-        params: BattleSquaddieId & {
-            conditionTypes: {
-                all?: boolean
-                types?: TSquaddieConditionType[]
-            }
-            amount: number | undefined
-            commitChanges: boolean
-            callName: string
+    private treatSquaddieConditions(params: {
+        battleSquaddieId: BattleSquaddieId
+        conditionTypes: {
+            all?: boolean
+            types?: TSquaddieConditionType[]
         }
-    ): {
+        amount: number | undefined
+        commitChanges: boolean
+        callName: string
+    }): {
         collection: InBattleSquaddieCollection
         treatedConditions: Map<
             TSquaddieConditionType,
@@ -775,7 +750,7 @@ export class InBattleSquaddieManager {
 
         return InBattleSquaddieCollectionService.treatSquaddieConditions({
             collection: this.inBattleSquaddieCollection!,
-            battleSquaddieId: params,
+            battleSquaddieId: params.battleSquaddieId,
             conditionTypes: params.conditionTypes,
             amount: params.amount,
             commitChanges: params.commitChanges,
@@ -825,11 +800,10 @@ export class InBattleSquaddieManager {
         return new Map(mapEntries)
     }
 
-    useItem(
-        params: BattleSquaddieId & {
-            itemId: string
-        }
-    ): void {
+    useItem(params: {
+        battleSquaddieId: BattleSquaddieId
+        itemId: string
+    }): void {
         this.throwIfSquaddieItemManagerIsUndefined(this.useItem.name)
 
         this.throwIfInBattleSquaddieCollectionIsUndefined(this.useItem.name)
@@ -840,7 +814,7 @@ export class InBattleSquaddieManager {
         this.inBattleSquaddieCollection =
             InBattleSquaddieCollectionService.useItem({
                 collection: this.inBattleSquaddieCollection!,
-                battleSquaddieId: params,
+                battleSquaddieId: params.battleSquaddieId,
                 item,
             })
     }
@@ -1023,11 +997,10 @@ export class InBattleSquaddieManager {
         return new Map(mapEntries)
     }
 
-    getSquaddieMovementInfo(
-        params: BattleSquaddieId & {
-            actionPoints?: InBattleSquaddie["actionPoints"]
-        }
-    ): SquaddieMovementInfo & {
+    getSquaddieMovementInfo(params: {
+        battleSquaddieId: BattleSquaddieId
+        actionPoints?: InBattleSquaddie["actionPoints"]
+    }): SquaddieMovementInfo & {
         totalActionPoints: number
         maximumMovementCost: number
     } {
@@ -1035,10 +1008,11 @@ export class InBattleSquaddieManager {
             this.getSquaddieMovementInfo.name
         )
 
-        const actionPoints = params.actionPoints ?? this.getActionPoints(params)
+        const actionPoints =
+            params.actionPoints ?? this.getActionPoints(params.battleSquaddieId)
         const outOfBattleMovementInfo =
             this.outOfBattleSquaddieManager!.getSquaddieMovementInfo({
-                squaddieId: params.outOfBattleSquaddieId,
+                squaddieId: params.battleSquaddieId.outOfBattleSquaddieId,
             })
 
         let maximumMovementCost =
@@ -1052,12 +1026,13 @@ export class InBattleSquaddieManager {
         }
     }
 
-    calculateActionPointsForMovement(
-        params: BattleSquaddieId & {
-            movementCost: number
-        }
-    ): number {
-        const movementInfo = this.getSquaddieMovementInfo(params)
+    calculateActionPointsForMovement(params: {
+        battleSquaddieId: BattleSquaddieId
+        movementCost: number
+    }): number {
+        const movementInfo = this.getSquaddieMovementInfo({
+            battleSquaddieId: params.battleSquaddieId,
+        })
 
         return Math.ceil(
             params.movementCost / movementInfo.movementPointsPerAction

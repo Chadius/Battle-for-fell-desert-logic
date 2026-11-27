@@ -78,7 +78,7 @@ export const MissionObjectiveProgressTestSetup = {
         battleSquaddieId: BattleSquaddieId
     ) => {
         inBattleSquaddieManager.dealDamageToSquaddie({
-            ...battleSquaddieId,
+            battleSquaddieId,
             damage: { amount: 10, type: AttributeScore.BODY },
         })
     },

@@ -376,14 +376,7 @@ export const SquaddieActionResultCalculator = {
             const squaddieActionResults =
                 SquaddieActionResultCalculator.calculateResult({
                     actor,
-                    targets: [
-                        {
-                            inBattleSquaddieId:
-                                battleSquaddieId.inBattleSquaddieId,
-                            outOfBattleSquaddieId:
-                                battleSquaddieId.outOfBattleSquaddieId,
-                        },
-                    ],
+                    targets: [battleSquaddieId],
                     action: {
                         id: action.id,
                         decisions: action.decisions,
@@ -474,8 +467,7 @@ const calculateActionPointChange = ({
             inBattleSquaddieId: target.inBattleSquaddie.id,
             outOfBattleSquaddieId: target.outOfBattleSquaddie.id,
             actionPoints: inBattleSquaddieManager.previewSpendActionPoints({
-                inBattleSquaddieId: target.inBattleSquaddie.id,
-                outOfBattleSquaddieId: target.outOfBattleSquaddie.id,
+                battleSquaddieId: battleSquaddieIdOf(target),
                 actionPoints:
                     actionPoints.spent == "all"
                         ? target.inBattleSquaddie.actionPoints.current
@@ -654,8 +646,7 @@ const calculateDamageResults = ({
     const totalDamage = damage.raw + sneakAttackBonus
 
     const previewedDamage = inBattleSquaddieManager.previewDamageToSquaddie({
-        inBattleSquaddieId: target.inBattleSquaddie.id,
-        outOfBattleSquaddieId: target.outOfBattleSquaddie.id,
+        battleSquaddieId: battleSquaddieIdOf(target),
         damage: {
             amount: totalDamage,
             type: damageAttributeScoreType,
@@ -697,8 +688,7 @@ const calculateHealingResults = ({
     if (healing == undefined) return []
 
     const previewedHealing = inBattleSquaddieManager.previewHealingToSquaddie({
-        inBattleSquaddieId: target.inBattleSquaddie.id,
-        outOfBattleSquaddieId: target.outOfBattleSquaddie.id,
+        battleSquaddieId: battleSquaddieIdOf(target),
         healing,
     })
 
@@ -733,8 +723,7 @@ const calculateActionPointsRestorationResults = ({
 
     const previewedRestoration =
         inBattleSquaddieManager.previewRestoreActionPoints({
-            inBattleSquaddieId: target.inBattleSquaddie.id,
-            outOfBattleSquaddieId: target.outOfBattleSquaddie.id,
+            battleSquaddieId: battleSquaddieIdOf(target),
             actionPoints: actionPointsRestore,
         })
 
@@ -769,8 +758,7 @@ const calculateConditionAddResults = ({
     if (conditions == undefined) return []
 
     const info = inBattleSquaddieManager.previewAddConditionsToSquaddie({
-        inBattleSquaddieId: target.inBattleSquaddie.id,
-        outOfBattleSquaddieId: target.outOfBattleSquaddie.id,
+        battleSquaddieId: battleSquaddieIdOf(target),
         conditions,
     })
 
@@ -806,8 +794,7 @@ const calculateConditionDispelResults = ({
 
     const dispelledConditionsResult =
         inBattleSquaddieManager.previewDispelConditions({
-            inBattleSquaddieId: target.inBattleSquaddie.id,
-            outOfBattleSquaddieId: target.outOfBattleSquaddie.id,
+            battleSquaddieId: battleSquaddieIdOf(target),
             conditionTypes: {
                 all: conditions.all,
                 types: conditions.types,
@@ -847,8 +834,7 @@ const calculateConditionTreatResults = ({
 
     const treatConditionsResult =
         inBattleSquaddieManager.previewTreatConditions({
-            inBattleSquaddieId: target.inBattleSquaddie.id,
-            outOfBattleSquaddieId: target.outOfBattleSquaddie.id,
+            battleSquaddieId: battleSquaddieIdOf(target),
             conditionTypes: {
                 all: conditions.all,
                 types: conditions.types,
@@ -929,10 +915,7 @@ const calculateMovementResults = ({
             })
         case MovementEffectType.FORCED_TOWARD_ACTOR:
             return calculateForcedTowardActorResults({
-                target: {
-                    inBattleSquaddieId: target.inBattleSquaddie.id,
-                    outOfBattleSquaddieId: target.outOfBattleSquaddie.id,
-                },
+                target: battleSquaddieIdOf(target),
                 actorInBattleSquaddie,
                 coordinateMap,
                 forcedDistance: movement.forcedDistance ?? 1,
@@ -969,8 +952,7 @@ const calculateActorChosenMovementResults = ({
     const routeInfo = CoordinateMapService.calculateRoute({
         map: coordinateMap,
         inBattleSquaddieManager: managers.inBattleSquaddieManager,
-        inBattleSquaddieId: target.inBattleSquaddie.id,
-        outOfBattleSquaddieId: target.outOfBattleSquaddie.id,
+        battleSquaddieId: battleSquaddieIdOf(target),
         stopConditions: [
             {
                 desiredDestination: decisions.targetDestination,
@@ -983,8 +965,7 @@ const calculateActorChosenMovementResults = ({
     if (actionPointsEffect?.additional?.movementPathActionPointCost)
         actionPointCost +=
             managers.inBattleSquaddieManager.calculateActionPointsForMovement({
-                inBattleSquaddieId: target.inBattleSquaddie.id,
-                outOfBattleSquaddieId: target.outOfBattleSquaddie.id,
+                battleSquaddieId: battleSquaddieIdOf(target),
                 movementCost: CoordinateMovePathService.getTotalMoveCost(
                     routeInfo.expectedPath
                 ),
@@ -1677,15 +1658,13 @@ const computeModifierBreakdown = ({
 
     const actorFrightenedPenalty =
         inBattleSquaddieManager.calculateConditionAmountForSquaddie({
-            inBattleSquaddieId: actor.inBattleSquaddieId,
-            outOfBattleSquaddieId: actor.outOfBattleSquaddieId,
+            battleSquaddieId: actor,
             conditionType: SquaddieConditionType.FRIGHTENED,
         })
 
     const targetFrightenedPenalty =
         inBattleSquaddieManager.calculateConditionAmountForSquaddie({
-            inBattleSquaddieId: target.inBattleSquaddieId,
-            outOfBattleSquaddieId: target.outOfBattleSquaddieId,
+            battleSquaddieId: target,
             conditionType: SquaddieConditionType.FRIGHTENED,
         })
 
@@ -2204,3 +2183,11 @@ const calculateAllTargetEffects = ({
 
     return results
 }
+
+const battleSquaddieIdOf = (target: {
+    inBattleSquaddie: InBattleSquaddie
+    outOfBattleSquaddie: OutOfBattleSquaddie
+}): BattleSquaddieId => ({
+    inBattleSquaddieId: target.inBattleSquaddie.id,
+    outOfBattleSquaddieId: target.outOfBattleSquaddie.id,
+})

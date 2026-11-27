@@ -385,8 +385,10 @@ describe("Coordinate Map", () => {
 
             const { expectedPath } = CoordinateMapService.calculateRoute({
                 map,
-                inBattleSquaddieId: 0,
-                outOfBattleSquaddieId: "squaddie",
+                battleSquaddieId: {
+                    inBattleSquaddieId: 0,
+                    outOfBattleSquaddieId: "squaddie",
+                },
                 inBattleSquaddieManager: new InBattleSquaddieManager(),
                 stopConditions: [{ desiredDestination: { row: 0, col: 2 } }],
             })
@@ -414,8 +416,10 @@ describe("Coordinate Map", () => {
 
             const { expectedPath } = CoordinateMapService.calculateRoute({
                 map,
-                inBattleSquaddieId: 0,
-                outOfBattleSquaddieId: "squaddie",
+                battleSquaddieId: {
+                    inBattleSquaddieId: 0,
+                    outOfBattleSquaddieId: "squaddie",
+                },
                 inBattleSquaddieManager: new InBattleSquaddieManager(),
                 stopConditions: [{ desiredDestination: { row: 1, col: 2 } }],
             })
@@ -442,8 +446,10 @@ describe("Coordinate Map", () => {
 
             const { expectedPath } = CoordinateMapService.calculateRoute({
                 map,
-                inBattleSquaddieId: 0,
-                outOfBattleSquaddieId: "squaddie",
+                battleSquaddieId: {
+                    inBattleSquaddieId: 0,
+                    outOfBattleSquaddieId: "squaddie",
+                },
                 inBattleSquaddieManager: new InBattleSquaddieManager(),
                 stopConditions: [{ desiredDestination: { row: 1, col: 2 } }],
             })

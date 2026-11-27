@@ -92,7 +92,7 @@ describe("endSquaddieTurn", () => {
 
             harness.missionManager!.inBattleSquaddieManager!.dealDamageToSquaddie(
                 {
-                    ...slitherDemonId,
+                    battleSquaddieId: slitherDemonId,
                     damage: { amount: 100, type: undefined },
                 }
             )
@@ -118,7 +118,7 @@ describe("endSquaddieTurn", () => {
 
             harness.missionManager!.inBattleSquaddieManager!.dealDamageToSquaddie(
                 {
-                    ...slitherDemonId,
+                    battleSquaddieId: slitherDemonId,
                     damage: { amount: 100, type: undefined },
                 }
             )

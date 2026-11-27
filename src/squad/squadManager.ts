@@ -1,7 +1,9 @@
+import type { BattleSquaddieId } from "../squaddie/inBattle/battleSquaddieId.js"
 import type { Squad } from "./squad.js"
 import {
     type SquadCollection,
     SquadCollectionService,
+    type SquadMember,
 } from "./squadCollection.js"
 import type { TSquaddieRole } from "./roles.js"
 
@@ -32,13 +34,11 @@ export class SquadManager {
 
     addSquaddie({
         squadId,
-        outOfBattleSquaddieId,
-        inBattleSquaddieId,
+        battleSquaddieId,
         role,
     }: {
         squadId: string
-        outOfBattleSquaddieId: string
-        inBattleSquaddieId: number
+        battleSquaddieId: BattleSquaddieId
         role: TSquaddieRole
     }): void {
         this.throwIfSquadCollectionIsUndefined(this.addSquaddie.name)
@@ -47,51 +47,41 @@ export class SquadManager {
         this.squadCollection = SquadCollectionService.addSquaddie({
             collection: this.squadCollection!,
             squadId,
-            outOfBattleSquaddieId,
-            inBattleSquaddieId,
+            battleSquaddieId,
             role,
         })
     }
 
     getSquaddie({
         squadId,
-        outOfBattleSquaddieId,
-        inBattleSquaddieId,
+        battleSquaddieId,
     }: {
         squadId: string
-        outOfBattleSquaddieId: string
-        inBattleSquaddieId: number
-    }): {
-        role: TSquaddieRole
-        outOfBattleSquaddieId: string
-        inBattleSquaddieId: number
-    } {
+        battleSquaddieId: BattleSquaddieId
+    }): SquadMember {
         this.throwIfSquadCollectionIsUndefined(this.getSquaddie.name)
         this.throwIfSquadDoesNotExist(this.getSquaddie.name, squadId)
 
-        const squaddieInfo = SquadCollectionService.getSquaddie({
+        const squadMember = SquadCollectionService.getSquaddie({
             collection: this.squadCollection!,
             squadId,
-            outOfBattleSquaddieId,
-            inBattleSquaddieId,
+            battleSquaddieId,
         })
 
-        if (squaddieInfo == undefined)
+        if (squadMember == undefined)
             throw new Error(
-                `[SquadManager.${this.getSquaddie.name}]: no squaddie found for ${outOfBattleSquaddieId}.${inBattleSquaddieId}`
+                `[SquadManager.${this.getSquaddie.name}]: no squaddie found for ${battleSquaddieId.outOfBattleSquaddieId}.${battleSquaddieId.inBattleSquaddieId}`
             )
 
-        return squaddieInfo
+        return squadMember
     }
 
     removeSquaddie({
         squadId,
-        outOfBattleSquaddieId,
-        inBattleSquaddieId,
+        battleSquaddieId,
     }: {
         squadId: string
-        outOfBattleSquaddieId: string
-        inBattleSquaddieId: number
+        battleSquaddieId: BattleSquaddieId
     }): void {
         this.throwIfSquadCollectionIsUndefined(this.removeSquaddie.name)
         this.throwIfSquadDoesNotExist(this.removeSquaddie.name, squadId)
@@ -99,27 +89,23 @@ export class SquadManager {
         this.squadCollection = SquadCollectionService.removeSquaddie({
             collection: this.squadCollection!,
             squadId,
-            outOfBattleSquaddieId,
-            inBattleSquaddieId,
+            battleSquaddieId,
         })
     }
 
     doesSquaddieExist({
         squadId,
-        outOfBattleSquaddieId,
-        inBattleSquaddieId,
+        battleSquaddieId,
     }: {
         squadId: string
-        outOfBattleSquaddieId: string
-        inBattleSquaddieId: number
+        battleSquaddieId: BattleSquaddieId
     }): boolean {
         try {
-            const squaddie = this.getSquaddie({
+            const squadMember = this.getSquaddie({
                 squadId,
-                outOfBattleSquaddieId,
-                inBattleSquaddieId,
+                battleSquaddieId,
             })
-            return squaddie != undefined
+            return squadMember != undefined
         } catch {
             return false
         }

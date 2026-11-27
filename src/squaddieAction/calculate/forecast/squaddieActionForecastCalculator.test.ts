@@ -150,14 +150,14 @@ describe("SquaddieActionForecastCalculator", () => {
                 })
             const criticalKeyBaseline =
                 SquaddieActionForecastCalculator.getForecastKey({
-                    ...target,
+                    battleSquaddieId: target,
                     degreeOfSuccess: DegreeOfSuccess.CRITICAL,
                 })
             const criticalBaseline =
                 baselineForecast.get(criticalKeyBaseline) ?? 0
 
             inBattleSquaddieManager.incrementAttackContributionThisTurn({
-                ...actor,
+                battleSquaddieId: actor,
                 amount: 1,
             })
 
@@ -173,7 +173,7 @@ describe("SquaddieActionForecastCalculator", () => {
                 })
             const criticalKeyPenalized =
                 SquaddieActionForecastCalculator.getForecastKey({
-                    ...target,
+                    battleSquaddieId: target,
                     degreeOfSuccess: DegreeOfSuccess.CRITICAL,
                 })
             const criticalPenalized =
@@ -195,14 +195,14 @@ describe("SquaddieActionForecastCalculator", () => {
                 })
             const criticalKey = SquaddieActionForecastCalculator.getForecastKey(
                 {
-                    ...target,
+                    battleSquaddieId: target,
                     degreeOfSuccess: DegreeOfSuccess.CRITICAL,
                 }
             )
             const criticalBaseline = baselineForecast.get(criticalKey) ?? 0
 
             inBattleSquaddieManager.incrementAttackContributionThisTurn({
-                ...actor,
+                battleSquaddieId: actor,
                 amount: 2,
             })
 
@@ -234,7 +234,7 @@ describe("SquaddieActionForecastCalculator", () => {
                 })
 
             inBattleSquaddieManager.incrementAttackContributionThisTurn({
-                ...actor,
+                battleSquaddieId: actor,
                 amount: 3,
             })
 
@@ -412,12 +412,12 @@ describe("SquaddieActionForecastCalculator", () => {
             ]
             for (const degree of degreesToCheck) {
                 const lowKey = SquaddieActionForecastCalculator.getForecastKey({
-                    ...lowDefenseTarget,
+                    battleSquaddieId: lowDefenseTarget,
                     degreeOfSuccess: degree,
                 })
                 const highKey = SquaddieActionForecastCalculator.getForecastKey(
                     {
-                        ...highDefenseTarget,
+                        battleSquaddieId: highDefenseTarget,
                         degreeOfSuccess: degree,
                     }
                 )
@@ -440,7 +440,7 @@ describe("SquaddieActionForecastCalculator", () => {
             )
 
             const successKey = SquaddieActionForecastCalculator.getForecastKey({
-                ...lowDefenseTarget,
+                battleSquaddieId: lowDefenseTarget,
                 degreeOfSuccess: DegreeOfSuccess.SUCCESS,
             })
             expect(result.get(successKey)).toBe(25)
@@ -461,12 +461,12 @@ describe("SquaddieActionForecastCalculator", () => {
 
             const successKeyLow =
                 SquaddieActionForecastCalculator.getForecastKey({
-                    ...lowDefenseTarget,
+                    battleSquaddieId: lowDefenseTarget,
                     degreeOfSuccess: DegreeOfSuccess.SUCCESS,
                 })
             const successKeyHigh =
                 SquaddieActionForecastCalculator.getForecastKey({
-                    ...highDefenseTarget,
+                    battleSquaddieId: highDefenseTarget,
                     degreeOfSuccess: DegreeOfSuccess.SUCCESS,
                 })
             expect(result.get(successKeyHigh)!).toBeGreaterThan(
@@ -513,12 +513,12 @@ describe("SquaddieActionForecastCalculator", () => {
             )
 
             const successKey = SquaddieActionForecastCalculator.getForecastKey({
-                ...lowDefenseTarget,
+                battleSquaddieId: lowDefenseTarget,
                 degreeOfSuccess: DegreeOfSuccess.SUCCESS,
             })
             const criticalKey = SquaddieActionForecastCalculator.getForecastKey(
                 {
-                    ...lowDefenseTarget,
+                    battleSquaddieId: lowDefenseTarget,
                     degreeOfSuccess: DegreeOfSuccess.CRITICAL,
                 }
             )
@@ -530,8 +530,10 @@ describe("SquaddieActionForecastCalculator", () => {
     describe("parseForecastKey", () => {
         it("parses key to extract battleSquaddieId", () => {
             const key = SquaddieActionForecastCalculator.getForecastKey({
-                inBattleSquaddieId: 42,
-                outOfBattleSquaddieId: "squaddie-1",
+                battleSquaddieId: {
+                    inBattleSquaddieId: 42,
+                    outOfBattleSquaddieId: "squaddie-1",
+                },
                 degreeOfSuccess: DegreeOfSuccess.SUCCESS,
             })
 
@@ -544,62 +546,35 @@ describe("SquaddieActionForecastCalculator", () => {
             )
         })
 
-        it("parses key to extract degreeOfSuccess", () => {
-            const key = SquaddieActionForecastCalculator.getForecastKey({
-                inBattleSquaddieId: 1,
-                outOfBattleSquaddieId: "test",
-                degreeOfSuccess: DegreeOfSuccess.SUCCESS,
-            })
+        it.each([
+            DegreeOfSuccess.CRITICAL,
+            DegreeOfSuccess.SUCCESS,
+            DegreeOfSuccess.FAILURE,
+            DegreeOfSuccess.BOTCH,
+        ])(
+            "reads back %s as the degree of success the key was built with",
+            (degreeOfSuccess) => {
+                const key = SquaddieActionForecastCalculator.getForecastKey({
+                    battleSquaddieId: {
+                        inBattleSquaddieId: 1,
+                        outOfBattleSquaddieId: "test",
+                    },
+                    degreeOfSuccess,
+                })
 
-            const result =
-                SquaddieActionForecastCalculator.parseForecastKey(key)
+                const result =
+                    SquaddieActionForecastCalculator.parseForecastKey(key)
 
-            expect(result.degreeOfSuccess).toBe(DegreeOfSuccess.SUCCESS)
-        })
-
-        it("handles CRITICAL degree type", () => {
-            const key = SquaddieActionForecastCalculator.getForecastKey({
-                inBattleSquaddieId: 1,
-                outOfBattleSquaddieId: "test",
-                degreeOfSuccess: DegreeOfSuccess.CRITICAL,
-            })
-
-            const result =
-                SquaddieActionForecastCalculator.parseForecastKey(key)
-
-            expect(result.degreeOfSuccess).toBe(DegreeOfSuccess.CRITICAL)
-        })
-
-        it("handles FAILURE degree type", () => {
-            const key = SquaddieActionForecastCalculator.getForecastKey({
-                inBattleSquaddieId: 1,
-                outOfBattleSquaddieId: "test",
-                degreeOfSuccess: DegreeOfSuccess.FAILURE,
-            })
-
-            const result =
-                SquaddieActionForecastCalculator.parseForecastKey(key)
-
-            expect(result.degreeOfSuccess).toBe(DegreeOfSuccess.FAILURE)
-        })
-
-        it("handles BOTCH degree type", () => {
-            const key = SquaddieActionForecastCalculator.getForecastKey({
-                inBattleSquaddieId: 1,
-                outOfBattleSquaddieId: "test",
-                degreeOfSuccess: DegreeOfSuccess.BOTCH,
-            })
-
-            const result =
-                SquaddieActionForecastCalculator.parseForecastKey(key)
-
-            expect(result.degreeOfSuccess).toBe(DegreeOfSuccess.BOTCH)
-        })
+                expect(result.degreeOfSuccess).toBe(degreeOfSuccess)
+            }
+        )
 
         it("round trips getForecastKey and parseForecastKey", () => {
             const original = {
-                inBattleSquaddieId: 123,
-                outOfBattleSquaddieId: "complex-id-with-numbers-456",
+                battleSquaddieId: {
+                    inBattleSquaddieId: 123,
+                    outOfBattleSquaddieId: "complex-id-with-numbers-456",
+                },
                 degreeOfSuccess: DegreeOfSuccess.SUCCESS,
             }
 
@@ -609,10 +584,10 @@ describe("SquaddieActionForecastCalculator", () => {
                 SquaddieActionForecastCalculator.parseForecastKey(key)
 
             expect(parsed.battleSquaddieId.inBattleSquaddieId).toBe(
-                original.inBattleSquaddieId
+                original.battleSquaddieId.inBattleSquaddieId
             )
             expect(parsed.battleSquaddieId.outOfBattleSquaddieId).toBe(
-                original.outOfBattleSquaddieId
+                original.battleSquaddieId.outOfBattleSquaddieId
             )
             expect(parsed.degreeOfSuccess).toBe(original.degreeOfSuccess)
         })

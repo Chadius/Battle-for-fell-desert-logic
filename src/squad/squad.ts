@@ -1,3 +1,4 @@
+import type { BattleSquaddieId } from "../squaddie/inBattle/battleSquaddieId.js"
 import type { TSquaddieRole } from "./roles.js"
 import type { TSquaddieAffiliation } from "../affiliation/affiliation.js"
 
@@ -22,16 +23,15 @@ export const SquadService = {
 
     addOrUpdateSquaddie: ({
         squad,
-        outOfBattleSquaddieId,
-        inBattleSquaddieId,
+        battleSquaddieId,
         role,
     }: {
         squad: Squad
-        outOfBattleSquaddieId: string
-        inBattleSquaddieId: number
+        battleSquaddieId: BattleSquaddieId
         role: TSquaddieRole
     }): Squad => {
         throwIfSquadIsUndefined(squad, "addOrUpdateSquaddie")
+        const { inBattleSquaddieId, outOfBattleSquaddieId } = battleSquaddieId
         const newSquad = clone(squad)
         if (!newSquad.squaddies.has(outOfBattleSquaddieId)) {
             newSquad.squaddies.set(outOfBattleSquaddieId, new Map())
@@ -44,14 +44,13 @@ export const SquadService = {
 
     removeSquaddie: ({
         squad,
-        outOfBattleSquaddieId,
-        inBattleSquaddieId,
+        battleSquaddieId,
     }: {
         squad: Squad
-        outOfBattleSquaddieId: string
-        inBattleSquaddieId: number
+        battleSquaddieId: BattleSquaddieId
     }): Squad => {
         throwIfSquadIsUndefined(squad, "removeSquaddie")
+        const { inBattleSquaddieId, outOfBattleSquaddieId } = battleSquaddieId
         const newSquad = clone(squad)
 
         if (newSquad.squaddies.has(outOfBattleSquaddieId)) {
@@ -69,14 +68,13 @@ export const SquadService = {
 
     getSquaddieRole: ({
         squad,
-        outOfBattleSquaddieId,
-        inBattleSquaddieId,
+        battleSquaddieId,
     }: {
         squad: Squad
-        outOfBattleSquaddieId: string
-        inBattleSquaddieId: number
+        battleSquaddieId: BattleSquaddieId
     }): TSquaddieRole => {
         throwIfSquadIsUndefined(squad, "getSquaddieRole")
+        const { inBattleSquaddieId, outOfBattleSquaddieId } = battleSquaddieId
         const callName = "getSquaddieRole"
         if (
             !squad.squaddies.has(outOfBattleSquaddieId) ||

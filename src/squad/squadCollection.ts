@@ -1,8 +1,14 @@
+import type { BattleSquaddieId } from "../squaddie/inBattle/battleSquaddieId.js"
 import { type Squad, SquadService } from "./squad.js"
 import type { TSquaddieRole } from "./roles.js"
 
 export interface SquadCollection {
     squadsById: Map<string, Squad>
+}
+
+export interface SquadMember {
+    battleSquaddieId: BattleSquaddieId
+    role: TSquaddieRole
 }
 
 export const SquadCollectionService = {
@@ -32,14 +38,12 @@ export const SquadCollectionService = {
     addSquaddie: ({
         collection,
         squadId,
-        outOfBattleSquaddieId,
-        inBattleSquaddieId,
+        battleSquaddieId,
         role,
     }: {
         collection: SquadCollection
         squadId: string
-        outOfBattleSquaddieId: string
-        inBattleSquaddieId: number
+        battleSquaddieId: BattleSquaddieId
         role: TSquaddieRole
     }): SquadCollection => {
         throwIfCollectionIsUndefined(collection, "addSquaddie")
@@ -49,8 +53,7 @@ export const SquadCollectionService = {
         }
         const updatedSquad = SquadService.addOrUpdateSquaddie({
             squad,
-            outOfBattleSquaddieId,
-            inBattleSquaddieId,
+            battleSquaddieId,
             role,
         })
         return addOrUpdateSquad({ collection, squad: updatedSquad })
@@ -59,20 +62,12 @@ export const SquadCollectionService = {
     getSquaddie: ({
         collection,
         squadId,
-        outOfBattleSquaddieId,
-        inBattleSquaddieId,
+        battleSquaddieId,
     }: {
         collection: SquadCollection
         squadId: string
-        outOfBattleSquaddieId: string
-        inBattleSquaddieId: number
-    }):
-        | {
-              role: TSquaddieRole
-              outOfBattleSquaddieId: string
-              inBattleSquaddieId: number
-          }
-        | undefined => {
+        battleSquaddieId: BattleSquaddieId
+    }): SquadMember | undefined => {
         const squad = collection.squadsById.get(squadId)
         if (squad == undefined) {
             return undefined
@@ -80,13 +75,11 @@ export const SquadCollectionService = {
 
         const role = SquadService.getSquaddieRole({
             squad,
-            inBattleSquaddieId,
-            outOfBattleSquaddieId,
+            battleSquaddieId,
         })
 
         return {
-            outOfBattleSquaddieId,
-            inBattleSquaddieId,
+            battleSquaddieId,
             role,
         }
     },
@@ -94,13 +87,11 @@ export const SquadCollectionService = {
     removeSquaddie: ({
         collection,
         squadId,
-        outOfBattleSquaddieId,
-        inBattleSquaddieId,
+        battleSquaddieId,
     }: {
         collection: SquadCollection
         squadId: string
-        outOfBattleSquaddieId: string
-        inBattleSquaddieId: number
+        battleSquaddieId: BattleSquaddieId
     }): SquadCollection => {
         throwIfCollectionIsUndefined(collection, "removeSquaddie")
         const newCollection = clone(collection)
@@ -111,8 +102,7 @@ export const SquadCollectionService = {
             collection: newCollection,
             squad: SquadService.removeSquaddie({
                 squad: newCollection.squadsById.get(squadId)!,
-                outOfBattleSquaddieId,
-                inBattleSquaddieId,
+                battleSquaddieId,
             }),
         })
     },

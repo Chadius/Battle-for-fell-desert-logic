@@ -79,7 +79,7 @@ describe("InMissionSummary", () => {
             const missionEngine = new MissionEngine(missionManager)
 
             inBattleSquaddieManager.dealDamageToSquaddie({
-                ...squaddieId,
+                battleSquaddieId: squaddieId,
                 damage: { amount: 3, type: undefined },
             })
 
@@ -135,7 +135,7 @@ describe("InMissionSummary", () => {
             })
 
             inBattleSquaddieManager.dealDamageToSquaddie({
-                ...squaddieId,
+                battleSquaddieId: squaddieId,
                 damage: { amount: 4, type: undefined },
             })
 
@@ -420,11 +420,11 @@ describe("InMissionSummary", () => {
 
         it("round-trip preserves state via getSerializedInMissionSummary and loadSerializedInMissionSummary", () => {
             inBattleSquaddieManager.dealDamageToSquaddie({
-                ...squaddieId,
+                battleSquaddieId: squaddieId,
                 damage: { amount: 6, type: undefined },
             })
             inBattleSquaddieManager.spendActionPoints({
-                ...squaddieId,
+                battleSquaddieId: squaddieId,
                 actionPoints: 2,
             })
 
@@ -436,7 +436,7 @@ describe("InMissionSummary", () => {
             const savedState = missionEngine.getSerializedInMissionSummary()
 
             inBattleSquaddieManager.dealDamageToSquaddie({
-                ...squaddieId,
+                battleSquaddieId: squaddieId,
                 damage: { amount: 2, type: undefined },
             })
 

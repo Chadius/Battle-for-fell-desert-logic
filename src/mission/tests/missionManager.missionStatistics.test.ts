@@ -219,7 +219,7 @@ describe("MissionManager missionStatistics wiring", () => {
             const manager = newManager()
 
             inBattleSquaddieManager.dealDamageToSquaddie({
-                ...playerSquaddieId,
+                battleSquaddieId: playerSquaddieId,
                 damage: { amount: 5, type: undefined },
             })
 

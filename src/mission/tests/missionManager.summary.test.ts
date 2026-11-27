@@ -82,7 +82,7 @@ describe("MissionManager", () => {
 
         it("createInMissionSummary captures objective and squaddie state", () => {
             inBattleSquaddieManager.dealDamageToSquaddie({
-                ...squaddieId,
+                battleSquaddieId: squaddieId,
                 damage: { amount: 5, type: undefined },
             })
 
@@ -110,10 +110,13 @@ describe("MissionManager", () => {
                 outOfBattleSquaddieId: "enemy-1",
             })
             tempManager.dealDamageToSquaddie({
-                ...tempId,
+                battleSquaddieId: tempId,
                 damage: { amount: 7, type: undefined },
             })
-            tempManager.spendActionPoints({ ...tempId, actionPoints: 2 })
+            tempManager.spendActionPoints({
+                battleSquaddieId: tempId,
+                actionPoints: 2,
+            })
             const savedState = {
                 mapId: "",
                 missionObjectives: [
@@ -143,7 +146,7 @@ describe("MissionManager", () => {
                 outOfBattleSquaddieId: "enemy-1",
             })
             tempManager.dealDamageToSquaddie({
-                ...tempId,
+                battleSquaddieId: tempId,
                 damage: { amount: 10, type: undefined },
             })
             const savedState = {
@@ -165,11 +168,11 @@ describe("MissionManager", () => {
 
         it("round-trip preserves state", () => {
             inBattleSquaddieManager.dealDamageToSquaddie({
-                ...squaddieId,
+                battleSquaddieId: squaddieId,
                 damage: { amount: 7, type: undefined },
             })
             inBattleSquaddieManager.spendActionPoints({
-                ...squaddieId,
+                battleSquaddieId: squaddieId,
                 actionPoints: 2,
             })
 
@@ -181,11 +184,11 @@ describe("MissionManager", () => {
             const savedState = missionManager.createInMissionSummary()
 
             inBattleSquaddieManager.giveHealingToSquaddie({
-                ...squaddieId,
+                battleSquaddieId: squaddieId,
                 healing: { raw: 10 },
             })
             inBattleSquaddieManager.restoreActionPoints({
-                ...squaddieId,
+                battleSquaddieId: squaddieId,
                 actionPoints: 3,
             })
 

@@ -95,7 +95,7 @@ describe("getSquaddieInfo condition totals", () => {
 
         beforeEach(() => {
             inBattleSquaddieManager.addConditionsToSquaddie({
-                ...playerSquaddieId,
+                battleSquaddieId: playerSquaddieId,
                 conditions: [
                     createArmorCondition({
                         amount: itemArmor,

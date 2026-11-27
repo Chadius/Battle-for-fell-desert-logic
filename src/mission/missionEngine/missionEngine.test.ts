@@ -659,7 +659,7 @@ describe("MissionEngine", () => {
             )
 
             inBattleSquaddieManager.dealDamageToSquaddie({
-                ...targetSquaddieId,
+                battleSquaddieId: targetSquaddieId,
                 damage: { amount: 9, type: undefined },
             })
 
@@ -866,7 +866,7 @@ describe("MissionEngine", () => {
             const missionEngine = new MissionEngine(missionManager)
 
             inBattleSquaddieManager.dealDamageToSquaddie({
-                ...enemySquaddieId,
+                battleSquaddieId: enemySquaddieId,
                 damage: { amount: 100, type: undefined },
             })
 
@@ -889,12 +889,12 @@ describe("MissionEngine", () => {
             const missionEngine = new MissionEngine(missionManager)
 
             inBattleSquaddieManager.dealDamageToSquaddie({
-                ...playerSquaddieId,
+                battleSquaddieId: playerSquaddieId,
                 damage: { amount: 100, type: undefined },
             })
 
             inBattleSquaddieManager.dealDamageToSquaddie({
-                ...enemySquaddieId,
+                battleSquaddieId: enemySquaddieId,
                 damage: { amount: 100, type: undefined },
             })
 
@@ -911,7 +911,7 @@ describe("MissionEngine", () => {
             const missionEngine = new MissionEngine(missionManager)
 
             inBattleSquaddieManager.dealDamageToSquaddie({
-                ...enemySquaddieId,
+                battleSquaddieId: enemySquaddieId,
                 damage: { amount: 5, type: undefined },
             })
 
