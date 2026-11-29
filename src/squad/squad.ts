@@ -8,6 +8,11 @@ export interface Squad {
     squaddies: Map<string, Map<number, TSquaddieRole>>
 }
 
+export interface SquadMember {
+    battleSquaddieId: BattleSquaddieId
+    role: TSquaddieRole
+}
+
 export const SquadService = {
     new: ({
         id,
@@ -30,7 +35,6 @@ export const SquadService = {
         battleSquaddieId: BattleSquaddieId
         role: TSquaddieRole
     }): Squad => {
-        throwIfSquadIsUndefined(squad, "addOrUpdateSquaddie")
         const { inBattleSquaddieId, outOfBattleSquaddieId } = battleSquaddieId
         const newSquad = clone(squad)
         if (!newSquad.squaddies.has(outOfBattleSquaddieId)) {
@@ -49,7 +53,6 @@ export const SquadService = {
         squad: Squad
         battleSquaddieId: BattleSquaddieId
     }): Squad => {
-        throwIfSquadIsUndefined(squad, "removeSquaddie")
         const { inBattleSquaddieId, outOfBattleSquaddieId } = battleSquaddieId
         const newSquad = clone(squad)
 
@@ -66,6 +69,20 @@ export const SquadService = {
         return newSquad
     },
 
+    hasSquaddie: ({
+        squad,
+        battleSquaddieId,
+    }: {
+        squad: Squad
+        battleSquaddieId: BattleSquaddieId
+    }): boolean => {
+        return (
+            squad.squaddies
+                .get(battleSquaddieId.outOfBattleSquaddieId)
+                ?.has(battleSquaddieId.inBattleSquaddieId) ?? false
+        )
+    },
+
     getSquaddieRole: ({
         squad,
         battleSquaddieId,
@@ -73,15 +90,10 @@ export const SquadService = {
         squad: Squad
         battleSquaddieId: BattleSquaddieId
     }): TSquaddieRole => {
-        throwIfSquadIsUndefined(squad, "getSquaddieRole")
         const { inBattleSquaddieId, outOfBattleSquaddieId } = battleSquaddieId
-        const callName = "getSquaddieRole"
-        if (
-            !squad.squaddies.has(outOfBattleSquaddieId) ||
-            !squad.squaddies.get(outOfBattleSquaddieId)?.has(inBattleSquaddieId)
-        ) {
+        if (!SquadService.hasSquaddie({ squad, battleSquaddieId })) {
             throw new Error(
-                `[SquaddieService.${callName}]: no squaddie ${outOfBattleSquaddieId} ${inBattleSquaddieId} found in this squad]`
+                `[SquadService.getSquaddieRole]: no squaddie ${outOfBattleSquaddieId} ${inBattleSquaddieId} found in this squad`
             )
         }
 
@@ -109,9 +121,4 @@ const clone = (original: Squad): Squad => {
         affiliation: original.affiliation,
         squaddies: cloneSquaddiesById(original.squaddies),
     }
-}
-
-const throwIfSquadIsUndefined = (squad: Squad, callName: string) => {
-    if (squad == undefined)
-        throw new Error(`[SquaddieService.${callName}]: squad must be defined`)
 }

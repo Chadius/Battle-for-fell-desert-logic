@@ -1,9 +1,8 @@
 import type { BattleSquaddieId } from "../squaddie/inBattle/battleSquaddieId.js"
-import type { Squad } from "./squad.js"
+import { type Squad, type SquadMember, SquadService } from "./squad.js"
 import {
     type SquadCollection,
     SquadCollectionService,
-    type SquadMember,
 } from "./squadCollection.js"
 import type { TSquaddieRole } from "./roles.js"
 
@@ -100,15 +99,11 @@ export class SquadManager {
         squadId: string
         battleSquaddieId: BattleSquaddieId
     }): boolean {
-        try {
-            const squadMember = this.getSquaddie({
-                squadId,
-                battleSquaddieId,
-            })
-            return squadMember != undefined
-        } catch {
-            return false
-        }
+        const squad = this.getSquad(squadId)
+        return (
+            squad != undefined &&
+            SquadService.hasSquaddie({ squad, battleSquaddieId })
+        )
     }
 
     private throwIfSquadCollectionIsUndefined(callName: string): void {

@@ -41,12 +41,12 @@ describe("SquadService.addOrUpdateSquaddie", () => {
                 role: SquaddieRole.NONE,
             })
 
-            expect(() =>
-                SquadService.getSquaddieRole({
+            expect(
+                SquadService.hasSquaddie({
                     squad: original,
                     battleSquaddieId: soldierId,
                 })
-            ).toThrow()
+            ).toBe(false)
         })
     })
 })

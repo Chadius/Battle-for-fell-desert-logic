@@ -1,14 +1,9 @@
 import type { BattleSquaddieId } from "../squaddie/inBattle/battleSquaddieId.js"
-import { type Squad, SquadService } from "./squad.js"
+import { type Squad, type SquadMember, SquadService } from "./squad.js"
 import type { TSquaddieRole } from "./roles.js"
 
 export interface SquadCollection {
     squadsById: Map<string, Squad>
-}
-
-export interface SquadMember {
-    battleSquaddieId: BattleSquaddieId
-    role: TSquaddieRole
 }
 
 export const SquadCollectionService = {
@@ -69,7 +64,10 @@ export const SquadCollectionService = {
         battleSquaddieId: BattleSquaddieId
     }): SquadMember | undefined => {
         const squad = collection.squadsById.get(squadId)
-        if (squad == undefined) {
+        if (
+            squad == undefined ||
+            !SquadService.hasSquaddie({ squad, battleSquaddieId })
+        ) {
             return undefined
         }
 

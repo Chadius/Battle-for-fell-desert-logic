@@ -42,6 +42,32 @@ describe("Squad Manager", () => {
         })
     })
 
+    describe("when the squaddie is in a different squad than the one asked about", () => {
+        it("reports that the squaddie does not exist", () => {
+            const unknownSquadId = "unknown squad"
+
+            expect(
+                squadManager.doesSquaddieExist({
+                    squadId: unknownSquadId,
+                    battleSquaddieId: firstSoldierId,
+                })
+            ).toBe(false)
+        })
+    })
+
+    describe("when the manager has no squad collection", () => {
+        it("throws", () => {
+            const managerWithoutCollection = new SquadManager()
+
+            expect(() =>
+                managerWithoutCollection.doesSquaddieExist({
+                    squadId: squad.id,
+                    battleSquaddieId: firstSoldierId,
+                })
+            ).toThrow()
+        })
+    })
+
     describe("when one of two squaddies sharing an out-of-battle ID is removed", () => {
         beforeEach(() => {
             squadManager.removeSquaddie({
