@@ -16,8 +16,10 @@ describe("ActionResultService", () => {
                         degreeOfSuccess: DegreeOfSuccess.SUCCESS,
                         squaddieActionResults: [
                             {
-                                inBattleSquaddieId: 1,
-                                outOfBattleSquaddieId: "target-1",
+                                battleSquaddieId: {
+                                    inBattleSquaddieId: 1,
+                                    outOfBattleSquaddieId: "target-1",
+                                },
                                 damage: {
                                     net: 6,
                                     raw: 6,
@@ -32,8 +34,10 @@ describe("ActionResultService", () => {
                         degreeOfSuccess: DegreeOfSuccess.CRITICAL,
                         squaddieActionResults: [
                             {
-                                inBattleSquaddieId: 2,
-                                outOfBattleSquaddieId: "target-2",
+                                battleSquaddieId: {
+                                    inBattleSquaddieId: 2,
+                                    outOfBattleSquaddieId: "target-2",
+                                },
                                 damage: {
                                     net: 12,
                                     raw: 12,
@@ -81,8 +85,10 @@ describe("ActionResultService", () => {
                         degreeOfSuccess: DegreeOfSuccess.SUCCESS,
                         squaddieActionResults: [
                             {
-                                inBattleSquaddieId: 5,
-                                outOfBattleSquaddieId: "enemy-1",
+                                battleSquaddieId: {
+                                    inBattleSquaddieId: 5,
+                                    outOfBattleSquaddieId: "enemy-1",
+                                },
                                 damage: {
                                     net: 4,
                                     raw: 4,
@@ -128,8 +134,10 @@ describe("ActionResultService", () => {
                         degreeOfSuccess: DegreeOfSuccess.CRITICAL,
                         squaddieActionResults: [
                             {
-                                inBattleSquaddieId: 1,
-                                outOfBattleSquaddieId: "target-a",
+                                battleSquaddieId: {
+                                    inBattleSquaddieId: 1,
+                                    outOfBattleSquaddieId: "target-a",
+                                },
                                 damage: {
                                     net: 15,
                                     raw: 15,
@@ -144,8 +152,10 @@ describe("ActionResultService", () => {
                         degreeOfSuccess: DegreeOfSuccess.FAILURE,
                         squaddieActionResults: [
                             {
-                                inBattleSquaddieId: 2,
-                                outOfBattleSquaddieId: "target-b",
+                                battleSquaddieId: {
+                                    inBattleSquaddieId: 2,
+                                    outOfBattleSquaddieId: "target-b",
+                                },
                             },
                         ],
                     },
@@ -175,8 +185,10 @@ describe("ActionResultService", () => {
                         degreeOfSuccess: DegreeOfSuccess.SUCCESS,
                         squaddieActionResults: [
                             {
-                                inBattleSquaddieId: 1,
-                                outOfBattleSquaddieId: "enemy-1",
+                                battleSquaddieId: {
+                                    inBattleSquaddieId: 1,
+                                    outOfBattleSquaddieId: "enemy-1",
+                                },
                                 damage: {
                                     net: 5,
                                     raw: 5,

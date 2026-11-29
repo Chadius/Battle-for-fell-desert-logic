@@ -10,8 +10,11 @@ describe("SquaddieActionResultService.battleSquaddieIds", () => {
 
     describe("when a squaddie has several results, like a move spending AP and moving them", () => {
         const results: SquaddieActionResult[] = [
-            { ...mover, actionPoints: { spent: 1 } },
-            { ...mover, movement: { expectedPath: { steps: [] } } },
+            { battleSquaddieId: mover, actionPoints: { spent: 1 } },
+            {
+                battleSquaddieId: mover,
+                movement: { expectedPath: { steps: [] } },
+            },
         ]
 
         it("lists that squaddie once", () => {
@@ -23,8 +26,8 @@ describe("SquaddieActionResultService.battleSquaddieIds", () => {
 
     describe("when the results cover different squaddies", () => {
         const results: SquaddieActionResult[] = [
-            { ...mover, actionPoints: { spent: 1 } },
-            { ...target, healing: { net: 2, raw: 2 } },
+            { battleSquaddieId: mover, actionPoints: { spent: 1 } },
+            { battleSquaddieId: target, healing: { net: 2, raw: 2 } },
         ]
 
         it("lists each squaddie", () => {

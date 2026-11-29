@@ -613,8 +613,11 @@ describe("MissionState", () => {
                                         },
                                         results: [
                                             {
-                                                inBattleSquaddieId: 1,
-                                                outOfBattleSquaddieId: "lini",
+                                                battleSquaddieId: {
+                                                    inBattleSquaddieId: 1,
+                                                    outOfBattleSquaddieId:
+                                                        "lini",
+                                                },
                                                 actionPoints: { spent: 1 },
                                             },
                                         ],

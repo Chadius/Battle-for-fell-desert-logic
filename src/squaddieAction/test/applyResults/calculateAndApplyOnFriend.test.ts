@@ -211,8 +211,10 @@ describe("Squaddie Actions on a friend", () => {
     it("will calculate 0 healing if the target is at full HP", () => {
         expect(calculateHealingTargetResults()[1]).toEqual(
             expect.objectContaining({
-                inBattleSquaddieId: targetInBattleSquaddieId,
-                outOfBattleSquaddieId: targetOutOfBattleSquaddieId,
+                battleSquaddieId: {
+                    inBattleSquaddieId: targetInBattleSquaddieId,
+                    outOfBattleSquaddieId: targetOutOfBattleSquaddieId,
+                },
                 healing: expect.objectContaining({
                     net: 0,
                     raw: healingHerbAction.effectOnTarget![
@@ -237,8 +239,10 @@ describe("Squaddie Actions on a friend", () => {
 
         expect(calculateHealingTargetResults()[1]).toEqual(
             expect.objectContaining({
-                inBattleSquaddieId: targetInBattleSquaddieId,
-                outOfBattleSquaddieId: targetOutOfBattleSquaddieId,
+                battleSquaddieId: {
+                    inBattleSquaddieId: targetInBattleSquaddieId,
+                    outOfBattleSquaddieId: targetOutOfBattleSquaddieId,
+                },
                 healing: expect.objectContaining({
                     net: 2,
                     raw: healingHerbAction.effectOnTarget![
@@ -429,7 +433,7 @@ describe("Squaddie Actions on a friend", () => {
             },
         })
 
-        expect(results[0].outOfBattleSquaddieId).toEqual(
+        expect(results[0].battleSquaddieId.outOfBattleSquaddieId).toEqual(
             targetOutOfBattleSquaddieId
         )
         expect(results[0].treat!.treatedConditions!.size).toEqual(2)

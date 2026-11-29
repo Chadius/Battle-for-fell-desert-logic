@@ -540,10 +540,10 @@ describe("SquaddieActionForecastCalculator", () => {
             const result =
                 SquaddieActionForecastCalculator.parseForecastKey(key)
 
-            expect(result.battleSquaddieId.inBattleSquaddieId).toBe(42)
-            expect(result.battleSquaddieId.outOfBattleSquaddieId).toBe(
-                "squaddie-1"
-            )
+            expect(result.battleSquaddieId).toEqual({
+                inBattleSquaddieId: 42,
+                outOfBattleSquaddieId: "squaddie-1",
+            })
         })
 
         it.each([
@@ -583,12 +583,7 @@ describe("SquaddieActionForecastCalculator", () => {
             const parsed =
                 SquaddieActionForecastCalculator.parseForecastKey(key)
 
-            expect(parsed.battleSquaddieId.inBattleSquaddieId).toBe(
-                original.battleSquaddieId.inBattleSquaddieId
-            )
-            expect(parsed.battleSquaddieId.outOfBattleSquaddieId).toBe(
-                original.battleSquaddieId.outOfBattleSquaddieId
-            )
+            expect(parsed.battleSquaddieId).toEqual(original.battleSquaddieId)
             expect(parsed.degreeOfSuccess).toBe(original.degreeOfSuccess)
         })
     })

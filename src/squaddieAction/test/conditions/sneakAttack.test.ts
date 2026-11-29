@@ -28,6 +28,7 @@ import { AttributeScore } from "../../../proficiency/attributeScore.js"
 import { CoordinateMapCollectionManager } from "../../../coordinateMap/coordinateMapManager.js"
 import { CoordinateMapCollectionService } from "../../../coordinateMap/coordinateMapCollection.js"
 import { CoordinateMapService } from "../../../coordinateMap/coordinateMap.js"
+import { BattleSquaddieIdService } from "../../../squaddie/inBattle/battleSquaddieId.js"
 
 describe("Sneak Attack", () => {
     const MAP_ID = "sneak_attack_map"
@@ -91,10 +92,8 @@ describe("Sneak Attack", () => {
             action: { id: action.id },
             map: options?.mapId ? { mapId: options.mapId } : undefined,
         })
-        const targetResult = results.find(
-            (r) =>
-                r.inBattleSquaddieId === target.inBattleSquaddieId &&
-                r.outOfBattleSquaddieId === target.outOfBattleSquaddieId
+        const targetResult = results.find((r) =>
+            BattleSquaddieIdService.isSameSquaddie(r.battleSquaddieId, target)
         )
         return targetResult?.damage
     }
@@ -425,10 +424,11 @@ describe("Sneak Attack", () => {
                 targets: [target],
                 action: { id: conditionAction.id },
             })
-            const targetResult = results.find(
-                (r) =>
-                    r.inBattleSquaddieId === target.inBattleSquaddieId &&
-                    r.outOfBattleSquaddieId === target.outOfBattleSquaddieId
+            const targetResult = results.find((r) =>
+                BattleSquaddieIdService.isSameSquaddie(
+                    r.battleSquaddieId,
+                    target
+                )
             )
             expect(targetResult?.damage).toBeUndefined()
         })
@@ -578,9 +578,10 @@ describe("Sneak Attack", () => {
 
             const successResult = forecastResults.find(
                 (r) =>
-                    r.battleSquaddieId.inBattleSquaddieId ===
-                        target.inBattleSquaddieId &&
-                    r.degreeOfSuccess === DegreeOfSuccess.SUCCESS
+                    BattleSquaddieIdService.isSameSquaddie(
+                        r.battleSquaddieId,
+                        target
+                    ) && r.degreeOfSuccess === DegreeOfSuccess.SUCCESS
             )
             expect(successResult?.modifierBreakdown?.sneakAttackDamage).toBe(1)
         })
@@ -596,9 +597,10 @@ describe("Sneak Attack", () => {
 
             const successResult = forecastResults.find(
                 (r) =>
-                    r.battleSquaddieId.inBattleSquaddieId ===
-                        target.inBattleSquaddieId &&
-                    r.degreeOfSuccess === DegreeOfSuccess.SUCCESS
+                    BattleSquaddieIdService.isSameSquaddie(
+                        r.battleSquaddieId,
+                        target
+                    ) && r.degreeOfSuccess === DegreeOfSuccess.SUCCESS
             )
             expect(
                 successResult?.modifierBreakdown?.sneakAttackDamage

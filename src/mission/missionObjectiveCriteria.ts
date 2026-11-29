@@ -430,8 +430,7 @@ const validateSquaddieIdCriteriaInput = ({
 }
 
 const squaddieMatchesIdSelection = (
-    battleSquaddieId: string,
-    outOfBattleSquaddieId: string,
+    battleSquaddieId: BattleSquaddieId,
     criteria: {
         battleSquaddieIds?: Set<string>
         outOfBattleSquaddieIds?: Set<string>
@@ -441,12 +440,21 @@ const squaddieMatchesIdSelection = (
         criteria.outOfBattleSquaddieIds &&
         criteria.outOfBattleSquaddieIds.size > 0
     ) {
-        if (!criteria.outOfBattleSquaddieIds.has(outOfBattleSquaddieId))
+        if (
+            !criteria.outOfBattleSquaddieIds.has(
+                battleSquaddieId.outOfBattleSquaddieId
+            )
+        )
             return false
     }
 
     if (criteria.battleSquaddieIds && criteria.battleSquaddieIds.size > 0) {
-        if (!criteria.battleSquaddieIds.has(battleSquaddieId)) return false
+        if (
+            !criteria.battleSquaddieIds.has(
+                SquaddieIdConverterService.squaddieIdToKey(battleSquaddieId)
+            )
+        )
+            return false
     }
 
     return true
@@ -484,14 +492,7 @@ const getBattleSquaddieIdsSelectedByCriteria = (
                     battleSquaddieId,
                     criteria,
                     inBattleSquaddieManager
-                ) &&
-                squaddieMatchesIdSelection(
-                    SquaddieIdConverterService.squaddieIdToKey(
-                        battleSquaddieId
-                    ),
-                    battleSquaddieId.outOfBattleSquaddieId,
-                    criteria
-                )
+                ) && squaddieMatchesIdSelection(battleSquaddieId, criteria)
         )
 
 const isAllSquaddiesDefeatedSatisfied = (
@@ -537,18 +538,11 @@ const anyTargetResultSatisfiesCriteria = (
     const actorSquaddieKey = actionResult.actorSquaddieKey
     for (const targetResult of Object.values(actionResult.targetResults)) {
         for (const result of targetResult.squaddieActionResults) {
-            const squaddieKey = SquaddieIdConverterService.squaddieIdToKey({
-                inBattleSquaddieId: result.inBattleSquaddieId,
-                outOfBattleSquaddieId: result.outOfBattleSquaddieId,
-            })
-            if (squaddieKey === actorSquaddieKey) continue
-            if (
-                !squaddieMatchesIdSelection(
-                    squaddieKey,
-                    result.outOfBattleSquaddieId,
-                    criteria
-                )
+            const squaddieKey = SquaddieIdConverterService.squaddieIdToKey(
+                result.battleSquaddieId
             )
+            if (squaddieKey === actorSquaddieKey) continue
+            if (!squaddieMatchesIdSelection(result.battleSquaddieId, criteria))
                 continue
             if (predicate(result)) return true
         }

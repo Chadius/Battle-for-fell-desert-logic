@@ -70,10 +70,7 @@ const applyActionPointsResultToSquaddie = ({
     if (result.actionPoints == undefined) return
 
     inBattleSquaddieManager.spendActionPoints({
-        battleSquaddieId: {
-            inBattleSquaddieId: result.inBattleSquaddieId,
-            outOfBattleSquaddieId: result.outOfBattleSquaddieId,
-        },
+        battleSquaddieId: result.battleSquaddieId,
         actionPoints: result.actionPoints.spent,
     })
 }
@@ -88,10 +85,7 @@ const applyActionPointsRestorationResultToSquaddie = ({
     if (result.actionPoints?.restore == undefined) return
 
     inBattleSquaddieManager.restoreActionPoints({
-        battleSquaddieId: {
-            inBattleSquaddieId: result.inBattleSquaddieId,
-            outOfBattleSquaddieId: result.outOfBattleSquaddieId,
-        },
+        battleSquaddieId: result.battleSquaddieId,
         actionPoints: result.actionPoints.restore.net,
     })
 }
@@ -106,10 +100,7 @@ const applyDamageResultToSquaddie = ({
     if (result.damage == undefined) return
 
     inBattleSquaddieManager.dealDamageToSquaddie({
-        battleSquaddieId: {
-            inBattleSquaddieId: result.inBattleSquaddieId,
-            outOfBattleSquaddieId: result.outOfBattleSquaddieId,
-        },
+        battleSquaddieId: result.battleSquaddieId,
         damage: {
             amount: result.damage.raw,
             type: result.damage.type,
@@ -127,10 +118,7 @@ const applyHealingResultToSquaddie = ({
     if (result.healing == undefined) return
 
     inBattleSquaddieManager.giveHealingToSquaddie({
-        battleSquaddieId: {
-            inBattleSquaddieId: result.inBattleSquaddieId,
-            outOfBattleSquaddieId: result.outOfBattleSquaddieId,
-        },
+        battleSquaddieId: result.battleSquaddieId,
         healing: result.healing,
     })
 }
@@ -145,10 +133,7 @@ const applyConditionsAddResultToSquaddie = ({
     if (result.conditionsAdded == undefined) return
 
     inBattleSquaddieManager.addConditionsToSquaddie({
-        battleSquaddieId: {
-            inBattleSquaddieId: result.inBattleSquaddieId,
-            outOfBattleSquaddieId: result.outOfBattleSquaddieId,
-        },
+        battleSquaddieId: result.battleSquaddieId,
         conditions: result.conditionsAdded,
     })
 }
@@ -163,10 +148,7 @@ const dispelConditionsResultToSquaddie = ({
     if (result.dispel == undefined) return
 
     inBattleSquaddieManager.dispelConditions({
-        battleSquaddieId: {
-            inBattleSquaddieId: result.inBattleSquaddieId,
-            outOfBattleSquaddieId: result.outOfBattleSquaddieId,
-        },
+        battleSquaddieId: result.battleSquaddieId,
         ...result.dispel,
     })
 }
@@ -181,10 +163,7 @@ const treatConditionsResultToSquaddie = ({
     if (result.treat == undefined) return
 
     inBattleSquaddieManager.treatConditions({
-        battleSquaddieId: {
-            inBattleSquaddieId: result.inBattleSquaddieId,
-            outOfBattleSquaddieId: result.outOfBattleSquaddieId,
-        },
+        battleSquaddieId: result.battleSquaddieId,
         ...result.treat,
     })
 }
@@ -199,10 +178,7 @@ const applyActionCooldownResultToSquaddie = ({
     if (result.cooldown == undefined) return
 
     inBattleSquaddieManager.recordCooldown({
-        battleSquaddieId: {
-            inBattleSquaddieId: result.inBattleSquaddieId,
-            outOfBattleSquaddieId: result.outOfBattleSquaddieId,
-        },
+        battleSquaddieId: result.battleSquaddieId,
         actionId: result.cooldown.actionId,
         turnsRemaining: result.cooldown.turnsRemaining,
     })
@@ -218,10 +194,7 @@ const applyActionUseResultToSquaddie = ({
     if (result.actionUse == undefined) return
 
     inBattleSquaddieManager.recordActionUse({
-        battleSquaddieId: {
-            inBattleSquaddieId: result.inBattleSquaddieId,
-            outOfBattleSquaddieId: result.outOfBattleSquaddieId,
-        },
+        battleSquaddieId: result.battleSquaddieId,
         actionId: result.actionUse.actionId,
     })
 }
@@ -236,10 +209,7 @@ const clearActionCooldownResultFromSquaddie = ({
     if (result.cooldownCleared == undefined) return
 
     inBattleSquaddieManager.clearCooldown({
-        battleSquaddieId: {
-            inBattleSquaddieId: result.inBattleSquaddieId,
-            outOfBattleSquaddieId: result.outOfBattleSquaddieId,
-        },
+        battleSquaddieId: result.battleSquaddieId,
         actionId: result.cooldownCleared.actionId,
     })
 }
@@ -254,10 +224,7 @@ const refundActionUseResultToSquaddie = ({
     if (result.actionUseRefunded == undefined) return
 
     inBattleSquaddieManager.refundActionUse({
-        battleSquaddieId: {
-            inBattleSquaddieId: result.inBattleSquaddieId,
-            outOfBattleSquaddieId: result.outOfBattleSquaddieId,
-        },
+        battleSquaddieId: result.battleSquaddieId,
         actionId: result.actionUseRefunded.actionId,
     })
 }
@@ -272,10 +239,7 @@ const applyMultipleAttackPenaltyResultToSquaddie = ({
     if (result.multipleAttackPenalty == undefined) return
 
     inBattleSquaddieManager.incrementAttackContributionThisTurn({
-        battleSquaddieId: {
-            inBattleSquaddieId: result.inBattleSquaddieId,
-            outOfBattleSquaddieId: result.outOfBattleSquaddieId,
-        },
+        battleSquaddieId: result.battleSquaddieId,
         amount: result.multipleAttackPenalty.contribution,
     })
 }
@@ -290,10 +254,7 @@ const refundMultipleAttackPenaltyResultToSquaddie = ({
     if (result.multipleAttackPenaltyRefunded == undefined) return
 
     inBattleSquaddieManager.refundAttackContributionThisTurn({
-        battleSquaddieId: {
-            inBattleSquaddieId: result.inBattleSquaddieId,
-            outOfBattleSquaddieId: result.outOfBattleSquaddieId,
-        },
+        battleSquaddieId: result.battleSquaddieId,
         amount: result.multipleAttackPenaltyRefunded.contribution,
     })
 }
@@ -313,10 +274,7 @@ const moveSquaddie = ({
 
     map.manager.moveSquaddie({
         mapId: map.mapId,
-        squaddieId: {
-            inBattleSquaddieId: result.inBattleSquaddieId,
-            outOfBattleSquaddieId: result.outOfBattleSquaddieId,
-        },
+        squaddieId: result.battleSquaddieId,
         coordinate: CoordinateMovePathService.getEndCoordinate(
             result.movement.expectedPath
         ),

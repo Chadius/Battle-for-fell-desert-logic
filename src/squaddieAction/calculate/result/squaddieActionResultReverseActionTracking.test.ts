@@ -13,24 +13,24 @@ const squaddieIds = {
 describe("Reversing action limit results", () => {
     it("reverses a cooldown by clearing it", () => {
         const reversed = SquaddieActionResultCalculator.reverseResult({
-            ...squaddieIds,
+            battleSquaddieId: squaddieIds,
             cooldown: { actionId: "surge", turnsRemaining: 2 },
         })
 
         expect(reversed).toEqual({
-            ...squaddieIds,
+            battleSquaddieId: squaddieIds,
             cooldownCleared: { actionId: "surge" },
         })
     })
 
     it("reverses an action use by refunding it", () => {
         const reversed = SquaddieActionResultCalculator.reverseResult({
-            ...squaddieIds,
+            battleSquaddieId: squaddieIds,
             actionUse: { actionId: "surge" },
         })
 
         expect(reversed).toEqual({
-            ...squaddieIds,
+            battleSquaddieId: squaddieIds,
             actionUseRefunded: { actionId: "surge" },
         })
     })
@@ -39,12 +39,12 @@ describe("Reversing action limit results", () => {
 describe("Reversing multiple attack penalty results", () => {
     it("reverses a contribution by refunding the same amount", () => {
         const reversed = SquaddieActionResultCalculator.reverseResult({
-            ...squaddieIds,
+            battleSquaddieId: squaddieIds,
             multipleAttackPenalty: { contribution: 2 },
         })
 
         expect(reversed).toEqual({
-            ...squaddieIds,
+            battleSquaddieId: squaddieIds,
             multipleAttackPenaltyRefunded: { contribution: 2 },
         })
     })
@@ -52,7 +52,7 @@ describe("Reversing multiple attack penalty results", () => {
 
 describe("SquaddieActionResultService keeps action tracking results", () => {
     const original: SquaddieActionResult = {
-        ...squaddieIds,
+        battleSquaddieId: squaddieIds,
         cooldown: { actionId: "surge", turnsRemaining: 2 },
         actionUse: { actionId: "surge" },
         cooldownCleared: { actionId: "blessing" },

@@ -229,8 +229,10 @@ describe("Squaddie Actions against foes", () => {
 
     it("will add the weapon's multiple attack penalty contribution to the actor", () => {
         expect(longswordResults).toContainEqual({
-            inBattleSquaddieId: actorInBattleSquaddieId,
-            outOfBattleSquaddieId: actorOutOfBattleSquaddieId,
+            battleSquaddieId: {
+                inBattleSquaddieId: actorInBattleSquaddieId,
+                outOfBattleSquaddieId: actorOutOfBattleSquaddieId,
+            },
             multipleAttackPenalty: { contribution: 1 },
         })
     })
@@ -238,8 +240,10 @@ describe("Squaddie Actions against foes", () => {
     it("will calculate the expected action point spend by the actor", () => {
         expect(longswordResults[0]).toEqual(
             expect.objectContaining({
-                inBattleSquaddieId: actorInBattleSquaddieId,
-                outOfBattleSquaddieId: actorOutOfBattleSquaddieId,
+                battleSquaddieId: {
+                    inBattleSquaddieId: actorInBattleSquaddieId,
+                    outOfBattleSquaddieId: actorOutOfBattleSquaddieId,
+                },
                 actionPoints: {
                     spent: 1,
                 },
@@ -250,8 +254,10 @@ describe("Squaddie Actions against foes", () => {
     it("will calculate damage against the target", () => {
         expect(findResultWithDamage(longswordResults)).toEqual(
             expect.objectContaining({
-                inBattleSquaddieId: targetInBattleSquaddieId,
-                outOfBattleSquaddieId: targetOutOfBattleSquaddieId,
+                battleSquaddieId: {
+                    inBattleSquaddieId: targetInBattleSquaddieId,
+                    outOfBattleSquaddieId: targetOutOfBattleSquaddieId,
+                },
                 damage: expect.objectContaining({
                     net: longswordAction.effectOnTarget![
                         DegreeOfSuccess.SUCCESS
@@ -268,8 +274,10 @@ describe("Squaddie Actions against foes", () => {
     it("knows if the damage will ko the target", () => {
         expect(findResultWithDamage(lethalLongswordResults)).toEqual(
             expect.objectContaining({
-                inBattleSquaddieId: targetInBattleSquaddieId,
-                outOfBattleSquaddieId: targetOutOfBattleSquaddieId,
+                battleSquaddieId: {
+                    inBattleSquaddieId: targetInBattleSquaddieId,
+                    outOfBattleSquaddieId: targetOutOfBattleSquaddieId,
+                },
                 damage: expect.objectContaining({
                     net: soldierAttributeSheet.maxHitPoints,
                     raw: lethalLongswordAction.effectOnTarget![
@@ -343,8 +351,10 @@ describe("Squaddie Actions against foes", () => {
 
         expect(findResultWithDamage(longswordPartiallyAbsorbedResults)).toEqual(
             expect.objectContaining({
-                inBattleSquaddieId: targetInBattleSquaddieId,
-                outOfBattleSquaddieId: targetOutOfBattleSquaddieId,
+                battleSquaddieId: {
+                    inBattleSquaddieId: targetInBattleSquaddieId,
+                    outOfBattleSquaddieId: targetOutOfBattleSquaddieId,
+                },
                 damage: expect.objectContaining({
                     net:
                         longswordAction.effectOnTarget![DegreeOfSuccess.SUCCESS]
@@ -465,7 +475,7 @@ describe("Squaddie Actions against foes", () => {
             },
         })
 
-        expect(results[0].outOfBattleSquaddieId).toEqual(
+        expect(results[0].battleSquaddieId.outOfBattleSquaddieId).toEqual(
             targetOutOfBattleSquaddieId
         )
         expect(

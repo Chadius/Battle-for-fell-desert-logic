@@ -774,7 +774,7 @@ describe("MissionManager", () => {
                 action: moveAction,
                 results: [
                     {
-                        ...player1SquaddieId,
+                        battleSquaddieId: player1SquaddieId,
                         actionPoints: { spent: 1 },
                     },
                 ],
@@ -804,7 +804,7 @@ describe("MissionManager", () => {
                 action: moveAction,
                 results: [
                     {
-                        ...player1SquaddieId,
+                        battleSquaddieId: player1SquaddieId,
                         actionPoints: { spent: 3 },
                     },
                 ],
@@ -834,7 +834,7 @@ describe("MissionManager", () => {
                 action: moveAction,
                 results: [
                     {
-                        ...player1SquaddieId,
+                        battleSquaddieId: player1SquaddieId,
                         actionPoints: { spent: 1 },
                     },
                 ],
@@ -848,7 +848,7 @@ describe("MissionManager", () => {
                 action: moveAction,
                 results: [
                     {
-                        ...player2SquaddieId,
+                        battleSquaddieId: player2SquaddieId,
                         actionPoints: { spent: 3 },
                     },
                 ],
@@ -882,7 +882,7 @@ describe("MissionManager", () => {
                 action: moveAction,
                 results: [
                     {
-                        ...player1SquaddieId,
+                        battleSquaddieId: player1SquaddieId,
                         actionPoints: { spent: 1 },
                     },
                 ],

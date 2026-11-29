@@ -190,8 +190,7 @@ describe("Squaddie resolves actions on themself", () => {
         expect(results).toHaveLength(1)
         expect(results[0]).toEqual(
             expect.objectContaining({
-                inBattleSquaddieId,
-                outOfBattleSquaddieId,
+                battleSquaddieId: { inBattleSquaddieId, outOfBattleSquaddieId },
                 actionPoints: {
                     spent: 3,
                 },
@@ -264,8 +263,7 @@ describe("Squaddie resolves actions on themself", () => {
         })
 
         expect(results[0]).toEqual({
-            inBattleSquaddieId,
-            outOfBattleSquaddieId,
+            battleSquaddieId: { inBattleSquaddieId, outOfBattleSquaddieId },
             conditionsAdded: [
                 SquaddieConditionService.new({
                     type: SquaddieConditionType.ARMOR,

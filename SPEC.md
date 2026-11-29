@@ -174,6 +174,9 @@ Collections are the equivalent of in-memory tables; Data Objects are pure value 
   is not the full cost.
 - Every `ActionResult` carries the `actionId` that produced it, so consumers can look up these
   facts (via `MissionEngine.getActionById`) after the readied action has been cleared.
+- Each `SquaddieActionResult` names the squaddie it affects with one `battleSquaddieId`. Saved
+  mission history uses the same shape; a save whose results carry separate `inBattleSquaddieId`
+  and `outOfBattleSquaddieId` fields fails to load.
 
 ### Turn Structure
 

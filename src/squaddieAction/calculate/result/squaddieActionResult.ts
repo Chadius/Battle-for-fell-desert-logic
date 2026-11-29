@@ -13,6 +13,7 @@ import { coordinateMovePathSchema } from "../../../coordinateMap/path/path.js"
 import type { CoordinateMovePath } from "../../../coordinateMap/path/path.js"
 import {
     type BattleSquaddieId,
+    battleSquaddieIdSchema,
     BattleSquaddieIdService,
 } from "../../../squaddie/inBattle/battleSquaddieId.js"
 import { SquaddieIdConverterService } from "../../../squaddie/idConverterService.js"
@@ -34,8 +35,7 @@ export type HealingResult = {
 export type ConditionAddResult = SquaddieCondition[]
 
 export interface SquaddieActionResult {
-    inBattleSquaddieId: number
-    outOfBattleSquaddieId: string
+    battleSquaddieId: BattleSquaddieId
     actionPoints?: {
         spent: number
         restore?: {
@@ -132,8 +132,7 @@ const conditionsByTypeSchema = z.record(
 )
 
 export const squaddieActionResultSchema = z.object({
-    inBattleSquaddieId: z.number(),
-    outOfBattleSquaddieId: z.string(),
+    battleSquaddieId: battleSquaddieIdSchema,
     actionPoints: z
         .object({
             spent: z.number(),
@@ -188,7 +187,13 @@ export const squaddieActionResultSchema = z.object({
 export const SquaddieActionResultService = {
     battleSquaddieIds: (results: SquaddieActionResult[]): BattleSquaddieId[] =>
         [
-            ...new Set(results.map(SquaddieIdConverterService.squaddieIdToKey)),
+            ...new Set(
+                results.map((result) =>
+                    SquaddieIdConverterService.squaddieIdToKey(
+                        result.battleSquaddieId
+                    )
+                )
+            ),
         ].map(SquaddieIdConverterService.keyToSquaddieId),
 
     calculateActionPointChangeForSquaddie: (
@@ -197,7 +202,10 @@ export const SquaddieActionResultService = {
     ): number =>
         results
             .filter((result) =>
-                BattleSquaddieIdService.isSameSquaddie(result, battleSquaddieId)
+                BattleSquaddieIdService.isSameSquaddie(
+                    result.battleSquaddieId,
+                    battleSquaddieId
+                )
             )
             .reduce(
                 (actionPointChange, result) =>
@@ -209,8 +217,7 @@ export const SquaddieActionResultService = {
 
     clone: (original: SquaddieActionResult): SquaddieActionResult => {
         let cloned: SquaddieActionResult = {
-            inBattleSquaddieId: original.inBattleSquaddieId,
-            outOfBattleSquaddieId: original.outOfBattleSquaddieId,
+            battleSquaddieId: { ...original.battleSquaddieId },
         }
 
         cloned = cloneActionPoints(original, cloned)
@@ -229,8 +236,7 @@ export const SquaddieActionResultService = {
         result: SquaddieActionResult
     ): SerializedSquaddieActionResult => {
         let serializable: SerializedSquaddieActionResult = {
-            inBattleSquaddieId: result.inBattleSquaddieId,
-            outOfBattleSquaddieId: result.outOfBattleSquaddieId,
+            battleSquaddieId: { ...result.battleSquaddieId },
         }
 
         serializable = convertActionPointsToSerialized(result, serializable)
@@ -249,8 +255,7 @@ export const SquaddieActionResultService = {
         serialized: SerializedSquaddieActionResult
     ): SquaddieActionResult => {
         let result: SquaddieActionResult = {
-            inBattleSquaddieId: serialized.inBattleSquaddieId,
-            outOfBattleSquaddieId: serialized.outOfBattleSquaddieId,
+            battleSquaddieId: { ...serialized.battleSquaddieId },
         }
 
         result = convertActionPointsFromSerialized(serialized, result)

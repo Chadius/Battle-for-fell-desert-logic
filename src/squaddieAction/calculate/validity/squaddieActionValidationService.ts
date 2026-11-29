@@ -1508,7 +1508,10 @@ const validateTargetsCanBeAffected = ({
 
         const targetResults = results.filter((result) =>
             targets.some((target) =>
-                BattleSquaddieIdService.isSameSquaddie(target, result)
+                BattleSquaddieIdService.isSameSquaddie(
+                    target,
+                    result.battleSquaddieId
+                )
             )
         )
 
@@ -2355,7 +2358,10 @@ const checkIfActionHasEffectOnTargets = ({
 
         const targetResults = results.filter((result) =>
             targets.some((target) =>
-                BattleSquaddieIdService.isSameSquaddie(target, result)
+                BattleSquaddieIdService.isSameSquaddie(
+                    target,
+                    result.battleSquaddieId
+                )
             )
         )
 

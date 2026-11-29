@@ -30,6 +30,7 @@ import {
     type TSquaddieAffiliation,
 } from "../../../affiliation/affiliation.js"
 import { OutOfBattleSquaddieTestSetup } from "../../../testUtils/outOfBattleSquaddieTestSetup.js"
+import { BattleSquaddieIdService } from "../../../squaddie/inBattle/battleSquaddieId.js"
 
 describe("SquaddieActionForecastCalculator - Actions on Foes", () => {
     let outOfBattleSquaddieManager: OutOfBattleSquaddieManager
@@ -829,8 +830,11 @@ describe("SquaddieActionForecastCalculator - Actions on Foes", () => {
                 (r) => r.degreeOfSuccess === DegreeOfSuccess.SUCCESS
             )
             const targetActionResult =
-                successResult?.squaddieActionResults.find(
-                    (r) => r.inBattleSquaddieId === targetId.inBattleSquaddieId
+                successResult?.squaddieActionResults.find((r) =>
+                    BattleSquaddieIdService.isSameSquaddie(
+                        r.battleSquaddieId,
+                        targetId
+                    )
                 )
             expect(targetActionResult?.damage).toEqual(
                 expect.objectContaining({ net: 1, absorbed: 1 })
@@ -869,8 +873,11 @@ describe("SquaddieActionForecastCalculator - Actions on Foes", () => {
                 (r) => r.degreeOfSuccess === DegreeOfSuccess.SUCCESS
             )
             const targetActionResult =
-                successResult?.squaddieActionResults.find(
-                    (r) => r.inBattleSquaddieId === targetId.inBattleSquaddieId
+                successResult?.squaddieActionResults.find((r) =>
+                    BattleSquaddieIdService.isSameSquaddie(
+                        r.battleSquaddieId,
+                        targetId
+                    )
                 )
             expect(targetActionResult?.damage).toEqual(
                 expect.objectContaining({ net: 0, absorbed: 2 })
@@ -978,8 +985,11 @@ describe("SquaddieActionForecastCalculator - Actions on Foes", () => {
                 (r) => r.degreeOfSuccess === DegreeOfSuccess.SUCCESS
             )
             const targetActionResult =
-                successResult?.squaddieActionResults.find(
-                    (r) => r.inBattleSquaddieId === targetId.inBattleSquaddieId
+                successResult?.squaddieActionResults.find((r) =>
+                    BattleSquaddieIdService.isSameSquaddie(
+                        r.battleSquaddieId,
+                        targetId
+                    )
                 )
             expect(targetActionResult?.damage).toEqual(
                 expect.objectContaining({ net: 1, absorbed: 3 })
@@ -1027,8 +1037,11 @@ describe("SquaddieActionForecastCalculator - Actions on Foes", () => {
                 (r) => r.degreeOfSuccess === DegreeOfSuccess.SUCCESS
             )
             const targetActionResult =
-                successResult?.squaddieActionResults.find(
-                    (r) => r.inBattleSquaddieId === targetId.inBattleSquaddieId
+                successResult?.squaddieActionResults.find((r) =>
+                    BattleSquaddieIdService.isSameSquaddie(
+                        r.battleSquaddieId,
+                        targetId
+                    )
                 )
             expect(targetActionResult?.damage).toEqual(
                 expect.objectContaining({ net: 0, absorbed: 4 })

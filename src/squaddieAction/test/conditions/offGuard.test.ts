@@ -29,6 +29,7 @@ import { SquaddieIdConverterService } from "../../../squaddie/idConverterService
 import { CoordinateMapCollectionManager } from "../../../coordinateMap/coordinateMapManager.js"
 import { CoordinateMapCollectionService } from "../../../coordinateMap/coordinateMapCollection.js"
 import { CoordinateMapService } from "../../../coordinateMap/coordinateMap.js"
+import { BattleSquaddieIdService } from "../../../squaddie/inBattle/battleSquaddieId.js"
 
 describe("OFF_GUARD condition", () => {
     let outOfBattleSquaddieManager: OutOfBattleSquaddieManager
@@ -519,9 +520,10 @@ describe("OFF_GUARD condition", () => {
 
             const successResult = forecastResults.find(
                 (r) =>
-                    r.battleSquaddieId.inBattleSquaddieId ===
-                        target.inBattleSquaddieId &&
-                    r.degreeOfSuccess === DegreeOfSuccess.SUCCESS
+                    BattleSquaddieIdService.isSameSquaddie(
+                        r.battleSquaddieId,
+                        target
+                    ) && r.degreeOfSuccess === DegreeOfSuccess.SUCCESS
             )
             expect(successResult?.modifierBreakdown?.targetDefensiveBonus).toBe(
                 -1
@@ -562,10 +564,11 @@ describe("OFF_GUARD condition", () => {
                     },
                 })
 
-            const anyResult = forecastResults.find(
-                (r) =>
-                    r.battleSquaddieId.inBattleSquaddieId ===
-                    target.inBattleSquaddieId
+            const anyResult = forecastResults.find((r) =>
+                BattleSquaddieIdService.isSameSquaddie(
+                    r.battleSquaddieId,
+                    target
+                )
             )
             expect(anyResult?.modifierBreakdown?.isFlankingTarget).toBe(true)
         })

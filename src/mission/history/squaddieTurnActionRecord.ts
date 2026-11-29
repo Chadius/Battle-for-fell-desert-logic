@@ -199,8 +199,10 @@ export const SquaddieTurnActionRecordService = {
 
         return SquaddieTurnActionRecordService.calculateUndoBlockedReasonForAction(
             {
-                actor: actorResult,
-                targets: squaddieTurnActionRecord.results,
+                actor: actorResult.battleSquaddieId,
+                targets: SquaddieActionResultService.battleSquaddieIds(
+                    squaddieTurnActionRecord.results
+                ),
                 squaddieAffiliations,
                 squaddieAction,
             }
@@ -297,11 +299,11 @@ const throwIfResultIsInvalid = (
     callName: string
 ) => {
     if (
-        result?.inBattleSquaddieId == undefined ||
-        result?.outOfBattleSquaddieId == undefined
+        result?.battleSquaddieId?.inBattleSquaddieId == undefined ||
+        result?.battleSquaddieId?.outOfBattleSquaddieId == undefined
     )
         throw new Error(
-            `[SquaddieTurnActionRecordService.${callName}]: result must have squaddie IDs`
+            `[SquaddieTurnActionRecordService.${callName}]: result must have a battleSquaddieId`
         )
 }
 

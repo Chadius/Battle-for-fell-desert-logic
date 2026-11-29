@@ -10,9 +10,9 @@ describe("SquaddieActionResultService.calculateActionPointChangeForSquaddie", ()
 
     describe("when the squaddie spends action points in several results, like an action cost plus a move", () => {
         const results: SquaddieActionResult[] = [
-            { ...actor, actionPoints: { spent: 1 } },
+            { battleSquaddieId: actor, actionPoints: { spent: 1 } },
             {
-                ...actor,
+                battleSquaddieId: actor,
                 movement: { expectedPath: { steps: [] } },
                 actionPoints: { spent: 2 },
             },
@@ -30,9 +30,9 @@ describe("SquaddieActionResultService.calculateActionPointChangeForSquaddie", ()
 
     describe("when the squaddie spends action points and has some restored", () => {
         const results: SquaddieActionResult[] = [
-            { ...actor, actionPoints: { spent: 1 } },
+            { battleSquaddieId: actor, actionPoints: { spent: 1 } },
             {
-                ...actor,
+                battleSquaddieId: actor,
                 actionPoints: { spent: 0, restore: { net: 2, raw: 3 } },
             },
         ]
@@ -49,9 +49,9 @@ describe("SquaddieActionResultService.calculateActionPointChangeForSquaddie", ()
 
     describe("when another squaddie spends or regains action points", () => {
         const results: SquaddieActionResult[] = [
-            { ...actor, actionPoints: { spent: 1 } },
+            { battleSquaddieId: actor, actionPoints: { spent: 1 } },
             {
-                ...ally,
+                battleSquaddieId: ally,
                 actionPoints: { spent: 0, restore: { net: 2, raw: 2 } },
             },
         ]

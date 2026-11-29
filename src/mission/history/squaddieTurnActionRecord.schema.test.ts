@@ -11,8 +11,10 @@ describe("squaddieTurnActionRecordSchema", () => {
         action: { id: "action" },
         results: [
             {
-                inBattleSquaddieId: 0,
-                outOfBattleSquaddieId: "soldier",
+                battleSquaddieId: {
+                    inBattleSquaddieId: 0,
+                    outOfBattleSquaddieId: "soldier",
+                },
                 actionPoints: { spent: 1 },
             },
         ],
@@ -35,6 +37,26 @@ describe("squaddieTurnActionRecordSchema", () => {
                 squaddieTurnActionRecordSchema.safeParse(
                     serializedRecordWithActor("")
                 ).success
+            ).toBe(false)
+        })
+    })
+
+    describe("when a result stores its squaddie as separate in-battle and out-of-battle IDs", () => {
+        it("rejects the record", () => {
+            const recordInOldResultShape = {
+                ...serializedRecordWithActor("soldier"),
+                results: [
+                    {
+                        inBattleSquaddieId: 0,
+                        outOfBattleSquaddieId: "soldier",
+                        actionPoints: { spent: 1 },
+                    },
+                ],
+            }
+
+            expect(
+                squaddieTurnActionRecordSchema.safeParse(recordInOldResultShape)
+                    .success
             ).toBe(false)
         })
     })

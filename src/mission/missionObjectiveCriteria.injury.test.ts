@@ -297,8 +297,10 @@ describe("SpecificSquaddiesInjuredCriteria", () => {
 
             const actionResult = makeActionResult([
                 {
-                    inBattleSquaddieId: 1,
-                    outOfBattleSquaddieId: "lini",
+                    battleSquaddieId: {
+                        inBattleSquaddieId: 1,
+                        outOfBattleSquaddieId: "lini",
+                    },
                     actionPoints: { spent: 1 },
                 },
             ])
@@ -320,8 +322,10 @@ describe("SpecificSquaddiesInjuredCriteria", () => {
 
             const actionResult = makeActionResult([
                 {
-                    inBattleSquaddieId: 1,
-                    outOfBattleSquaddieId: "lini",
+                    battleSquaddieId: {
+                        inBattleSquaddieId: 1,
+                        outOfBattleSquaddieId: "lini",
+                    },
                     damage: {
                         net: 3,
                         raw: 3,
@@ -349,8 +353,10 @@ describe("SpecificSquaddiesInjuredCriteria", () => {
 
             const actionResult = makeActionResult([
                 {
-                    inBattleSquaddieId: 1,
-                    outOfBattleSquaddieId: "lini",
+                    battleSquaddieId: {
+                        inBattleSquaddieId: 1,
+                        outOfBattleSquaddieId: "lini",
+                    },
                     damage: {
                         net: 10,
                         raw: 10,
@@ -378,8 +384,10 @@ describe("SpecificSquaddiesInjuredCriteria", () => {
 
             const actionResult = makeActionResult([
                 {
-                    inBattleSquaddieId: 1,
-                    outOfBattleSquaddieId: "lini",
+                    battleSquaddieId: {
+                        inBattleSquaddieId: 1,
+                        outOfBattleSquaddieId: "lini",
+                    },
                     conditionsAdded: [
                         {
                             type: SquaddieConditionType.SLOWED,
@@ -423,8 +431,10 @@ describe("SpecificSquaddiesInjuredCriteria", () => {
                         degreeOfSuccess: DegreeOfSuccess.SUCCESS,
                         squaddieActionResults: [
                             {
-                                inBattleSquaddieId: 0,
-                                outOfBattleSquaddieId: "attacker",
+                                battleSquaddieId: {
+                                    inBattleSquaddieId: 0,
+                                    outOfBattleSquaddieId: "attacker",
+                                },
                                 damage: {
                                     net: 2,
                                     raw: 2,
@@ -460,8 +470,10 @@ describe("SpecificSquaddiesInjuredCriteria", () => {
 
             const actionResult = makeActionResult([
                 {
-                    inBattleSquaddieId: 1,
-                    outOfBattleSquaddieId: "lini",
+                    battleSquaddieId: {
+                        inBattleSquaddieId: 1,
+                        outOfBattleSquaddieId: "lini",
+                    },
                     damage: {
                         net: 2,
                         raw: 2,
@@ -494,8 +506,10 @@ describe("SpecificSquaddiesInjuredCriteria", () => {
 
             const actionResult = makeActionResult([
                 {
-                    inBattleSquaddieId: 1,
-                    outOfBattleSquaddieId: "lini",
+                    battleSquaddieId: {
+                        inBattleSquaddieId: 1,
+                        outOfBattleSquaddieId: "lini",
+                    },
                     damage: {
                         net: 2,
                         raw: 2,
@@ -523,8 +537,10 @@ describe("SpecificSquaddiesInjuredCriteria", () => {
 
             const actionResult = makeActionResult([
                 {
-                    inBattleSquaddieId: 1,
-                    outOfBattleSquaddieId: "lini",
+                    battleSquaddieId: {
+                        inBattleSquaddieId: 1,
+                        outOfBattleSquaddieId: "lini",
+                    },
                     conditionsAdded: [
                         {
                             type: SquaddieConditionType.ARMOR,
@@ -563,8 +579,10 @@ describe("SpecificSquaddiesInjuredCriteria", () => {
 
             const actionResult = makeActionResult([
                 {
-                    inBattleSquaddieId: 1,
-                    outOfBattleSquaddieId: "lini",
+                    battleSquaddieId: {
+                        inBattleSquaddieId: 1,
+                        outOfBattleSquaddieId: "lini",
+                    },
                     damage: {
                         net: 3,
                         raw: 3,
@@ -602,8 +620,10 @@ describe("SpecificSquaddiesInjuredCriteria", () => {
                         degreeOfSuccess: DegreeOfSuccess.SUCCESS,
                         squaddieActionResults: [
                             {
-                                inBattleSquaddieId: 1,
-                                outOfBattleSquaddieId: "lini",
+                                battleSquaddieId: {
+                                    inBattleSquaddieId: 1,
+                                    outOfBattleSquaddieId: "lini",
+                                },
                                 damage: {
                                     net: 2,
                                     raw: 2,
@@ -618,8 +638,10 @@ describe("SpecificSquaddiesInjuredCriteria", () => {
                         degreeOfSuccess: DegreeOfSuccess.FAILURE,
                         squaddieActionResults: [
                             {
-                                inBattleSquaddieId: 2,
-                                outOfBattleSquaddieId: "goblin",
+                                battleSquaddieId: {
+                                    inBattleSquaddieId: 2,
+                                    outOfBattleSquaddieId: "goblin",
+                                },
                             },
                         ],
                     },

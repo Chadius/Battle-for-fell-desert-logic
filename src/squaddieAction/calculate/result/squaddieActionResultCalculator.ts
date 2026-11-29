@@ -320,8 +320,7 @@ export const SquaddieActionResultCalculator = {
         validateResultForReversal(original)
 
         let reversed: SquaddieActionResult = {
-            inBattleSquaddieId: original.inBattleSquaddieId,
-            outOfBattleSquaddieId: original.outOfBattleSquaddieId,
+            battleSquaddieId: { ...original.battleSquaddieId },
         }
 
         reversed = reverseActionPoints(original, reversed)
@@ -464,8 +463,7 @@ const calculateActionPointChange = ({
 
     return [
         {
-            inBattleSquaddieId: target.inBattleSquaddie.id,
-            outOfBattleSquaddieId: target.outOfBattleSquaddie.id,
+            battleSquaddieId: battleSquaddieIdOf(target),
             actionPoints: inBattleSquaddieManager.previewSpendActionPoints({
                 battleSquaddieId: battleSquaddieIdOf(target),
                 actionPoints:
@@ -489,8 +487,7 @@ const calculateCooldownResult = ({
     if (cooldownTurns == undefined) return []
     return [
         {
-            inBattleSquaddieId: battleSquaddieId.inBattleSquaddieId,
-            outOfBattleSquaddieId: battleSquaddieId.outOfBattleSquaddieId,
+            battleSquaddieId,
             cooldown: { actionId, turnsRemaining: cooldownTurns },
         },
     ]
@@ -510,8 +507,7 @@ const calculateActionUseResult = ({
     if (usesPerTurn == undefined && usesPerMission == undefined) return []
     return [
         {
-            inBattleSquaddieId: battleSquaddieId.inBattleSquaddieId,
-            outOfBattleSquaddieId: battleSquaddieId.outOfBattleSquaddieId,
+            battleSquaddieId,
             actionUse: { actionId },
         },
     ]
@@ -527,8 +523,7 @@ const calculateMultipleAttackPenaltyResult = ({
     if (contribution <= 0) return []
     return [
         {
-            inBattleSquaddieId: battleSquaddieId.inBattleSquaddieId,
-            outOfBattleSquaddieId: battleSquaddieId.outOfBattleSquaddieId,
+            battleSquaddieId,
             multipleAttackPenalty: { contribution },
         },
     ]
@@ -657,8 +652,7 @@ const calculateDamageResults = ({
 
     return [
         {
-            inBattleSquaddieId: target.inBattleSquaddie.id,
-            outOfBattleSquaddieId: target.outOfBattleSquaddie.id,
+            battleSquaddieId: battleSquaddieIdOf(target),
             damage: {
                 net: previewedDamage.net,
                 raw: totalDamage,
@@ -696,8 +690,7 @@ const calculateHealingResults = ({
 
     return [
         {
-            inBattleSquaddieId: target.inBattleSquaddie.id,
-            outOfBattleSquaddieId: target.outOfBattleSquaddie.id,
+            battleSquaddieId: battleSquaddieIdOf(target),
             healing: {
                 net: previewedHealing.net,
                 ...healing,
@@ -729,8 +722,7 @@ const calculateActionPointsRestorationResults = ({
 
     return [
         {
-            inBattleSquaddieId: target.inBattleSquaddie.id,
-            outOfBattleSquaddieId: target.outOfBattleSquaddie.id,
+            battleSquaddieId: battleSquaddieIdOf(target),
             actionPoints: {
                 spent: 0,
                 restore: {
@@ -764,8 +756,7 @@ const calculateConditionAddResults = ({
 
     return [
         {
-            inBattleSquaddieId: target.inBattleSquaddie.id,
-            outOfBattleSquaddieId: target.outOfBattleSquaddie.id,
+            battleSquaddieId: battleSquaddieIdOf(target),
             conditionsAdded: info.newConditions,
         },
     ]
@@ -804,8 +795,7 @@ const calculateConditionDispelResults = ({
 
     return [
         {
-            inBattleSquaddieId: target.inBattleSquaddie.id,
-            outOfBattleSquaddieId: target.outOfBattleSquaddie.id,
+            battleSquaddieId: battleSquaddieIdOf(target),
             dispel: dispelledConditionsResult,
         },
     ]
@@ -844,8 +834,7 @@ const calculateConditionTreatResults = ({
 
     return [
         {
-            inBattleSquaddieId: target.inBattleSquaddie.id,
-            outOfBattleSquaddieId: target.outOfBattleSquaddie.id,
+            battleSquaddieId: battleSquaddieIdOf(target),
             treat: treatConditionsResult,
         },
     ]
@@ -915,7 +904,7 @@ const calculateMovementResults = ({
             })
         case MovementEffectType.FORCED_TOWARD_ACTOR:
             return calculateForcedTowardActorResults({
-                target: battleSquaddieIdOf(target),
+                targetBattleSquaddieId: battleSquaddieIdOf(target),
                 actorInBattleSquaddie,
                 coordinateMap,
                 forcedDistance: movement.forcedDistance ?? 1,
@@ -973,8 +962,7 @@ const calculateActorChosenMovementResults = ({
 
     return [
         {
-            inBattleSquaddieId: target.inBattleSquaddie.id,
-            outOfBattleSquaddieId: target.outOfBattleSquaddie.id,
+            battleSquaddieId: battleSquaddieIdOf(target),
             movement: { expectedPath: routeInfo.expectedPath },
             actionPoints: { spent: actionPointCost },
         },
@@ -1128,8 +1116,7 @@ const calculateTeleportToActorChosenResults = ({
 
     return [
         {
-            inBattleSquaddieId: target.inBattleSquaddie.id,
-            outOfBattleSquaddieId: target.outOfBattleSquaddie.id,
+            battleSquaddieId: battleSquaddieIdOf(target),
             movement: { expectedPath: teleportPath },
             actionPoints: { spent: 0 },
         },
@@ -1137,22 +1124,19 @@ const calculateTeleportToActorChosenResults = ({
 }
 
 const calculateForcedTowardActorResults = ({
-    target,
+    targetBattleSquaddieId,
     actorInBattleSquaddie,
     coordinateMap,
     forcedDistance,
 }: {
-    target: BattleSquaddieId
+    targetBattleSquaddieId: BattleSquaddieId
     actorInBattleSquaddie: InBattleSquaddie
     coordinateMap: CoordinateMap
     forcedDistance: number
 }): SquaddieActionResult[] => {
     const targetCoordinate = CoordinateMapService.getSquaddieCoordinate({
         map: coordinateMap,
-        squaddieId: {
-            inBattleSquaddieId: target.inBattleSquaddieId,
-            outOfBattleSquaddieId: target.outOfBattleSquaddieId,
-        },
+        squaddieId: targetBattleSquaddieId,
     })
     const actorCoordinate = CoordinateMapService.getSquaddieCoordinate({
         map: coordinateMap,
@@ -1175,10 +1159,6 @@ const calculateForcedTowardActorResults = ({
         { row: actorCoordinate.row, col: actorCoordinate.col }
     )
 
-    const targetBattleSquaddieId = {
-        inBattleSquaddieId: target.inBattleSquaddieId,
-        outOfBattleSquaddieId: target.outOfBattleSquaddieId,
-    }
     let lastValidCoordinate = {
         row: targetCoordinate.row,
         col: targetCoordinate.col,
@@ -1225,8 +1205,7 @@ const calculateForcedTowardActorResults = ({
 
     return [
         {
-            inBattleSquaddieId: target.inBattleSquaddieId,
-            outOfBattleSquaddieId: target.outOfBattleSquaddieId,
+            battleSquaddieId: targetBattleSquaddieId,
             movement: {
                 expectedPath: CoordinateMovePathService.new({
                     steps: pathSteps,
@@ -2054,16 +2033,13 @@ const applyMovementToWorkingMap = (
     results: SquaddieActionResult[]
 ): CoordinateMap => {
     let updatedMap = workingCoordinateMap
-    for (const r of results) {
-        const steps = r.movement?.expectedPath?.steps
+    for (const result of results) {
+        const steps = result.movement?.expectedPath?.steps
         if (steps && steps.length > 0) {
             const lastStep = steps.at(-1)!
             updatedMap = CoordinateMapService.addSquaddie({
                 map: updatedMap,
-                squaddieId: {
-                    inBattleSquaddieId: r.inBattleSquaddieId,
-                    outOfBattleSquaddieId: r.outOfBattleSquaddieId,
-                },
+                squaddieId: result.battleSquaddieId,
                 coordinate: { row: lastStep.row, col: lastStep.col },
             })
         }

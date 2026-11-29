@@ -103,8 +103,10 @@ describe("MissionHistoryService", () => {
                 action: { id: "action1" } as SquaddieAction,
                 results: [
                     {
-                        inBattleSquaddieId: 1,
-                        outOfBattleSquaddieId: "squaddie1",
+                        battleSquaddieId: {
+                            inBattleSquaddieId: 1,
+                            outOfBattleSquaddieId: "squaddie1",
+                        },
                     } as SquaddieActionResult,
                 ],
             })
@@ -129,8 +131,10 @@ describe("MissionHistoryService", () => {
                 action: { id: "action2" } as SquaddieAction,
                 results: [
                     {
-                        inBattleSquaddieId: 1,
-                        outOfBattleSquaddieId: "squaddie1",
+                        battleSquaddieId: {
+                            inBattleSquaddieId: 1,
+                            outOfBattleSquaddieId: "squaddie1",
+                        },
                     } as SquaddieActionResult,
                 ],
             })
@@ -263,8 +267,10 @@ describe("MissionHistoryService", () => {
                 action: { id: "action1" } as SquaddieAction,
                 results: [
                     {
-                        inBattleSquaddieId: 1,
-                        outOfBattleSquaddieId: "squaddie1",
+                        battleSquaddieId: {
+                            inBattleSquaddieId: 1,
+                            outOfBattleSquaddieId: "squaddie1",
+                        },
                     } as SquaddieActionResult,
                 ],
             })
@@ -273,8 +279,10 @@ describe("MissionHistoryService", () => {
                 action: { id: "action2" } as SquaddieAction,
                 results: [
                     {
-                        inBattleSquaddieId: 1,
-                        outOfBattleSquaddieId: "squaddie1",
+                        battleSquaddieId: {
+                            inBattleSquaddieId: 1,
+                            outOfBattleSquaddieId: "squaddie1",
+                        },
                     } as SquaddieActionResult,
                 ],
             })
@@ -297,8 +305,10 @@ describe("MissionHistoryService", () => {
                 action: { id: "action3" } as SquaddieAction,
                 results: [
                     {
-                        inBattleSquaddieId: 2,
-                        outOfBattleSquaddieId: "squaddie2",
+                        battleSquaddieId: {
+                            inBattleSquaddieId: 2,
+                            outOfBattleSquaddieId: "squaddie2",
+                        },
                     } as SquaddieActionResult,
                 ],
             })
@@ -359,8 +369,10 @@ describe("MissionHistoryService", () => {
                 action: { id: "action1" } as SquaddieAction,
                 results: [
                     {
-                        inBattleSquaddieId: 1,
-                        outOfBattleSquaddieId: "squaddie1",
+                        battleSquaddieId: {
+                            inBattleSquaddieId: 1,
+                            outOfBattleSquaddieId: "squaddie1",
+                        },
                     } as SquaddieActionResult,
                 ],
             })
@@ -369,8 +381,10 @@ describe("MissionHistoryService", () => {
                 action: { id: "action2" } as SquaddieAction,
                 results: [
                     {
-                        inBattleSquaddieId: 1,
-                        outOfBattleSquaddieId: "squaddie1",
+                        battleSquaddieId: {
+                            inBattleSquaddieId: 1,
+                            outOfBattleSquaddieId: "squaddie1",
+                        },
                     } as SquaddieActionResult,
                 ],
             })
@@ -442,8 +456,10 @@ describe("MissionHistoryService", () => {
                 action: { id: "action1" } as SquaddieAction,
                 results: [
                     {
-                        inBattleSquaddieId: 1,
-                        outOfBattleSquaddieId: "squaddie1",
+                        battleSquaddieId: {
+                            inBattleSquaddieId: 1,
+                            outOfBattleSquaddieId: "squaddie1",
+                        },
                     } as SquaddieActionResult,
                 ],
             })
@@ -490,8 +506,10 @@ describe("MissionHistoryService", () => {
                 action: { id: "action1" } as SquaddieAction,
                 results: [
                     {
-                        inBattleSquaddieId: 1,
-                        outOfBattleSquaddieId: "squaddie1",
+                        battleSquaddieId: {
+                            inBattleSquaddieId: 1,
+                            outOfBattleSquaddieId: "squaddie1",
+                        },
                         damage: {
                             net: 10,
                             raw: 12,

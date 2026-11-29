@@ -224,12 +224,16 @@ describe("MissionTurnHistoryEntryService", () => {
                 action: { id: "attack" } as SquaddieAction,
                 results: [
                     {
-                        inBattleSquaddieId: 1,
-                        outOfBattleSquaddieId: "actor",
+                        battleSquaddieId: {
+                            inBattleSquaddieId: 1,
+                            outOfBattleSquaddieId: "actor",
+                        },
                     } as SquaddieActionResult,
                     {
-                        inBattleSquaddieId: 2,
-                        outOfBattleSquaddieId: "enemy",
+                        battleSquaddieId: {
+                            inBattleSquaddieId: 2,
+                            outOfBattleSquaddieId: "enemy",
+                        },
                     } as SquaddieActionResult,
                 ],
             })
@@ -237,8 +241,10 @@ describe("MissionTurnHistoryEntryService", () => {
                 action: { id: "move" } as SquaddieAction,
                 results: [
                     {
-                        inBattleSquaddieId: 1,
-                        outOfBattleSquaddieId: "actor",
+                        battleSquaddieId: {
+                            inBattleSquaddieId: 1,
+                            outOfBattleSquaddieId: "actor",
+                        },
                     } as SquaddieActionResult,
                 ],
             })
@@ -431,8 +437,10 @@ describe("MissionTurnHistoryEntryService", () => {
                     } as SquaddieAction,
                     results: [
                         {
-                            inBattleSquaddieId: 2,
-                            outOfBattleSquaddieId: "squaddieTurnRecord2",
+                            battleSquaddieId: {
+                                inBattleSquaddieId: 2,
+                                outOfBattleSquaddieId: "squaddieTurnRecord2",
+                            },
                         } as SquaddieActionResult,
                     ],
                 })
@@ -501,8 +509,10 @@ describe("MissionTurnHistoryEntryService", () => {
                     } as SquaddieAction,
                     results: [
                         {
-                            inBattleSquaddieId: 1,
-                            outOfBattleSquaddieId: "squaddieTurnRecord1",
+                            battleSquaddieId: {
+                                inBattleSquaddieId: 1,
+                                outOfBattleSquaddieId: "squaddieTurnRecord1",
+                            },
                             damage: {
                                 net: 10,
                                 raw: 12,
@@ -588,8 +598,10 @@ describe("MissionTurnHistoryEntryService", () => {
                     } as SquaddieAction,
                     results: [
                         {
-                            inBattleSquaddieId: 1,
-                            outOfBattleSquaddieId: "squaddieTurnRecord1",
+                            battleSquaddieId: {
+                                inBattleSquaddieId: 1,
+                                outOfBattleSquaddieId: "squaddieTurnRecord1",
+                            },
                         } as SquaddieActionResult,
                     ],
                 })
@@ -626,8 +638,10 @@ describe("MissionTurnHistoryEntryService", () => {
                     } as SquaddieAction,
                     results: [
                         {
-                            inBattleSquaddieId: 1,
-                            outOfBattleSquaddieId: "outOfBattleSquaddieId1",
+                            battleSquaddieId: {
+                                inBattleSquaddieId: 1,
+                                outOfBattleSquaddieId: "outOfBattleSquaddieId1",
+                            },
                         } as SquaddieActionResult,
                     ],
                 })
@@ -677,8 +691,10 @@ describe("MissionTurnHistoryEntryService", () => {
                     } as SquaddieAction,
                     results: [
                         {
-                            inBattleSquaddieId: 2,
-                            outOfBattleSquaddieId: "outOfBattleSquaddieId2",
+                            battleSquaddieId: {
+                                inBattleSquaddieId: 2,
+                                outOfBattleSquaddieId: "outOfBattleSquaddieId2",
+                            },
                         } as SquaddieActionResult,
                     ],
                 })
@@ -833,9 +849,7 @@ describe("MissionTurnHistoryEntryService", () => {
                     action: { id: "poke" } as SquaddieAction,
                     results: [
                         {
-                            inBattleSquaddieId: actorId.inBattleSquaddieId,
-                            outOfBattleSquaddieId:
-                                actorId.outOfBattleSquaddieId,
+                            battleSquaddieId: actorId,
                         } as SquaddieActionResult,
                     ],
                     actor: actorId,
@@ -879,8 +893,10 @@ const createSquaddieTurnActionRecord1 = (): SquaddieTurnActionRecord => {
         action: { id: "action1" } as SquaddieAction,
         results: [
             {
-                inBattleSquaddieId: 1,
-                outOfBattleSquaddieId: "outOfBattleSquaddieId",
+                battleSquaddieId: {
+                    inBattleSquaddieId: 1,
+                    outOfBattleSquaddieId: "outOfBattleSquaddieId",
+                },
             } as SquaddieActionResult,
         ],
     })
@@ -891,8 +907,10 @@ const createSquaddieTurnActionRecord2 = (): SquaddieTurnActionRecord => {
         action: { id: "action2" } as SquaddieAction,
         results: [
             {
-                inBattleSquaddieId: 1,
-                outOfBattleSquaddieId: "outOfBattleSquaddieId",
+                battleSquaddieId: {
+                    inBattleSquaddieId: 1,
+                    outOfBattleSquaddieId: "outOfBattleSquaddieId",
+                },
             } as SquaddieActionResult,
         ],
     })

@@ -43,8 +43,7 @@ describe("ApplyResultService action use tracking", () => {
 
     it("records an action use when the result has an actionUse field", () => {
         const result: SquaddieActionResult = {
-            inBattleSquaddieId: actorId.inBattleSquaddieId,
-            outOfBattleSquaddieId: actorId.outOfBattleSquaddieId,
+            battleSquaddieId: actorId,
             actionUse: { actionId },
         }
 
@@ -63,8 +62,7 @@ describe("ApplyResultService action use tracking", () => {
 
     it("accumulates multiple uses from repeated results", () => {
         const result: SquaddieActionResult = {
-            inBattleSquaddieId: actorId.inBattleSquaddieId,
-            outOfBattleSquaddieId: actorId.outOfBattleSquaddieId,
+            battleSquaddieId: actorId,
             actionUse: { actionId },
         }
 
@@ -83,8 +81,7 @@ describe("ApplyResultService action use tracking", () => {
 
     it("does not record a use when actionUse is absent", () => {
         const result: SquaddieActionResult = {
-            inBattleSquaddieId: actorId.inBattleSquaddieId,
-            outOfBattleSquaddieId: actorId.outOfBattleSquaddieId,
+            battleSquaddieId: actorId,
         }
 
         ApplyResultService.applyResultsToSquaddies({

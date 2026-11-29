@@ -11,8 +11,10 @@ describe("TargetResultService", () => {
     describe("serialize", () => {
         it("serializes a TargetResult with squaddieActionResults", () => {
             const squaddieActionResult: SquaddieActionResult = {
-                inBattleSquaddieId: 1,
-                outOfBattleSquaddieId: "target-1",
+                battleSquaddieId: {
+                    inBattleSquaddieId: 1,
+                    outOfBattleSquaddieId: "target-1",
+                },
                 damage: {
                     net: 5,
                     raw: 7,
@@ -31,11 +33,13 @@ describe("TargetResultService", () => {
 
             expect(serialized.degreeOfSuccess).toBe(DegreeOfSuccess.SUCCESS)
             expect(serialized.squaddieActionResults).toHaveLength(1)
-            expect(serialized.squaddieActionResults[0].inBattleSquaddieId).toBe(
-                1
-            )
             expect(
-                serialized.squaddieActionResults[0].outOfBattleSquaddieId
+                serialized.squaddieActionResults[0].battleSquaddieId
+                    .inBattleSquaddieId
+            ).toBe(1)
+            expect(
+                serialized.squaddieActionResults[0].battleSquaddieId
+                    .outOfBattleSquaddieId
             ).toBe("target-1")
             expect(serialized.squaddieActionResults[0].damage?.net).toBe(5)
         })
@@ -45,8 +49,10 @@ describe("TargetResultService", () => {
                 degreeOfSuccess: DegreeOfSuccess.CRITICAL,
                 squaddieActionResults: [
                     {
-                        inBattleSquaddieId: 1,
-                        outOfBattleSquaddieId: "target-1",
+                        battleSquaddieId: {
+                            inBattleSquaddieId: 1,
+                            outOfBattleSquaddieId: "target-1",
+                        },
                         damage: {
                             net: 10,
                             raw: 10,
@@ -56,8 +62,10 @@ describe("TargetResultService", () => {
                         },
                     },
                     {
-                        inBattleSquaddieId: 2,
-                        outOfBattleSquaddieId: "target-2",
+                        battleSquaddieId: {
+                            inBattleSquaddieId: 2,
+                            outOfBattleSquaddieId: "target-2",
+                        },
                         healing: { net: 5, raw: 5 },
                     },
                 ],
@@ -79,8 +87,10 @@ describe("TargetResultService", () => {
                 degreeOfSuccess: DegreeOfSuccess.FAILURE,
                 squaddieActionResults: [
                     {
-                        inBattleSquaddieId: 3,
-                        outOfBattleSquaddieId: "target-3",
+                        battleSquaddieId: {
+                            inBattleSquaddieId: 3,
+                            outOfBattleSquaddieId: "target-3",
+                        },
                         damage: {
                             net: 0,
                             raw: 2,
@@ -97,7 +107,8 @@ describe("TargetResultService", () => {
             expect(deserialized.degreeOfSuccess).toBe(DegreeOfSuccess.FAILURE)
             expect(deserialized.squaddieActionResults).toHaveLength(1)
             expect(
-                deserialized.squaddieActionResults[0].inBattleSquaddieId
+                deserialized.squaddieActionResults[0].battleSquaddieId
+                    .inBattleSquaddieId
             ).toBe(3)
             expect(deserialized.squaddieActionResults[0].damage?.net).toBe(0)
         })
@@ -134,16 +145,20 @@ describe("TargetResultService", () => {
                 degreeOfSuccess: DegreeOfSuccess.SUCCESS,
                 squaddieActionResults: [
                     {
-                        inBattleSquaddieId: 1,
-                        outOfBattleSquaddieId: "actor",
+                        battleSquaddieId: {
+                            inBattleSquaddieId: 1,
+                            outOfBattleSquaddieId: "actor",
+                        },
                         actionPoints: {
                             spent: 1,
                             restore: { net: 0, raw: 0 },
                         },
                     },
                     {
-                        inBattleSquaddieId: 2,
-                        outOfBattleSquaddieId: "target",
+                        battleSquaddieId: {
+                            inBattleSquaddieId: 2,
+                            outOfBattleSquaddieId: "target",
+                        },
                         damage: {
                             net: 3,
                             raw: 5,

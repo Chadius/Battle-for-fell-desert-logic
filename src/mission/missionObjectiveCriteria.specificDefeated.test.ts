@@ -275,8 +275,10 @@ describe("SpecificSquaddiesDefeatedCriteria", () => {
 
             const actionResult = makeActionResult([
                 {
-                    inBattleSquaddieId: 1,
-                    outOfBattleSquaddieId: "goblin",
+                    battleSquaddieId: {
+                        inBattleSquaddieId: 1,
+                        outOfBattleSquaddieId: "goblin",
+                    },
                     actionPoints: { spent: 1 },
                 },
             ])
@@ -296,8 +298,10 @@ describe("SpecificSquaddiesDefeatedCriteria", () => {
 
             const actionResult = makeActionResult([
                 {
-                    inBattleSquaddieId: 1,
-                    outOfBattleSquaddieId: "goblin",
+                    battleSquaddieId: {
+                        inBattleSquaddieId: 1,
+                        outOfBattleSquaddieId: "goblin",
+                    },
                     damage: {
                         net: 10,
                         raw: 10,
@@ -323,8 +327,10 @@ describe("SpecificSquaddiesDefeatedCriteria", () => {
 
             const actionResult = makeActionResult([
                 {
-                    inBattleSquaddieId: 1,
-                    outOfBattleSquaddieId: "goblin",
+                    battleSquaddieId: {
+                        inBattleSquaddieId: 1,
+                        outOfBattleSquaddieId: "goblin",
+                    },
                     damage: {
                         net: 3,
                         raw: 3,
@@ -355,8 +361,10 @@ describe("SpecificSquaddiesDefeatedCriteria", () => {
                         degreeOfSuccess: DegreeOfSuccess.CRITICAL,
                         squaddieActionResults: [
                             {
-                                inBattleSquaddieId: 0,
-                                outOfBattleSquaddieId: "attacker",
+                                battleSquaddieId: {
+                                    inBattleSquaddieId: 0,
+                                    outOfBattleSquaddieId: "attacker",
+                                },
                                 damage: {
                                     net: 10,
                                     raw: 10,
@@ -392,8 +400,10 @@ describe("SpecificSquaddiesDefeatedCriteria", () => {
 
             const actionResult = makeActionResult([
                 {
-                    inBattleSquaddieId: 1,
-                    outOfBattleSquaddieId: "goblin",
+                    battleSquaddieId: {
+                        inBattleSquaddieId: 1,
+                        outOfBattleSquaddieId: "goblin",
+                    },
                     damage: {
                         net: 10,
                         raw: 10,
@@ -426,8 +436,10 @@ describe("SpecificSquaddiesDefeatedCriteria", () => {
 
             const actionResult = makeActionResult([
                 {
-                    inBattleSquaddieId: 1,
-                    outOfBattleSquaddieId: "goblin",
+                    battleSquaddieId: {
+                        inBattleSquaddieId: 1,
+                        outOfBattleSquaddieId: "goblin",
+                    },
                     damage: {
                         net: 10,
                         raw: 10,
@@ -453,8 +465,10 @@ describe("SpecificSquaddiesDefeatedCriteria", () => {
 
             const actionResult = makeActionResult([
                 {
-                    inBattleSquaddieId: 1,
-                    outOfBattleSquaddieId: "goblin",
+                    battleSquaddieId: {
+                        inBattleSquaddieId: 1,
+                        outOfBattleSquaddieId: "goblin",
+                    },
                     damage: {
                         net: 10,
                         raw: 10,
@@ -490,8 +504,10 @@ describe("SpecificSquaddiesDefeatedCriteria", () => {
                         degreeOfSuccess: DegreeOfSuccess.CRITICAL,
                         squaddieActionResults: [
                             {
-                                inBattleSquaddieId: 1,
-                                outOfBattleSquaddieId: "goblin",
+                                battleSquaddieId: {
+                                    inBattleSquaddieId: 1,
+                                    outOfBattleSquaddieId: "goblin",
+                                },
                                 damage: {
                                     net: 10,
                                     raw: 10,
@@ -506,8 +522,10 @@ describe("SpecificSquaddiesDefeatedCriteria", () => {
                         degreeOfSuccess: DegreeOfSuccess.SUCCESS,
                         squaddieActionResults: [
                             {
-                                inBattleSquaddieId: 2,
-                                outOfBattleSquaddieId: "survivor",
+                                battleSquaddieId: {
+                                    inBattleSquaddieId: 2,
+                                    outOfBattleSquaddieId: "survivor",
+                                },
                                 damage: {
                                     net: 1,
                                     raw: 1,

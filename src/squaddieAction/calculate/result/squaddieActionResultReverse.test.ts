@@ -29,8 +29,10 @@ describe("Reversing SquaddieActionResults", () => {
     describe("validation", () => {
         it("throws error if result has both damage and healing", () => {
             const result: SquaddieActionResult = {
-                inBattleSquaddieId: 1,
-                outOfBattleSquaddieId: "squaddie-1",
+                battleSquaddieId: {
+                    inBattleSquaddieId: 1,
+                    outOfBattleSquaddieId: "squaddie-1",
+                },
                 damage: {
                     net: 5,
                     raw: 5,
@@ -53,8 +55,10 @@ describe("Reversing SquaddieActionResults", () => {
 
         it("throws error if result has multiple condition effects", () => {
             const result: SquaddieActionResult = {
-                inBattleSquaddieId: 1,
-                outOfBattleSquaddieId: "squaddie-1",
+                battleSquaddieId: {
+                    inBattleSquaddieId: 1,
+                    outOfBattleSquaddieId: "squaddie-1",
+                },
                 conditionsAdded: [
                     SquaddieConditionService.new({
                         type: SquaddieConditionType.ARMOR,
@@ -84,8 +88,10 @@ describe("Reversing SquaddieActionResults", () => {
 
         it("throws error if conditionsAdded contains both hindering and helpful conditions", () => {
             const result: SquaddieActionResult = {
-                inBattleSquaddieId: 1,
-                outOfBattleSquaddieId: "squaddie-1",
+                battleSquaddieId: {
+                    inBattleSquaddieId: 1,
+                    outOfBattleSquaddieId: "squaddie-1",
+                },
                 conditionsAdded: [
                     SquaddieConditionService.new({
                         type: SquaddieConditionType.ARMOR,
@@ -119,8 +125,10 @@ describe("Reversing SquaddieActionResults", () => {
     describe("action points", () => {
         it("reverses spent action points to restoration", () => {
             const result: SquaddieActionResult = {
-                inBattleSquaddieId: 1,
-                outOfBattleSquaddieId: "squaddie-1",
+                battleSquaddieId: {
+                    inBattleSquaddieId: 1,
+                    outOfBattleSquaddieId: "squaddie-1",
+                },
                 actionPoints: {
                     spent: 2,
                 },
@@ -140,8 +148,10 @@ describe("Reversing SquaddieActionResults", () => {
 
         it("reverses restored action points to spending", () => {
             const result: SquaddieActionResult = {
-                inBattleSquaddieId: 1,
-                outOfBattleSquaddieId: "squaddie-1",
+                battleSquaddieId: {
+                    inBattleSquaddieId: 1,
+                    outOfBattleSquaddieId: "squaddie-1",
+                },
                 actionPoints: {
                     spent: 0,
                     restore: {
@@ -162,8 +172,10 @@ describe("Reversing SquaddieActionResults", () => {
 
         it("handles both spent and restored action points", () => {
             const result: SquaddieActionResult = {
-                inBattleSquaddieId: 1,
-                outOfBattleSquaddieId: "squaddie-1",
+                battleSquaddieId: {
+                    inBattleSquaddieId: 1,
+                    outOfBattleSquaddieId: "squaddie-1",
+                },
                 actionPoints: {
                     spent: 1,
                     restore: {
@@ -189,8 +201,10 @@ describe("Reversing SquaddieActionResults", () => {
     describe("damage and healing", () => {
         it("reverses damage to healing", () => {
             const result: SquaddieActionResult = {
-                inBattleSquaddieId: 1,
-                outOfBattleSquaddieId: "squaddie-1",
+                battleSquaddieId: {
+                    inBattleSquaddieId: 1,
+                    outOfBattleSquaddieId: "squaddie-1",
+                },
                 damage: {
                     net: 5,
                     raw: 7,
@@ -212,8 +226,10 @@ describe("Reversing SquaddieActionResults", () => {
 
         it("reverses healing to damage", () => {
             const result: SquaddieActionResult = {
-                inBattleSquaddieId: 1,
-                outOfBattleSquaddieId: "squaddie-1",
+                battleSquaddieId: {
+                    inBattleSquaddieId: 1,
+                    outOfBattleSquaddieId: "squaddie-1",
+                },
                 healing: {
                     net: 4,
                     raw: 6,
@@ -237,8 +253,10 @@ describe("Reversing SquaddieActionResults", () => {
     describe("conditions", () => {
         it("reverses hindering conditionsAdded to treat", () => {
             const result: SquaddieActionResult = {
-                inBattleSquaddieId: 1,
-                outOfBattleSquaddieId: "squaddie-1",
+                battleSquaddieId: {
+                    inBattleSquaddieId: 1,
+                    outOfBattleSquaddieId: "squaddie-1",
+                },
                 conditionsAdded: [
                     SquaddieConditionService.new({
                         type: SquaddieConditionType.SLOWED,
@@ -268,8 +286,10 @@ describe("Reversing SquaddieActionResults", () => {
 
         it("reverses helpful conditionsAdded to dispel", () => {
             const result: SquaddieActionResult = {
-                inBattleSquaddieId: 1,
-                outOfBattleSquaddieId: "squaddie-1",
+                battleSquaddieId: {
+                    inBattleSquaddieId: 1,
+                    outOfBattleSquaddieId: "squaddie-1",
+                },
                 conditionsAdded: [
                     SquaddieConditionService.new({
                         type: SquaddieConditionType.ARMOR,
@@ -325,8 +345,10 @@ describe("Reversing SquaddieActionResults", () => {
             ])
 
             const result: SquaddieActionResult = {
-                inBattleSquaddieId: 1,
-                outOfBattleSquaddieId: "squaddie-1",
+                battleSquaddieId: {
+                    inBattleSquaddieId: 1,
+                    outOfBattleSquaddieId: "squaddie-1",
+                },
                 dispel: {
                     dispelledConditions: dispelledConditionsMap,
                     conditionTypes: {
@@ -372,8 +394,10 @@ describe("Reversing SquaddieActionResults", () => {
             ])
 
             const result: SquaddieActionResult = {
-                inBattleSquaddieId: 1,
-                outOfBattleSquaddieId: "squaddie-1",
+                battleSquaddieId: {
+                    inBattleSquaddieId: 1,
+                    outOfBattleSquaddieId: "squaddie-1",
+                },
                 treat: {
                     treatedConditions: treatedConditionsMap,
                     conditionTypes: {
@@ -439,8 +463,10 @@ describe("Reversing SquaddieActionResults", () => {
             ])
 
             const result: SquaddieActionResult = {
-                inBattleSquaddieId: 1,
-                outOfBattleSquaddieId: "squaddie-1",
+                battleSquaddieId: {
+                    inBattleSquaddieId: 1,
+                    outOfBattleSquaddieId: "squaddie-1",
+                },
                 dispel: {
                     dispelledConditions: dispelledConditionsMap,
                     conditionTypes: {
@@ -517,8 +543,10 @@ describe("Reversing SquaddieActionResults", () => {
             })
 
             const result: SquaddieActionResult = {
-                inBattleSquaddieId: 1,
-                outOfBattleSquaddieId: "squaddie-1",
+                battleSquaddieId: {
+                    inBattleSquaddieId: 1,
+                    outOfBattleSquaddieId: "squaddie-1",
+                },
                 movement: {
                     expectedPath: originalPath,
                 },
@@ -574,8 +602,10 @@ describe("Reversing SquaddieActionResults", () => {
             })
 
             const result: SquaddieActionResult = {
-                inBattleSquaddieId: 1,
-                outOfBattleSquaddieId: "squaddie-1",
+                battleSquaddieId: {
+                    inBattleSquaddieId: 1,
+                    outOfBattleSquaddieId: "squaddie-1",
+                },
                 movement: {
                     expectedPath: originalPath,
                 },
@@ -605,8 +635,10 @@ describe("Reversing SquaddieActionResults", () => {
     describe("combined effects", () => {
         it("reverses result with damage and action points", () => {
             const result: SquaddieActionResult = {
-                inBattleSquaddieId: 1,
-                outOfBattleSquaddieId: "squaddie-1",
+                battleSquaddieId: {
+                    inBattleSquaddieId: 1,
+                    outOfBattleSquaddieId: "squaddie-1",
+                },
                 damage: {
                     net: 3,
                     raw: 3,
@@ -637,8 +669,10 @@ describe("Reversing SquaddieActionResults", () => {
 
         it("reverses result with healing and helpful conditions", () => {
             const result: SquaddieActionResult = {
-                inBattleSquaddieId: 1,
-                outOfBattleSquaddieId: "squaddie-1",
+                battleSquaddieId: {
+                    inBattleSquaddieId: 1,
+                    outOfBattleSquaddieId: "squaddie-1",
+                },
                 healing: {
                     net: 5,
                     raw: 5,
@@ -690,8 +724,10 @@ describe("Reversing SquaddieActionResults", () => {
             })
 
             const result: SquaddieActionResult = {
-                inBattleSquaddieId: 1,
-                outOfBattleSquaddieId: "squaddie-1",
+                battleSquaddieId: {
+                    inBattleSquaddieId: 1,
+                    outOfBattleSquaddieId: "squaddie-1",
+                },
                 damage: {
                     net: 3,
                     raw: 3,
@@ -746,8 +782,10 @@ describe("Reversing SquaddieActionResults", () => {
     describe("idempotence", () => {
         it("reversing a reversed result returns equivalent to original", () => {
             const original: SquaddieActionResult = {
-                inBattleSquaddieId: 1,
-                outOfBattleSquaddieId: "squaddie-1",
+                battleSquaddieId: {
+                    inBattleSquaddieId: 1,
+                    outOfBattleSquaddieId: "squaddie-1",
+                },
                 damage: {
                     net: 5,
                     raw: 5,
@@ -855,8 +893,7 @@ describe("Reversing SquaddieActionResults", () => {
                 })
 
             const result: SquaddieActionResult = {
-                inBattleSquaddieId,
-                outOfBattleSquaddieId,
+                battleSquaddieId: { inBattleSquaddieId, outOfBattleSquaddieId },
                 actionPoints: {
                     spent: 2,
                 },
@@ -894,8 +931,7 @@ describe("Reversing SquaddieActionResults", () => {
             }).current
 
             const result: SquaddieActionResult = {
-                inBattleSquaddieId,
-                outOfBattleSquaddieId,
+                battleSquaddieId: { inBattleSquaddieId, outOfBattleSquaddieId },
                 damage: {
                     net: 3,
                     raw: 3,
@@ -938,8 +974,7 @@ describe("Reversing SquaddieActionResults", () => {
                 }) || []
 
             const result: SquaddieActionResult = {
-                inBattleSquaddieId,
-                outOfBattleSquaddieId,
+                battleSquaddieId: { inBattleSquaddieId, outOfBattleSquaddieId },
                 conditionsAdded: [
                     SquaddieConditionService.new({
                         type: SquaddieConditionType.ARMOR,
@@ -1007,8 +1042,7 @@ describe("Reversing SquaddieActionResults", () => {
             })
 
             const result: SquaddieActionResult = {
-                inBattleSquaddieId,
-                outOfBattleSquaddieId,
+                battleSquaddieId: { inBattleSquaddieId, outOfBattleSquaddieId },
                 movement: {
                     expectedPath: movementPath,
                 },
@@ -1096,8 +1130,7 @@ describe("Reversing SquaddieActionResults", () => {
             })
 
             const result: SquaddieActionResult = {
-                inBattleSquaddieId,
-                outOfBattleSquaddieId,
+                battleSquaddieId: { inBattleSquaddieId, outOfBattleSquaddieId },
                 damage: {
                     net: 3,
                     raw: 3,

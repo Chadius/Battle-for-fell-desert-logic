@@ -1074,7 +1074,7 @@ export class MissionManager {
             )
 
             results.push({
-                ...battleSquaddieId,
+                battleSquaddieId,
                 dispel: {
                     dispelledConditions: dispelledConditionsMap,
                     conditionTypes: {

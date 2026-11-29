@@ -118,9 +118,7 @@ describe("MissionEngine.canUndoLastPlayerUndoableAction", () => {
             action: squaddieActionWithId("move"),
             results: [
                 {
-                    inBattleSquaddieId: playerSquaddieId.inBattleSquaddieId,
-                    outOfBattleSquaddieId:
-                        playerSquaddieId.outOfBattleSquaddieId,
+                    battleSquaddieId: playerSquaddieId,
                     movement: {
                         expectedPath: CoordinateMovePathService.new({
                             steps: [
@@ -150,15 +148,11 @@ describe("MissionEngine.canUndoLastPlayerUndoableAction", () => {
             action: squaddieActionWithId("attack"),
             results: [
                 {
-                    inBattleSquaddieId: playerSquaddieId.inBattleSquaddieId,
-                    outOfBattleSquaddieId:
-                        playerSquaddieId.outOfBattleSquaddieId,
+                    battleSquaddieId: playerSquaddieId,
                     actionPoints: { spent: 1 },
                 },
                 {
-                    inBattleSquaddieId: enemySquaddieId.inBattleSquaddieId,
-                    outOfBattleSquaddieId:
-                        enemySquaddieId.outOfBattleSquaddieId,
+                    battleSquaddieId: enemySquaddieId,
                     damage: {
                         net: 1,
                         raw: 1,

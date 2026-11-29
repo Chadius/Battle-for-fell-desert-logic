@@ -18,6 +18,23 @@ import { ApplyResultService } from "../../apply/applyResultService.js"
 import { SquaddieAffiliation } from "../../../affiliation/affiliation.js"
 import { OutOfBattleSquaddieTestSetup } from "../../../testUtils/outOfBattleSquaddieTestSetup.js"
 import { OutOfBattleSquaddieManager } from "../../../squaddie/outOfBattle/outOfBattleSquaddieManager.js"
+import {
+    type BattleSquaddieId,
+    BattleSquaddieIdService,
+} from "../../../squaddie/inBattle/battleSquaddieId.js"
+import type { SquaddieActionResult } from "../../calculate/result/squaddieActionResult.js"
+
+const movementResultFor = (
+    results: SquaddieActionResult[],
+    battleSquaddieId: BattleSquaddieId
+): SquaddieActionResult | undefined =>
+    results.find(
+        (result) =>
+            BattleSquaddieIdService.isSameSquaddie(
+                result.battleSquaddieId,
+                battleSquaddieId
+            ) && result.movement != undefined
+    )
 
 const createTwoSquaddieMission = ({
     mapRows,
@@ -311,21 +328,19 @@ describe("Special movement effects", () => {
         it("teleports the target to the actor's chosen destination", () => {
             const results = calculateRescueResults()
 
-            const targetMovementResult = results.find(
-                (r) =>
-                    r.outOfBattleSquaddieId === targetOutOfBattleSquaddieId &&
-                    r.movement != undefined
-            )
+            const targetMovementResult = movementResultFor(results, {
+                inBattleSquaddieId: targetInBattleSquaddieId,
+                outOfBattleSquaddieId: targetOutOfBattleSquaddieId,
+            })
             expect(targetMovementResult).toBeDefined()
             expect(
                 targetMovementResult!.movement!.expectedPath.steps.at(-1)
             ).toEqual(expect.objectContaining({ row: 0, col: 4 }))
 
-            const actorMovementResult = results.find(
-                (r) =>
-                    r.outOfBattleSquaddieId === actorOutOfBattleSquaddieId &&
-                    r.movement != undefined
-            )
+            const actorMovementResult = movementResultFor(results, {
+                inBattleSquaddieId: actorInBattleSquaddieId,
+                outOfBattleSquaddieId: actorOutOfBattleSquaddieId,
+            })
             expect(actorMovementResult).toBeUndefined()
 
             ApplyResultService.applyResultsToSquaddies({
@@ -351,11 +366,10 @@ describe("Special movement effects", () => {
         it("actor stays put", () => {
             const results = calculateRescueResults()
 
-            const actorMovementResult = results.find(
-                (r) =>
-                    r.outOfBattleSquaddieId === actorOutOfBattleSquaddieId &&
-                    r.movement != undefined
-            )
+            const actorMovementResult = movementResultFor(results, {
+                inBattleSquaddieId: actorInBattleSquaddieId,
+                outOfBattleSquaddieId: actorOutOfBattleSquaddieId,
+            })
             expect(actorMovementResult).toBeUndefined()
 
             ApplyResultService.applyResultsToSquaddies({
@@ -496,12 +510,10 @@ describe("Special movement effects", () => {
                     destination: { row: 0, col: 4 },
                 })
 
-                const firstTargetMovement = results.find(
-                    (r) =>
-                        r.outOfBattleSquaddieId ===
-                            firstTargetOutOfBattleSquaddieId &&
-                        r.movement != undefined
-                )
+                const firstTargetMovement = movementResultFor(results, {
+                    inBattleSquaddieId: firstTargetInBattleSquaddieId,
+                    outOfBattleSquaddieId: firstTargetOutOfBattleSquaddieId,
+                })
                 expect(firstTargetMovement).toBeDefined()
                 expect(
                     firstTargetMovement!.movement!.expectedPath.steps.at(-1)
@@ -513,12 +525,10 @@ describe("Special movement effects", () => {
                     destination: { row: 0, col: 4 },
                 })
 
-                const secondTargetMovement = results.find(
-                    (r) =>
-                        r.outOfBattleSquaddieId ===
-                            secondTargetOutOfBattleSquaddieId &&
-                        r.movement != undefined
-                )
+                const secondTargetMovement = movementResultFor(results, {
+                    inBattleSquaddieId: secondTargetInBattleSquaddieId,
+                    outOfBattleSquaddieId: secondTargetOutOfBattleSquaddieId,
+                })
                 expect(secondTargetMovement).toBeDefined()
                 expect(
                     secondTargetMovement!.movement!.expectedPath.steps.at(-1)
@@ -577,23 +587,19 @@ describe("Special movement effects", () => {
                     },
                 })
 
-                const firstTargetMovement = results.find(
-                    (r) =>
-                        r.outOfBattleSquaddieId ===
-                            firstTargetOutOfBattleSquaddieId &&
-                        r.movement != undefined
-                )
+                const firstTargetMovement = movementResultFor(results, {
+                    inBattleSquaddieId: firstTargetInBattleSquaddieId,
+                    outOfBattleSquaddieId: firstTargetOutOfBattleSquaddieId,
+                })
                 expect(firstTargetMovement).toBeDefined()
                 expect(
                     firstTargetMovement!.movement!.expectedPath.steps.at(-1)
                 ).toEqual(expect.objectContaining({ row: 0, col: 4 }))
 
-                const secondTargetMovement = results.find(
-                    (r) =>
-                        r.outOfBattleSquaddieId ===
-                            secondTargetOutOfBattleSquaddieId &&
-                        r.movement != undefined
-                )
+                const secondTargetMovement = movementResultFor(results, {
+                    inBattleSquaddieId: secondTargetInBattleSquaddieId,
+                    outOfBattleSquaddieId: secondTargetOutOfBattleSquaddieId,
+                })
                 expect(secondTargetMovement).toBeDefined()
                 expect(
                     secondTargetMovement!.movement!.expectedPath.steps.at(-1)
@@ -740,23 +746,21 @@ describe("Special movement effects", () => {
                     },
                 })
 
-                const firstTargetMovement = results.find(
-                    (r) =>
-                        r.outOfBattleSquaddieId ===
-                            noRoomFirstTargetOutOfBattleSquaddieId &&
-                        r.movement != undefined
-                )
+                const firstTargetMovement = movementResultFor(results, {
+                    inBattleSquaddieId: noRoomFirstTargetInBattleSquaddieId,
+                    outOfBattleSquaddieId:
+                        noRoomFirstTargetOutOfBattleSquaddieId,
+                })
                 expect(firstTargetMovement).toBeDefined()
                 expect(
                     firstTargetMovement!.movement!.expectedPath.steps.at(-1)
                 ).toEqual(expect.objectContaining({ row: 0, col: 1 }))
 
-                const secondTargetMovement = results.find(
-                    (r) =>
-                        r.outOfBattleSquaddieId ===
-                            noRoomSecondTargetOutOfBattleSquaddieId &&
-                        r.movement != undefined
-                )
+                const secondTargetMovement = movementResultFor(results, {
+                    inBattleSquaddieId: noRoomSecondTargetInBattleSquaddieId,
+                    outOfBattleSquaddieId:
+                        noRoomSecondTargetOutOfBattleSquaddieId,
+                })
                 expect(secondTargetMovement).toBeUndefined()
             })
         })
@@ -817,13 +821,10 @@ describe("Special movement effects", () => {
                     },
                 })
 
-                const targetMovement = results.find(
-                    (r) =>
-                        r.inBattleSquaddieId == targetInBattleSquaddieId &&
-                        r.outOfBattleSquaddieId ===
-                            targetOutOfBattleSquaddieId &&
-                        r.movement != undefined
-                )
+                const targetMovement = movementResultFor(results, {
+                    inBattleSquaddieId: targetInBattleSquaddieId,
+                    outOfBattleSquaddieId: targetOutOfBattleSquaddieId,
+                })
                 expect(targetMovement).toBeDefined()
                 expect(
                     targetMovement!.movement!.expectedPath.steps.at(-1)
@@ -863,13 +864,10 @@ describe("Special movement effects", () => {
                     },
                 })
 
-                const targetMovement = results.find(
-                    (r) =>
-                        r.inBattleSquaddieId == targetInBattleSquaddieId &&
-                        r.outOfBattleSquaddieId ===
-                            targetOutOfBattleSquaddieId &&
-                        r.movement != undefined
-                )
+                const targetMovement = movementResultFor(results, {
+                    inBattleSquaddieId: targetInBattleSquaddieId,
+                    outOfBattleSquaddieId: targetOutOfBattleSquaddieId,
+                })
                 expect(targetMovement).toBeUndefined()
             })
 
@@ -904,13 +902,10 @@ describe("Special movement effects", () => {
                     },
                 })
 
-                const targetMovement = results.find(
-                    (r) =>
-                        r.inBattleSquaddieId == targetInBattleSquaddieId &&
-                        r.outOfBattleSquaddieId ===
-                            targetOutOfBattleSquaddieId &&
-                        r.movement != undefined
-                )
+                const targetMovement = movementResultFor(results, {
+                    inBattleSquaddieId: targetInBattleSquaddieId,
+                    outOfBattleSquaddieId: targetOutOfBattleSquaddieId,
+                })
                 expect(targetMovement).toBeDefined()
                 expect(
                     targetMovement!.movement!.expectedPath.steps.at(-1)
@@ -992,12 +987,10 @@ describe("Special movement effects", () => {
             it("pulls the target two steps closer to the actor", () => {
                 const results = calculateResults()
 
-                const targetMovementResult = results.find(
-                    (r) =>
-                        r.outOfBattleSquaddieId ===
-                            targetOutOfBattleSquaddieId &&
-                        r.movement != undefined
-                )
+                const targetMovementResult = movementResultFor(results, {
+                    inBattleSquaddieId: targetInBattleSquaddieId,
+                    outOfBattleSquaddieId: targetOutOfBattleSquaddieId,
+                })
                 expect(targetMovementResult).toBeDefined()
                 expect(
                     targetMovementResult!.movement!.expectedPath.steps.at(-1)
@@ -1086,11 +1079,10 @@ describe("Special movement effects", () => {
                 action: { id: gravityPullAction.id },
             })
 
-            const targetMovementResult = results.find(
-                (r) =>
-                    r.outOfBattleSquaddieId === targetOutOfBattleSquaddieId &&
-                    r.movement != undefined
-            )
+            const targetMovementResult = movementResultFor(results, {
+                inBattleSquaddieId: targetInBattleSquaddieId,
+                outOfBattleSquaddieId: targetOutOfBattleSquaddieId,
+            })
             expect(targetMovementResult).toBeUndefined()
         })
 

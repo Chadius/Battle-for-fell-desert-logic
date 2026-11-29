@@ -140,9 +140,7 @@ describe("undoLastPlayerUndoableAction", () => {
             action: { id: "move" } as SquaddieAction,
             results: [
                 {
-                    inBattleSquaddieId: playerSquaddieId.inBattleSquaddieId,
-                    outOfBattleSquaddieId:
-                        playerSquaddieId.outOfBattleSquaddieId,
+                    battleSquaddieId: playerSquaddieId,
                     movement: { expectedPath: movementPath },
                 },
             ],
@@ -216,15 +214,11 @@ describe("undoLastPlayerUndoableAction", () => {
             action: { id: "attack" } as SquaddieAction,
             results: [
                 {
-                    inBattleSquaddieId: playerSquaddieId.inBattleSquaddieId,
-                    outOfBattleSquaddieId:
-                        playerSquaddieId.outOfBattleSquaddieId,
+                    battleSquaddieId: playerSquaddieId,
                     actionPoints: { spent: 1 },
                 },
                 {
-                    inBattleSquaddieId: enemySquaddieId.inBattleSquaddieId,
-                    outOfBattleSquaddieId:
-                        enemySquaddieId.outOfBattleSquaddieId,
+                    battleSquaddieId: enemySquaddieId,
                     damage: {
                         net: 1,
                         raw: 1,
@@ -255,9 +249,7 @@ describe("undoLastPlayerUndoableAction", () => {
             action: { id: "move" } as SquaddieAction,
             results: [
                 {
-                    inBattleSquaddieId: playerSquaddieId.inBattleSquaddieId,
-                    outOfBattleSquaddieId:
-                        playerSquaddieId.outOfBattleSquaddieId,
+                    battleSquaddieId: playerSquaddieId,
                     movement: { expectedPath: movementPath },
                     actionPoints: { spent: 2 },
                 },
@@ -339,9 +331,7 @@ describe("undoLastPlayerUndoableAction", () => {
             } as SquaddieAction,
             results: [
                 {
-                    inBattleSquaddieId: playerSquaddieId.inBattleSquaddieId,
-                    outOfBattleSquaddieId:
-                        playerSquaddieId.outOfBattleSquaddieId,
+                    battleSquaddieId: playerSquaddieId,
                     movement: { expectedPath: movementPath },
                     damage: {
                         net: 3,
@@ -352,9 +342,7 @@ describe("undoLastPlayerUndoableAction", () => {
                     },
                 },
                 {
-                    inBattleSquaddieId: enemySquaddieId.inBattleSquaddieId,
-                    outOfBattleSquaddieId:
-                        enemySquaddieId.outOfBattleSquaddieId,
+                    battleSquaddieId: enemySquaddieId,
                     damage: {
                         net: 3,
                         raw: 3,

@@ -33,8 +33,10 @@ describe("SquaddieTurnActionRecordService", () => {
             } as SquaddieAction
 
             const result: SquaddieActionResult = {
-                inBattleSquaddieId: 1,
-                outOfBattleSquaddieId: "squaddie1",
+                battleSquaddieId: {
+                    inBattleSquaddieId: 1,
+                    outOfBattleSquaddieId: "squaddie1",
+                },
             }
 
             const entry = SquaddieTurnActionRecordService.new({
@@ -44,8 +46,10 @@ describe("SquaddieTurnActionRecordService", () => {
 
             expect(entry.action.id).toBe("action1")
             expect(entry.results).toHaveLength(1)
-            expect(entry.results[0].inBattleSquaddieId).toBe(1)
-            expect(entry.results[0].outOfBattleSquaddieId).toBe("squaddie1")
+            expect(entry.results[0].battleSquaddieId).toEqual({
+                inBattleSquaddieId: 1,
+                outOfBattleSquaddieId: "squaddie1",
+            })
         })
 
         it("creates entry with action points", () => {
@@ -54,8 +58,10 @@ describe("SquaddieTurnActionRecordService", () => {
             } as SquaddieAction
 
             const result: SquaddieActionResult = {
-                inBattleSquaddieId: 1,
-                outOfBattleSquaddieId: "squaddie1",
+                battleSquaddieId: {
+                    inBattleSquaddieId: 1,
+                    outOfBattleSquaddieId: "squaddie1",
+                },
                 actionPoints: {
                     spent: 2,
                     restore: { net: 1, raw: 1 },
@@ -79,8 +85,10 @@ describe("SquaddieTurnActionRecordService", () => {
             } as SquaddieAction
 
             const result: SquaddieActionResult = {
-                inBattleSquaddieId: 1,
-                outOfBattleSquaddieId: "squaddie1",
+                battleSquaddieId: {
+                    inBattleSquaddieId: 1,
+                    outOfBattleSquaddieId: "squaddie1",
+                },
                 damage: {
                     net: 10,
                     raw: 12,
@@ -110,8 +118,10 @@ describe("SquaddieTurnActionRecordService", () => {
             } as SquaddieAction
 
             const result: SquaddieActionResult = {
-                inBattleSquaddieId: 1,
-                outOfBattleSquaddieId: "squaddie1",
+                battleSquaddieId: {
+                    inBattleSquaddieId: 1,
+                    outOfBattleSquaddieId: "squaddie1",
+                },
                 healing: { net: 5, raw: 5 },
             }
 
@@ -129,8 +139,10 @@ describe("SquaddieTurnActionRecordService", () => {
             } as SquaddieAction
 
             const result: SquaddieActionResult = {
-                inBattleSquaddieId: 1,
-                outOfBattleSquaddieId: "squaddie1",
+                battleSquaddieId: {
+                    inBattleSquaddieId: 1,
+                    outOfBattleSquaddieId: "squaddie1",
+                },
                 conditionsAdded: [
                     SquaddieConditionService.new({
                         type: SquaddieConditionType.HUSTLE,
@@ -161,8 +173,10 @@ describe("SquaddieTurnActionRecordService", () => {
             } as SquaddieAction
 
             const result: SquaddieActionResult = {
-                inBattleSquaddieId: 1,
-                outOfBattleSquaddieId: "squaddie1",
+                battleSquaddieId: {
+                    inBattleSquaddieId: 1,
+                    outOfBattleSquaddieId: "squaddie1",
+                },
                 movement: {
                     expectedPath: {
                         steps: [
@@ -207,8 +221,10 @@ describe("SquaddieTurnActionRecordService", () => {
                 })
             )
             const result: SquaddieActionResult = {
-                inBattleSquaddieId: 1,
-                outOfBattleSquaddieId: "squaddie1",
+                battleSquaddieId: {
+                    inBattleSquaddieId: 1,
+                    outOfBattleSquaddieId: "squaddie1",
+                },
             }
 
             expect(() =>
@@ -233,7 +249,7 @@ describe("SquaddieTurnActionRecordService", () => {
                     results: [result],
                 })
             ).toThrow(
-                "[SquaddieTurnActionRecordService.new]: result must have squaddie IDs"
+                "[SquaddieTurnActionRecordService.new]: result must have a battleSquaddieId"
             )
         })
     })
@@ -244,8 +260,10 @@ describe("SquaddieTurnActionRecordService", () => {
                 action: { id: "action1", name: "Attack" },
                 results: [
                     {
-                        inBattleSquaddieId: 1,
-                        outOfBattleSquaddieId: "squaddie1",
+                        battleSquaddieId: {
+                            inBattleSquaddieId: 1,
+                            outOfBattleSquaddieId: "squaddie1",
+                        },
                         damage: {
                             net: 10,
                             raw: 12,
@@ -269,8 +287,10 @@ describe("SquaddieTurnActionRecordService", () => {
                 action: { id: "action1", name: "Dispel" },
                 results: [
                     {
-                        inBattleSquaddieId: 1,
-                        outOfBattleSquaddieId: "squaddie1",
+                        battleSquaddieId: {
+                            inBattleSquaddieId: 1,
+                            outOfBattleSquaddieId: "squaddie1",
+                        },
                         dispel: {
                             dispelledConditions: {
                                 [SquaddieConditionType.SLOWED]: [
@@ -312,8 +332,10 @@ describe("SquaddieTurnActionRecordService", () => {
                 action: withoutId({ id: "action1" }),
                 results: [
                     {
-                        inBattleSquaddieId: 1,
-                        outOfBattleSquaddieId: "squaddie1",
+                        battleSquaddieId: {
+                            inBattleSquaddieId: 1,
+                            outOfBattleSquaddieId: "squaddie1",
+                        },
                     } as SerializedSquaddieActionResult,
                 ],
             }
@@ -334,7 +356,7 @@ describe("SquaddieTurnActionRecordService", () => {
             expect(() =>
                 SquaddieTurnActionRecordService.createFromJSON(data)
             ).toThrow(
-                "[SquaddieTurnActionRecordService.createFromJSON]: result must have squaddie IDs"
+                "[SquaddieTurnActionRecordService.createFromJSON]: result must have a battleSquaddieId"
             )
         })
     })
@@ -348,8 +370,10 @@ describe("SquaddieTurnActionRecordService", () => {
             } as SquaddieAction
 
             const result: SquaddieActionResult = {
-                inBattleSquaddieId: 1,
-                outOfBattleSquaddieId: "squaddie1",
+                battleSquaddieId: {
+                    inBattleSquaddieId: 1,
+                    outOfBattleSquaddieId: "squaddie1",
+                },
                 damage: {
                     type: AttributeScore.BODY,
                     net: 10,
@@ -375,7 +399,10 @@ describe("SquaddieTurnActionRecordService", () => {
             const results = SquaddieTurnActionRecordService.getResults(entry)
 
             expect(results).toHaveLength(1)
-            expect(results[0].inBattleSquaddieId).toBe(1)
+            expect(results[0].battleSquaddieId).toEqual({
+                inBattleSquaddieId: 1,
+                outOfBattleSquaddieId: "squaddie1",
+            })
             expect(results[0].damage?.net).toBe(10)
         })
 
@@ -409,8 +436,10 @@ describe("SquaddieTurnActionRecordService", () => {
             ])
 
             const result: SquaddieActionResult = {
-                inBattleSquaddieId: 1,
-                outOfBattleSquaddieId: "squaddie1",
+                battleSquaddieId: {
+                    inBattleSquaddieId: 1,
+                    outOfBattleSquaddieId: "squaddie1",
+                },
                 actionPoints: { spent: 3, restore: { net: 1, raw: 1 } },
                 damage: {
                     net: 10,

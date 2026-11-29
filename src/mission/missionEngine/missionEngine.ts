@@ -883,7 +883,9 @@ export class MissionEngine {
             {
                 squaddieTurnActionRecord,
                 squaddieAffiliations: this.squaddieAffiliationsForSquaddies(
-                    squaddieTurnActionRecord.results
+                    SquaddieActionResultService.battleSquaddieIds(
+                        squaddieTurnActionRecord.results
+                    )
                 ),
                 squaddieAction: this.missionManager!.squaddieActionManager?.get(
                     squaddieTurnActionRecord.action.id
@@ -896,18 +898,10 @@ export class MissionEngine {
         battleSquaddieIds: BattleSquaddieId[]
     ): Map<string, TSquaddieAffiliation> {
         return new Map(
-            battleSquaddieIds.map(
-                ({ inBattleSquaddieId, outOfBattleSquaddieId }) => [
-                    SquaddieIdConverterService.squaddieIdToKey({
-                        inBattleSquaddieId,
-                        outOfBattleSquaddieId,
-                    }),
-                    this.missionManager!.getSquaddieAffiliation({
-                        inBattleSquaddieId,
-                        outOfBattleSquaddieId,
-                    }),
-                ]
-            )
+            battleSquaddieIds.map((battleSquaddieId) => [
+                SquaddieIdConverterService.squaddieIdToKey(battleSquaddieId),
+                this.missionManager!.getSquaddieAffiliation(battleSquaddieId),
+            ])
         )
     }
 

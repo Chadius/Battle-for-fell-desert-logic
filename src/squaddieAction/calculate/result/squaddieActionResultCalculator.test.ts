@@ -24,6 +24,7 @@ import { SquaddieIdConverterService } from "../../../squaddie/idConverterService
 import { SquaddieAffiliation } from "../../../affiliation/affiliation.js"
 import { OutOfBattleSquaddieTestSetup } from "../../../testUtils/outOfBattleSquaddieTestSetup.js"
 import { ApplyResultService } from "../../apply/applyResultService.js"
+import { BattleSquaddieIdService } from "../../../squaddie/inBattle/battleSquaddieId.js"
 
 describe("SquaddieActionResultCalculator", () => {
     describe("calculateDegreeOfSuccessForTargets", () => {
@@ -1051,8 +1052,10 @@ describe("SquaddieActionResultCalculator", () => {
             const successResult = results.find(
                 (r) =>
                     r.degreeOfSuccess === DegreeOfSuccess.SUCCESS &&
-                    r.battleSquaddieId.inBattleSquaddieId ===
-                        target.inBattleSquaddieId
+                    BattleSquaddieIdService.isSameSquaddie(
+                        r.battleSquaddieId,
+                        target
+                    )
             )
             expect(successResult).toBeDefined()
         })
@@ -1166,15 +1169,17 @@ describe("SquaddieActionResultCalculator", () => {
                     inBattleSquaddieManager,
                 })
 
-            const target1Results = results.filter(
-                (r) =>
-                    r.battleSquaddieId.inBattleSquaddieId ===
-                    target.inBattleSquaddieId
+            const target1Results = results.filter((r) =>
+                BattleSquaddieIdService.isSameSquaddie(
+                    r.battleSquaddieId,
+                    target
+                )
             )
-            const target2Results = results.filter(
-                (r) =>
-                    r.battleSquaddieId.inBattleSquaddieId ===
-                    target2.inBattleSquaddieId
+            const target2Results = results.filter((r) =>
+                BattleSquaddieIdService.isSameSquaddie(
+                    r.battleSquaddieId,
+                    target2
+                )
             )
 
             expect(target1Results.length).toBeGreaterThan(0)
@@ -1430,8 +1435,10 @@ describe("SquaddieActionResultCalculator", () => {
                 chanceOutOf36: 21,
                 squaddieActionResults: [
                     {
-                        inBattleSquaddieId: 1,
-                        outOfBattleSquaddieId: "squaddie-1",
+                        battleSquaddieId: {
+                            inBattleSquaddieId: 1,
+                            outOfBattleSquaddieId: "squaddie-1",
+                        },
                         damage: {
                             net: 2,
                             raw: 3,
@@ -1448,10 +1455,10 @@ describe("SquaddieActionResultCalculator", () => {
                     forecastedResult
                 )
 
-            expect(serialized.battleSquaddieId.inBattleSquaddieId).toBe(1)
-            expect(serialized.battleSquaddieId.outOfBattleSquaddieId).toBe(
-                "squaddie-1"
-            )
+            expect(serialized.battleSquaddieId).toEqual({
+                inBattleSquaddieId: 1,
+                outOfBattleSquaddieId: "squaddie-1",
+            })
             expect(serialized.degreeOfSuccess).toBe(DegreeOfSuccess.SUCCESS)
             expect(serialized.chanceOutOf36).toBe(21)
             expect(serialized.squaddieActionResults.length).toBe(1)
@@ -1469,8 +1476,10 @@ describe("SquaddieActionResultCalculator", () => {
                     chanceOutOf36: 21,
                     squaddieActionResults: [
                         {
-                            inBattleSquaddieId: 1,
-                            outOfBattleSquaddieId: "squaddie-1",
+                            battleSquaddieId: {
+                                inBattleSquaddieId: 1,
+                                outOfBattleSquaddieId: "squaddie-1",
+                            },
                         },
                     ],
                 },
@@ -1483,8 +1492,10 @@ describe("SquaddieActionResultCalculator", () => {
                     chanceOutOf36: 6,
                     squaddieActionResults: [
                         {
-                            inBattleSquaddieId: 1,
-                            outOfBattleSquaddieId: "squaddie-1",
+                            battleSquaddieId: {
+                                inBattleSquaddieId: 1,
+                                outOfBattleSquaddieId: "squaddie-1",
+                            },
                         },
                     ],
                 },
@@ -1510,8 +1521,10 @@ describe("SquaddieActionResultCalculator", () => {
                 chanceOutOf36: 21,
                 squaddieActionResults: [
                     {
-                        inBattleSquaddieId: 1,
-                        outOfBattleSquaddieId: "squaddie-1",
+                        battleSquaddieId: {
+                            inBattleSquaddieId: 1,
+                            outOfBattleSquaddieId: "squaddie-1",
+                        },
                         healing: { net: 3, raw: 5 },
                     },
                 ],
@@ -1525,7 +1538,9 @@ describe("SquaddieActionResultCalculator", () => {
             const jsonString = JSON.stringify(serialized)
             const parsed = JSON.parse(jsonString)
 
-            expect(parsed.battleSquaddieId.inBattleSquaddieId).toBe(1)
+            expect(parsed.battleSquaddieId).toEqual(
+                forecastedResult.battleSquaddieId
+            )
             expect(parsed.squaddieActionResults[0].healing.net).toBe(3)
         })
     })
@@ -1647,18 +1662,19 @@ describe("SquaddieActionResultCalculator", () => {
                 degreeOfSuccess: DegreeOfSuccess.FAILURE,
             })
 
-            const actorResult = results.find(
-                (r) =>
-                    r.inBattleSquaddieId === actor.inBattleSquaddieId &&
-                    r.outOfBattleSquaddieId === actor.outOfBattleSquaddieId
+            const actorResult = results.find((r) =>
+                BattleSquaddieIdService.isSameSquaddie(
+                    r.battleSquaddieId,
+                    actor
+                )
             )
-            expect(actorResult).toBeDefined()
             expect(actorResult?.actionPoints?.spent).toBe(1)
 
-            const targetResult = results.find(
-                (r) =>
-                    r.inBattleSquaddieId === target.inBattleSquaddieId &&
-                    r.outOfBattleSquaddieId === target.outOfBattleSquaddieId
+            const targetResult = results.find((r) =>
+                BattleSquaddieIdService.isSameSquaddie(
+                    r.battleSquaddieId,
+                    target
+                )
             )
             expect(targetResult).toBeUndefined()
         })
@@ -1704,18 +1720,19 @@ describe("SquaddieActionResultCalculator", () => {
                 degreeOfSuccess: DegreeOfSuccess.CRITICAL,
             })
 
-            const actorResult = results.find(
-                (r) =>
-                    r.inBattleSquaddieId === actor.inBattleSquaddieId &&
-                    r.outOfBattleSquaddieId === actor.outOfBattleSquaddieId
+            const actorResult = results.find((r) =>
+                BattleSquaddieIdService.isSameSquaddie(
+                    r.battleSquaddieId,
+                    actor
+                )
             )
-            expect(actorResult).toBeDefined()
             expect(actorResult?.actionPoints?.spent).toBe(1)
 
-            const targetResult = results.find(
-                (r) =>
-                    r.inBattleSquaddieId === target.inBattleSquaddieId &&
-                    r.outOfBattleSquaddieId === target.outOfBattleSquaddieId
+            const targetResult = results.find((r) =>
+                BattleSquaddieIdService.isSameSquaddie(
+                    r.battleSquaddieId,
+                    target
+                )
             )
             expect(targetResult).toBeUndefined()
         })
@@ -1764,18 +1781,19 @@ describe("SquaddieActionResultCalculator", () => {
                 degreeOfSuccess: DegreeOfSuccess.BOTCH,
             })
 
-            const actorResult = results.find(
-                (r) =>
-                    r.inBattleSquaddieId === actor.inBattleSquaddieId &&
-                    r.outOfBattleSquaddieId === actor.outOfBattleSquaddieId
+            const actorResult = results.find((r) =>
+                BattleSquaddieIdService.isSameSquaddie(
+                    r.battleSquaddieId,
+                    actor
+                )
             )
-            expect(actorResult).toBeDefined()
             expect(actorResult?.actionPoints?.spent).toBe(2)
 
-            const targetResult = results.find(
-                (r) =>
-                    r.inBattleSquaddieId === target.inBattleSquaddieId &&
-                    r.outOfBattleSquaddieId === target.outOfBattleSquaddieId
+            const targetResult = results.find((r) =>
+                BattleSquaddieIdService.isSameSquaddie(
+                    r.battleSquaddieId,
+                    target
+                )
             )
             expect(targetResult).toBeUndefined()
         })
@@ -1821,18 +1839,19 @@ describe("SquaddieActionResultCalculator", () => {
                 degreeOfSuccess: DegreeOfSuccess.BOTCH,
             })
 
-            const actorResult = results.find(
-                (r) =>
-                    r.inBattleSquaddieId === actor.inBattleSquaddieId &&
-                    r.outOfBattleSquaddieId === actor.outOfBattleSquaddieId
+            const actorResult = results.find((r) =>
+                BattleSquaddieIdService.isSameSquaddie(
+                    r.battleSquaddieId,
+                    actor
+                )
             )
-            expect(actorResult).toBeDefined()
             expect(actorResult?.actionPoints?.spent).toBe(1)
 
-            const targetResult = results.find(
-                (r) =>
-                    r.inBattleSquaddieId === target.inBattleSquaddieId &&
-                    r.outOfBattleSquaddieId === target.outOfBattleSquaddieId
+            const targetResult = results.find((r) =>
+                BattleSquaddieIdService.isSameSquaddie(
+                    r.battleSquaddieId,
+                    target
+                )
             )
             expect(targetResult).toBeUndefined()
         })
@@ -1888,18 +1907,19 @@ describe("SquaddieActionResultCalculator", () => {
                 degreeOfSuccess: DegreeOfSuccess.FAILURE,
             })
 
-            const actorResult = results.find(
-                (r) =>
-                    r.inBattleSquaddieId === actor.inBattleSquaddieId &&
-                    r.outOfBattleSquaddieId === actor.outOfBattleSquaddieId
+            const actorResult = results.find((r) =>
+                BattleSquaddieIdService.isSameSquaddie(
+                    r.battleSquaddieId,
+                    actor
+                )
             )
-            expect(actorResult).toBeDefined()
             expect(actorResult?.actionPoints?.spent).toBe(2)
 
-            const targetResult = results.find(
-                (r) =>
-                    r.inBattleSquaddieId === target.inBattleSquaddieId &&
-                    r.outOfBattleSquaddieId === target.outOfBattleSquaddieId
+            const targetResult = results.find((r) =>
+                BattleSquaddieIdService.isSameSquaddie(
+                    r.battleSquaddieId,
+                    target
+                )
             )
             expect(targetResult).toBeDefined()
         })

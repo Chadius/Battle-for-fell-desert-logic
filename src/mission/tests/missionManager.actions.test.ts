@@ -467,7 +467,7 @@ describe("MissionManager", () => {
         it("returns undefined if history exists but current turn is empty", () => {
             manager.recordAction({
                 action: squaddieActionManager.get("attack"),
-                results: [squaddieId],
+                results: [{ battleSquaddieId: squaddieId }],
             })
 
             expect(manager.missionState?.history).toBeDefined()
@@ -491,7 +491,7 @@ describe("MissionManager", () => {
             const action = squaddieActionManager.get("attack")
             manager.recordAction({
                 action,
-                results: [squaddieId],
+                results: [{ battleSquaddieId: squaddieId }],
             })
 
             expect(manager.getTotalActionCount()).toBe(1)
@@ -510,7 +510,7 @@ describe("MissionManager", () => {
 
             manager.recordAction({
                 action,
-                results: [squaddieId],
+                results: [{ battleSquaddieId: squaddieId }],
             })
 
             expect(manager.getTotalActionCount()).toBe(1)
@@ -518,7 +518,7 @@ describe("MissionManager", () => {
             manager.undoLastAction({
                 reversingResults: [
                     {
-                        ...squaddieId,
+                        battleSquaddieId: squaddieId,
                         healing: {
                             net: 3,
                             raw: 3,
@@ -535,17 +535,17 @@ describe("MissionManager", () => {
 
             manager.recordAction({
                 action,
-                results: [squaddieId],
+                results: [{ battleSquaddieId: squaddieId }],
             })
 
             manager.recordAction({
                 action,
-                results: [squaddieId],
+                results: [{ battleSquaddieId: squaddieId }],
             })
 
             manager.recordAction({
                 action,
-                results: [squaddieId],
+                results: [{ battleSquaddieId: squaddieId }],
             })
 
             expect(manager.getTotalActionCount()).toBe(3)
@@ -562,7 +562,7 @@ describe("MissionManager", () => {
 
             manager.recordAction({
                 action,
-                results: [squaddieId],
+                results: [{ battleSquaddieId: squaddieId }],
             })
 
             expect(

@@ -43,8 +43,7 @@ describe("ApplyResultService cooldown", () => {
     describe("when the actor's result has a cooldown field", () => {
         it("records the cooldown on the actor's in-battle squaddie", () => {
             const actorResult: SquaddieActionResult = {
-                inBattleSquaddieId: actorId.inBattleSquaddieId,
-                outOfBattleSquaddieId: actorId.outOfBattleSquaddieId,
+                battleSquaddieId: actorId,
                 cooldown: { actionId: "freeze-blast", turnsRemaining: 2 },
             }
 

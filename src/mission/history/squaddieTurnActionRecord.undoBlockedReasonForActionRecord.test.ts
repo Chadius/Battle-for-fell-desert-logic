@@ -39,11 +39,11 @@ describe("SquaddieTurnActionRecordService.calculateUndoBlockedReasonForActionRec
     })
 
     const actorSpendsActionPoint: SquaddieActionResult = {
-        ...actor,
+        battleSquaddieId: actor,
         actionPoints: { spent: 1 },
     }
     const targetIsHealed: SquaddieActionResult = {
-        ...target,
+        battleSquaddieId: target,
         healing: { net: 3, raw: 3 },
     }
 
