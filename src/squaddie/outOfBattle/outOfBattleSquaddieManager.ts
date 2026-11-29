@@ -85,7 +85,7 @@ export class OutOfBattleSquaddieManager {
         })
     }
 
-    getSquaddie(squaddieId: string):
+    getSquaddie(outOfBattleSquaddieId: string):
         | {
               attributeSheet: OutOfBattleSquaddieAttributeSheet
               squaddie: OutOfBattleSquaddie
@@ -93,7 +93,9 @@ export class OutOfBattleSquaddieManager {
         | undefined {
         this.throwIfSquaddieCollectionIsUndefined(this.getSquaddie.name)
         this.throwIfAttributeSheetCollectionIsUndefined(this.getSquaddie.name)
-        const rawSquaddie = this.getRawOutOfBattleSquaddie(squaddieId)
+        const rawSquaddie = this.getRawOutOfBattleSquaddie(
+            outOfBattleSquaddieId
+        )
         if (rawSquaddie == undefined) return undefined
 
         const attributeSheetId = rawSquaddie.attributeSheetId
@@ -138,15 +140,15 @@ export class OutOfBattleSquaddieManager {
 
     getItemCapacity({
         attributeSheetId,
-        squaddieId,
+        outOfBattleSquaddieId,
     }:
         | {
               attributeSheetId: string
-              squaddieId?: never
+              outOfBattleSquaddieId?: never
           }
         | {
               attributeSheetId?: never
-              squaddieId: string
+              outOfBattleSquaddieId: string
           }): number {
         this.throwIfAttributeSheetCollectionIsUndefined(
             this.getItemCapacity.name
@@ -154,7 +156,7 @@ export class OutOfBattleSquaddieManager {
 
         this.getAttributeSheetFromSquaddieOrAttributeSheet({
             attributeSheetId,
-            squaddieId,
+            outOfBattleSquaddieId,
         })
 
         return OutOfBattleSquaddieAttributeSheetCollectionService.getItemCapacity(
@@ -162,7 +164,7 @@ export class OutOfBattleSquaddieManager {
                 collection: this.attributeSheetCollection!,
                 id: this.getAttributeSheetFromSquaddieOrAttributeSheet({
                     attributeSheetId,
-                    squaddieId,
+                    outOfBattleSquaddieId,
                 }).id,
             }
         )
@@ -170,15 +172,15 @@ export class OutOfBattleSquaddieManager {
 
     getItemIds({
         attributeSheetId,
-        squaddieId,
+        outOfBattleSquaddieId,
     }:
         | {
               attributeSheetId: string
-              squaddieId?: never
+              outOfBattleSquaddieId?: never
           }
         | {
               attributeSheetId?: never
-              squaddieId: string
+              outOfBattleSquaddieId: string
           }): string[] {
         this.throwIfAttributeSheetCollectionIsUndefined(this.getItemIds.name)
 
@@ -186,24 +188,24 @@ export class OutOfBattleSquaddieManager {
             collection: this.attributeSheetCollection!,
             id: this.getAttributeSheetFromSquaddieOrAttributeSheet({
                 attributeSheetId,
-                squaddieId,
+                outOfBattleSquaddieId,
             }).id,
         })
     }
 
     addItem({
         attributeSheetId,
-        squaddieId,
+        outOfBattleSquaddieId,
         itemId,
     }:
         | {
               attributeSheetId: string
-              squaddieId?: never
+              outOfBattleSquaddieId?: never
               itemId: string
           }
         | {
               attributeSheetId?: never
-              squaddieId: string
+              outOfBattleSquaddieId: string
               itemId: string
           }): void {
         this.throwIfAttributeSheetCollectionIsUndefined(this.addItem.name)
@@ -214,7 +216,7 @@ export class OutOfBattleSquaddieManager {
                 attributeSheetId:
                     this.getAttributeSheetFromSquaddieOrAttributeSheet({
                         attributeSheetId,
-                        squaddieId,
+                        outOfBattleSquaddieId,
                     }).id,
                 itemId,
             })
@@ -222,19 +224,19 @@ export class OutOfBattleSquaddieManager {
 
     reorderItemSlots({
         attributeSheetId,
-        squaddieId,
+        outOfBattleSquaddieId,
         itemSlotA,
         itemSlotB,
     }:
         | {
               attributeSheetId: string
-              squaddieId?: never
+              outOfBattleSquaddieId?: never
               itemSlotA: number
               itemSlotB: number
           }
         | {
               attributeSheetId?: never
-              squaddieId: string
+              outOfBattleSquaddieId: string
               itemSlotA: number
               itemSlotB: number
           }): void {
@@ -248,7 +250,7 @@ export class OutOfBattleSquaddieManager {
                     attributeSheetId:
                         this.getAttributeSheetFromSquaddieOrAttributeSheet({
                             attributeSheetId,
-                            squaddieId,
+                            outOfBattleSquaddieId,
                         }).id,
                     itemSlotA,
                     itemSlotB,
@@ -257,18 +259,18 @@ export class OutOfBattleSquaddieManager {
     }
 
     removeItem({
-        squaddieId,
+        outOfBattleSquaddieId,
         attributeSheetId,
         itemId,
     }:
         | {
               attributeSheetId: string
-              squaddieId?: never
+              outOfBattleSquaddieId?: never
               itemId: string
           }
         | {
               attributeSheetId?: never
-              squaddieId: string
+              outOfBattleSquaddieId: string
               itemId: string
           }): void {
         this.throwIfAttributeSheetCollectionIsUndefined(
@@ -280,16 +282,16 @@ export class OutOfBattleSquaddieManager {
                 attributeSheetId:
                     this.getAttributeSheetFromSquaddieOrAttributeSheet({
                         attributeSheetId,
-                        squaddieId,
+                        outOfBattleSquaddieId,
                     }).id,
                 itemId,
             })
     }
 
     getSquaddieMovementInfo({
-        squaddieId,
+        outOfBattleSquaddieId,
     }: {
-        squaddieId: string
+        outOfBattleSquaddieId: string
     }): SquaddieMovementInfo {
         this.throwIfAttributeSheetCollectionIsUndefined(
             this.getSquaddieMovementInfo.name
@@ -299,7 +301,9 @@ export class OutOfBattleSquaddieManager {
         )
 
         const attributeSheet =
-            this.getAttributeSheetFromSquaddieOrAttributeSheet({ squaddieId })
+            this.getAttributeSheetFromSquaddieOrAttributeSheet({
+                outOfBattleSquaddieId,
+            })
 
         return OutOfBattleSquaddieAttributeSheetCollectionService.getSquaddieMovementInfo(
             {
@@ -417,16 +421,19 @@ export class OutOfBattleSquaddieManager {
     }
     private getAttributeSheetFromSquaddieOrAttributeSheet({
         attributeSheetId,
-        squaddieId,
+        outOfBattleSquaddieId,
     }: {
         attributeSheetId?: string
-        squaddieId?: string
+        outOfBattleSquaddieId?: string
     }): OutOfBattleSquaddieAttributeSheet {
-        if (attributeSheetId == undefined && squaddieId != undefined) {
+        if (
+            attributeSheetId == undefined &&
+            outOfBattleSquaddieId != undefined
+        ) {
             attributeSheetId = OutOfBattleSquaddieCollectionService.getSquaddie(
                 {
                     collection: this.squaddieCollection!,
-                    id: squaddieId,
+                    id: outOfBattleSquaddieId,
                 }
             )?.attributeSheetId
         }

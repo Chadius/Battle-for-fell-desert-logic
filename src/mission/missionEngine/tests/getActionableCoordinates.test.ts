@@ -80,12 +80,12 @@ const createMeleeStandoff = (): {
     })
     coordinateMapCollectionManager.addSquaddie({
         mapId,
-        squaddieId: actorId,
+        battleSquaddieId: actorId,
         coordinate: actorCoordinate,
     })
     coordinateMapCollectionManager.addSquaddie({
         mapId,
-        squaddieId: enemyId,
+        battleSquaddieId: enemyId,
         coordinate: enemyCoordinate,
     })
 

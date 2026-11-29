@@ -604,7 +604,7 @@ export const SquaddieActionValidationService = {
             const actorCoordinate =
                 managers.coordinateMapCollectionManager.getSquaddieCoordinate({
                     mapId: map.mapId,
-                    squaddieId: actor,
+                    battleSquaddieId: actor,
                 })
 
             if (
@@ -974,7 +974,7 @@ const filterTargetsByDistance = ({
         const actorCoordinate =
             coordinateMapCollectionManager.getSquaddieCoordinate({
                 mapId,
-                squaddieId: actor,
+                battleSquaddieId: actor,
             })
 
         if (
@@ -999,7 +999,7 @@ const filterTargetsByDistance = ({
         const targetCoordinate =
             coordinateMapCollectionManager.getSquaddieCoordinate({
                 mapId,
-                squaddieId: target,
+                battleSquaddieId: target,
             })
 
         if (
@@ -1036,7 +1036,7 @@ const filterTargetsByLineOfSight = ({
     const actorCoordinate =
         coordinateMapCollectionManager.getSquaddieCoordinate({
             mapId,
-            squaddieId: actor,
+            battleSquaddieId: actor,
         })
 
     if (
@@ -1058,7 +1058,7 @@ const filterTargetsByLineOfSight = ({
         const targetCoordinate =
             coordinateMapCollectionManager.getSquaddieCoordinate({
                 mapId,
-                squaddieId: target,
+                battleSquaddieId: target,
             })
 
         if (
@@ -1237,7 +1237,7 @@ const validateMovementPathByDistance = ({
     const actorCoordinate =
         coordinateMapCollectionManager.getSquaddieCoordinate({
             mapId,
-            squaddieId: actor,
+            battleSquaddieId: actor,
         })
 
     if (
@@ -1760,7 +1760,7 @@ const groupSingleTargetsByCoordinate = ({
         const targetCoordinate =
             managers.coordinateMapCollectionManager.getSquaddieCoordinate({
                 mapId,
-                squaddieId: target,
+                battleSquaddieId: target,
             })
         if (
             targetCoordinate?.row == undefined ||
@@ -1815,7 +1815,7 @@ export const getReachableCoordinateKeys = ({
         const actorCoordinate =
             coordinateMapCollectionManager.getSquaddieCoordinate({
                 mapId,
-                squaddieId: actor,
+                battleSquaddieId: actor,
             })
 
         if (
@@ -1965,7 +1965,7 @@ const generateMovementOptions = ({
         const actorCoordinate =
             managers.coordinateMapCollectionManager.getSquaddieCoordinate({
                 mapId: map.mapId,
-                squaddieId: actor,
+                battleSquaddieId: actor,
             })
 
         if (
@@ -2053,7 +2053,7 @@ const generateMovementOptionsForTeleportDestination = ({
     const actorCoordinate =
         managers.coordinateMapCollectionManager.getSquaddieCoordinate({
             mapId: map.mapId,
-            squaddieId: actor,
+            battleSquaddieId: actor,
         })
     if (actorCoordinate?.row == undefined || actorCoordinate?.col == undefined)
         return []
@@ -2160,7 +2160,7 @@ const generateMovementOptionsForSpecialTraversal = ({
     const actorCoordinate =
         managers.coordinateMapCollectionManager.getSquaddieCoordinate({
             mapId: map.mapId,
-            squaddieId: actor,
+            battleSquaddieId: actor,
         })
 
     if (
@@ -2290,9 +2290,9 @@ const addSquaddieTargetEffectsToOptions = ({
 
         const targetSquaddieIds: BattleSquaddieId[] = []
         for (const squaddieKey of squaddieKeys) {
-            const squaddieId =
+            const battleSquaddieId =
                 SquaddieIdConverterService.keyToSquaddieId(squaddieKey)
-            targetSquaddieIds.push(squaddieId)
+            targetSquaddieIds.push(battleSquaddieId)
         }
 
         const actionPointsSpentValue =
@@ -2520,7 +2520,7 @@ const validateActionDestination = ({
     const actorCoordinateMaybeOffmap =
         CoordinateMapService.getSquaddieCoordinate({
             map,
-            squaddieId: actor,
+            battleSquaddieId: actor,
         })
     const actorCoordinate =
         CoordinateMapService.convertOffsetMaybeOffmapCoordinate(
@@ -2545,7 +2545,7 @@ const validateActionDestination = ({
     const isPassable = CoordinateMapService.canSquaddieStopAtCoordinate({
         map,
         coordinate: destination,
-        squaddieId: actor,
+        battleSquaddieId: actor,
     })
     if (!isPassable) {
         return {
@@ -2674,7 +2674,7 @@ const resolveToSelfIfActionRangeIsSelf = ({
     const actorCoordinate =
         coordinateMapCollectionManager.getSquaddieCoordinate({
             mapId,
-            squaddieId: actor,
+            battleSquaddieId: actor,
         })
     if (
         actorCoordinate?.row == undefined ||

@@ -187,12 +187,12 @@ describe("usesPerTurn validation", () => {
                 new CoordinateMapCollectionManager(mapCollection)
             categorizeCoordinateMapCollectionManager.addSquaddie({
                 mapId,
-                squaddieId: categorizeActor,
+                battleSquaddieId: categorizeActor,
                 coordinate: { row: 0, col: 0 },
             })
             categorizeCoordinateMapCollectionManager.addSquaddie({
                 mapId,
-                squaddieId: enemy,
+                battleSquaddieId: enemy,
                 coordinate: { row: 0, col: 1 },
             })
 

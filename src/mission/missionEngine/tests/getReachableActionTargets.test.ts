@@ -146,7 +146,7 @@ const createPreviewScenario = ({
         squaddieIdsByName[squaddiePlacement.id] = squaddieId
         coordinateMapCollectionManager.addSquaddie({
             mapId,
-            squaddieId,
+            battleSquaddieId: squaddieId,
             coordinate: squaddiePlacement.coordinate,
         })
         if (squaddiePlacement.woundedByDamage != undefined) {

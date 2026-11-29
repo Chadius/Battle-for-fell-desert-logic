@@ -143,12 +143,12 @@ describe("SimpleAggressorStrategy", () => {
     it("attacks adjacent foe", () => {
         coordinateMapCollectionManager.addSquaddie({
             mapId,
-            squaddieId: actorId,
+            battleSquaddieId: actorId,
             coordinate: { row: 0, col: 0 },
         })
         coordinateMapCollectionManager.addSquaddie({
             mapId,
-            squaddieId: targetId,
+            battleSquaddieId: targetId,
             coordinate: { row: 0, col: 1 },
         })
 
@@ -163,12 +163,12 @@ describe("SimpleAggressorStrategy", () => {
     it("moves toward foe a few spaces away", () => {
         coordinateMapCollectionManager.addSquaddie({
             mapId,
-            squaddieId: actorId,
+            battleSquaddieId: actorId,
             coordinate: { row: 0, col: 0 },
         })
         coordinateMapCollectionManager.addSquaddie({
             mapId,
-            squaddieId: targetId,
+            battleSquaddieId: targetId,
             coordinate: { row: 0, col: 3 },
         })
 
@@ -185,12 +185,12 @@ describe("SimpleAggressorStrategy", () => {
     it("returns undefined when foe is too far for remaining AP", () => {
         coordinateMapCollectionManager.addSquaddie({
             mapId,
-            squaddieId: actorId,
+            battleSquaddieId: actorId,
             coordinate: { row: 0, col: 0 },
         })
         coordinateMapCollectionManager.addSquaddie({
             mapId,
-            squaddieId: targetId,
+            battleSquaddieId: targetId,
             coordinate: { row: 0, col: 4 },
         })
 
@@ -208,12 +208,12 @@ describe("SimpleAggressorStrategy", () => {
         createMapWithProperties("1 X 1")
         coordinateMapCollectionManager.addSquaddie({
             mapId,
-            squaddieId: actorId,
+            battleSquaddieId: actorId,
             coordinate: { row: 0, col: 0 },
         })
         coordinateMapCollectionManager.addSquaddie({
             mapId,
-            squaddieId: targetId,
+            battleSquaddieId: targetId,
             coordinate: { row: 0, col: 2 },
         })
 
@@ -226,12 +226,12 @@ describe("SimpleAggressorStrategy", () => {
         createMapWithProperties("1 2 2 2 1")
         coordinateMapCollectionManager.addSquaddie({
             mapId,
-            squaddieId: actorId,
+            battleSquaddieId: actorId,
             coordinate: { row: 0, col: 0 },
         })
         coordinateMapCollectionManager.addSquaddie({
             mapId,
-            squaddieId: targetId,
+            battleSquaddieId: targetId,
             coordinate: { row: 0, col: 4 },
         })
 

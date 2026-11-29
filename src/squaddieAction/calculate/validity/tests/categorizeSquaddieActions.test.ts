@@ -216,12 +216,12 @@ describe("categorizeSquaddieActions", () => {
     it("reports action as invalid when squaddie has insufficient action points", () => {
         coordinateMapCollectionManager.addSquaddie({
             mapId,
-            squaddieId: actor,
+            battleSquaddieId: actor,
             coordinate: { row: 0, col: 0 },
         })
         coordinateMapCollectionManager.addSquaddie({
             mapId,
-            squaddieId: enemy,
+            battleSquaddieId: enemy,
             coordinate: { row: 0, col: 1 },
         })
 
@@ -278,12 +278,12 @@ describe("categorizeSquaddieActions", () => {
     it("reports action as invalid when no applicable targets are in range", () => {
         coordinateMapCollectionManager.addSquaddie({
             mapId,
-            squaddieId: actor,
+            battleSquaddieId: actor,
             coordinate: { row: 0, col: 0 },
         })
         coordinateMapCollectionManager.addSquaddie({
             mapId,
-            squaddieId: enemy,
+            battleSquaddieId: enemy,
             coordinate: { row: 0, col: 6 },
         })
 
@@ -310,12 +310,12 @@ describe("categorizeSquaddieActions", () => {
     it("reports action as valid when AP and targets are sufficient", () => {
         coordinateMapCollectionManager.addSquaddie({
             mapId,
-            squaddieId: actor,
+            battleSquaddieId: actor,
             coordinate: { row: 0, col: 0 },
         })
         coordinateMapCollectionManager.addSquaddie({
             mapId,
-            squaddieId: enemy,
+            battleSquaddieId: enemy,
             coordinate: { row: 0, col: 1 },
         })
 
@@ -348,12 +348,12 @@ describe("categorizeSquaddieActions", () => {
     it("when the actor is damaged and the enemy is out of melee range, lists melee as invalid and ranged heal as valid", () => {
         coordinateMapCollectionManager.addSquaddie({
             mapId,
-            squaddieId: actor,
+            battleSquaddieId: actor,
             coordinate: { row: 0, col: 0 },
         })
         coordinateMapCollectionManager.addSquaddie({
             mapId,
-            squaddieId: enemy,
+            battleSquaddieId: enemy,
             coordinate: { row: 0, col: 6 },
         })
 
@@ -399,12 +399,12 @@ describe("categorizeSquaddieActions", () => {
     it("reports action as invalid when action has no effect on available targets", () => {
         coordinateMapCollectionManager.addSquaddie({
             mapId,
-            squaddieId: actor,
+            battleSquaddieId: actor,
             coordinate: { row: 0, col: 0 },
         })
         coordinateMapCollectionManager.addSquaddie({
             mapId,
-            squaddieId: enemy,
+            battleSquaddieId: enemy,
             coordinate: { row: 0, col: 6 },
         })
 
@@ -439,7 +439,7 @@ describe("categorizeSquaddieActions", () => {
     it("knows the action is valid if it applies a condition", () => {
         coordinateMapCollectionManager.addSquaddie({
             mapId,
-            squaddieId: ally,
+            battleSquaddieId: ally,
             coordinate: { row: 0, col: 0 },
         })
 
@@ -473,7 +473,7 @@ describe("categorizeSquaddieActions", () => {
     it("knows the action is invalid if condition will have no effect", () => {
         coordinateMapCollectionManager.addSquaddie({
             mapId,
-            squaddieId: ally,
+            battleSquaddieId: ally,
             coordinate: { row: 0, col: 0 },
         })
         inBattleSquaddieManager.addConditionsToSquaddie({
@@ -514,7 +514,7 @@ describe("categorizeSquaddieActions", () => {
     it("EndTurn is always valid", () => {
         coordinateMapCollectionManager.addSquaddie({
             mapId,
-            squaddieId: actor,
+            battleSquaddieId: actor,
             coordinate: { row: 0, col: 0 },
         })
 
@@ -540,7 +540,7 @@ describe("categorizeSquaddieActions", () => {
     it("Movement is valid when there are reachable destinations", () => {
         coordinateMapCollectionManager.addSquaddie({
             mapId,
-            squaddieId: actor,
+            battleSquaddieId: actor,
             coordinate: { row: 0, col: 3 },
         })
 
@@ -628,7 +628,7 @@ describe("categorizeSquaddieActions", () => {
         )
         smallMapManager.addSquaddie({
             mapId: "small-map",
-            squaddieId: actor,
+            battleSquaddieId: actor,
             coordinate: { row: 0, col: 0 },
         })
 

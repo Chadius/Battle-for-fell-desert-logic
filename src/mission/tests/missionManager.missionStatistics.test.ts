@@ -136,12 +136,12 @@ describe("MissionManager missionStatistics wiring", () => {
 
         coordinateMapCollectionManager.addSquaddie({
             mapId: "test_map",
-            squaddieId: playerSquaddieId,
+            battleSquaddieId: playerSquaddieId,
             coordinate: { row: 0, col: 0 },
         })
         coordinateMapCollectionManager.addSquaddie({
             mapId: "test_map",
-            squaddieId: enemySquaddieId,
+            battleSquaddieId: enemySquaddieId,
             coordinate: { row: 0, col: 1 },
         })
 

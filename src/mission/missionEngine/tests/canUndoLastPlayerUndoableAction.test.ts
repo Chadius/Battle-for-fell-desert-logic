@@ -84,7 +84,7 @@ describe("MissionEngine.canUndoLastPlayerUndoableAction", () => {
         coordinateMapCollectionManager.addOrUpdate({ map: coordinateMap })
         coordinateMapCollectionManager.addSquaddie({
             mapId: "test_map",
-            squaddieId: playerSquaddieId,
+            battleSquaddieId: playerSquaddieId,
             coordinate: { row: 0, col: 0 },
         })
 
@@ -273,7 +273,7 @@ describe("MissionEngine.canUndoLastPlayerUndoableAction", () => {
         it("does not move the squaddie", () => {
             coordinateMapCollectionManager.moveSquaddie({
                 mapId: "test_map",
-                squaddieId: playerSquaddieId,
+                battleSquaddieId: playerSquaddieId,
                 coordinate: { row: 1, col: 2 },
             })
             const missionEngine = missionEngineWith({

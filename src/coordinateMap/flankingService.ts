@@ -48,7 +48,7 @@ const isActorFlankingTarget = ({
     const actorCoordinateMaybeOffMap =
         coordinateMapCollectionManager.getSquaddieCoordinate({
             mapId,
-            squaddieId: actor,
+            battleSquaddieId: actor,
         })
     const actorCoordinate =
         CoordinateMapService.convertOffsetMaybeOffmapCoordinate(
@@ -59,7 +59,7 @@ const isActorFlankingTarget = ({
     const targetCoordinateMaybeOffMap =
         coordinateMapCollectionManager.getSquaddieCoordinate({
             mapId,
-            squaddieId: target,
+            battleSquaddieId: target,
         })
     const targetCoordinate =
         CoordinateMapService.convertOffsetMaybeOffmapCoordinate(

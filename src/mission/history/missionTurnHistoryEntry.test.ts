@@ -343,7 +343,7 @@ describe("MissionTurnHistoryEntryService", () => {
         it("finds squaddie missionTurnHistoryEntry by ID", () => {
             const found = MissionTurnHistoryEntryService.getSquaddieTurnRecord({
                 turnHistoryEntry: missionTurnHistoryEntry,
-                squaddieId: {
+                battleSquaddieId: {
                     inBattleSquaddieId: 1,
                     outOfBattleSquaddieId: "outOfBattleSquaddieId1",
                 },
@@ -361,7 +361,7 @@ describe("MissionTurnHistoryEntryService", () => {
         it("returns undefined if squaddie not found", () => {
             const found = MissionTurnHistoryEntryService.getSquaddieTurnRecord({
                 turnHistoryEntry: missionTurnHistoryEntry,
-                squaddieId: {
+                battleSquaddieId: {
                     inBattleSquaddieId: 999,
                     outOfBattleSquaddieId: "not-found",
                 },
@@ -374,7 +374,7 @@ describe("MissionTurnHistoryEntryService", () => {
             expect(() =>
                 MissionTurnHistoryEntryService.getSquaddieTurnRecord({
                     turnHistoryEntry: undefined as any,
-                    squaddieId: {
+                    battleSquaddieId: {
                         inBattleSquaddieId: 1,
                         outOfBattleSquaddieId: "outOfBattleSquaddieId1",
                     },

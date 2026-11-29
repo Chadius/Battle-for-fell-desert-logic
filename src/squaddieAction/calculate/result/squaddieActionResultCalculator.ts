@@ -173,7 +173,7 @@ export const SquaddieActionResultCalculator = {
                     coordinateMap
                         ? CoordinateMapService.getSquaddieCoordinate({
                               map: coordinateMap,
-                              squaddieId: actor,
+                              battleSquaddieId: actor,
                           })
                         : undefined
                 ),
@@ -974,41 +974,37 @@ const sortTargetsByDistanceToActor = (
     actorCoordinate: OffsetCoordinate | undefined,
     coordinateMap: CoordinateMap
 ) => {
-    return [...targets].sort((a, b) => {
-        if (actorCoordinate == undefined) return 0
-        const coordMaybeOffmapA = CoordinateMapService.getSquaddieCoordinate({
-            map: coordinateMap,
-            squaddieId: a,
+    if (actorCoordinate == undefined) return [...targets]
+    const distanceToActor = (battleSquaddieId: BattleSquaddieId) =>
+        calculateDistanceToActor({
+            battleSquaddieId,
+            actorCoordinate,
+            coordinateMap,
         })
-        const coordinateA =
-            CoordinateMapService.convertOffsetMaybeOffmapCoordinate(
-                coordMaybeOffmapA
-            )
-        const coordMaybeOffmapB = CoordinateMapService.getSquaddieCoordinate({
-            map: coordinateMap,
-            squaddieId: b,
-        })
-        const coordinateB =
-            CoordinateMapService.convertOffsetMaybeOffmapCoordinate(
-                coordMaybeOffmapB
-            )
-        const distA =
-            coordinateA == undefined
-                ? Infinity
-                : CoordinateCalculator.getDistanceBetween(
-                      actorCoordinate,
-                      coordinateA
-                  )
-        const distB =
-            coordinateB == undefined
-                ? Infinity
-                : CoordinateCalculator.getDistanceBetween(
-                      actorCoordinate,
-                      coordinateB
-                  )
-        return distA - distB
-    })
+    return [...targets].sort(
+        (first, second) => distanceToActor(first) - distanceToActor(second)
+    )
 }
+
+const calculateDistanceToActor = ({
+    battleSquaddieId,
+    actorCoordinate,
+    coordinateMap,
+}: {
+    battleSquaddieId: BattleSquaddieId
+    actorCoordinate: OffsetCoordinate
+    coordinateMap: CoordinateMap
+}): number => {
+    const coordinate = CoordinateMapService.convertOffsetMaybeOffmapCoordinate(
+        CoordinateMapService.getSquaddieCoordinate({
+            map: coordinateMap,
+            battleSquaddieId,
+        })
+    )
+    if (coordinate == undefined) return Infinity
+    return CoordinateCalculator.getDistanceBetween(actorCoordinate, coordinate)
+}
+
 const computeScatterDestinations = ({
     effect,
     targets,
@@ -1075,7 +1071,7 @@ const computeScatterDestinations = ({
                     CoordinateMapService.canSquaddieStopAtCoordinate({
                         map: coordinateMap,
                         coordinate: candidate,
-                        squaddieId: target,
+                        battleSquaddieId: target,
                     })
                 ) {
                     assignedCoordinate = candidate
@@ -1136,11 +1132,11 @@ const calculateForcedTowardActorResults = ({
 }): SquaddieActionResult[] => {
     const targetCoordinate = CoordinateMapService.getSquaddieCoordinate({
         map: coordinateMap,
-        squaddieId: targetBattleSquaddieId,
+        battleSquaddieId: targetBattleSquaddieId,
     })
     const actorCoordinate = CoordinateMapService.getSquaddieCoordinate({
         map: coordinateMap,
-        squaddieId: {
+        battleSquaddieId: {
             inBattleSquaddieId: actorInBattleSquaddie.id,
             outOfBattleSquaddieId: actorInBattleSquaddie.outOfBattleSquaddieId,
         },
@@ -1174,7 +1170,7 @@ const calculateForcedTowardActorResults = ({
             !CoordinateMapService.canSquaddieStopAtCoordinate({
                 map: coordinateMap,
                 coordinate: candidate,
-                squaddieId: targetBattleSquaddieId,
+                battleSquaddieId: targetBattleSquaddieId,
             })
         )
             break
@@ -2039,7 +2035,7 @@ const applyMovementToWorkingMap = (
             const lastStep = steps.at(-1)!
             updatedMap = CoordinateMapService.addSquaddie({
                 map: updatedMap,
-                squaddieId: result.battleSquaddieId,
+                battleSquaddieId: result.battleSquaddieId,
                 coordinate: { row: lastStep.row, col: lastStep.col },
             })
         }
@@ -2081,7 +2077,7 @@ const calculateAllTargetEffects = ({
         ? CoordinateMapService.convertOffsetMaybeOffmapCoordinate(
               CoordinateMapService.getSquaddieCoordinate({
                   map: coordinateMap,
-                  squaddieId: {
+                  battleSquaddieId: {
                       inBattleSquaddieId: actorSquaddie.inBattleSquaddie.id,
                       outOfBattleSquaddieId:
                           actorSquaddie.outOfBattleSquaddie.id,

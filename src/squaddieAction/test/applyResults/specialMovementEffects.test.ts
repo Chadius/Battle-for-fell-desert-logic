@@ -93,7 +93,7 @@ const createTwoSquaddieMission = ({
 
     mapManager.addSquaddie({
         mapId: "map",
-        squaddieId: {
+        battleSquaddieId: {
             inBattleSquaddieId: actorInBattleSquaddieId,
             outOfBattleSquaddieId: "actor",
         },
@@ -101,7 +101,7 @@ const createTwoSquaddieMission = ({
     })
     mapManager.addSquaddie({
         mapId: "map",
-        squaddieId: {
+        battleSquaddieId: {
             inBattleSquaddieId: targetInBattleSquaddieId,
             outOfBattleSquaddieId: "target",
         },
@@ -243,7 +243,7 @@ describe("Special movement effects", () => {
 
             const actorCoordinate = CoordinateMapService.getSquaddieCoordinate({
                 map: mapManager.getMapById("map"),
-                squaddieId: {
+                battleSquaddieId: {
                     inBattleSquaddieId: actorInBattleSquaddieId,
                     outOfBattleSquaddieId: actorOutOfBattleSquaddieId,
                 },
@@ -352,7 +352,7 @@ describe("Special movement effects", () => {
             const targetCoordinate = CoordinateMapService.getSquaddieCoordinate(
                 {
                     map: mapManager.getMapById("map"),
-                    squaddieId: {
+                    battleSquaddieId: {
                         inBattleSquaddieId: targetInBattleSquaddieId,
                         outOfBattleSquaddieId: targetOutOfBattleSquaddieId,
                     },
@@ -380,7 +380,7 @@ describe("Special movement effects", () => {
 
             const actorCoordinate = CoordinateMapService.getSquaddieCoordinate({
                 map: mapManager.getMapById("map"),
-                squaddieId: {
+                battleSquaddieId: {
                     inBattleSquaddieId: actorInBattleSquaddieId,
                     outOfBattleSquaddieId: actorOutOfBattleSquaddieId,
                 },
@@ -442,7 +442,7 @@ describe("Special movement effects", () => {
                 secondTargetInBattleSquaddieId = t2Id
                 multiTargetMapManager.addSquaddie({
                     mapId: "map",
-                    squaddieId: {
+                    battleSquaddieId: {
                         inBattleSquaddieId: t2Id,
                         outOfBattleSquaddieId: secondTargetOutOfBattle.id,
                     },
@@ -1005,7 +1005,7 @@ describe("Special movement effects", () => {
                 const targetCoordinate =
                     CoordinateMapService.getSquaddieCoordinate({
                         map: mapManager.getMapById("map"),
-                        squaddieId: {
+                        battleSquaddieId: {
                             inBattleSquaddieId: targetInBattleSquaddieId,
                             outOfBattleSquaddieId: targetOutOfBattleSquaddieId,
                         },
@@ -1032,7 +1032,7 @@ describe("Special movement effects", () => {
                 })
             mapManager.addSquaddie({
                 mapId: "map",
-                squaddieId: {
+                battleSquaddieId: {
                     inBattleSquaddieId: blockerInBattleSquaddieId,
                     outOfBattleSquaddieId: "blocker",
                 },
@@ -1103,7 +1103,7 @@ describe("Special movement effects", () => {
                 })
             mapManager.addSquaddie({
                 mapId: "map",
-                squaddieId: {
+                battleSquaddieId: {
                     inBattleSquaddieId: closerTargetInBattleSquaddie,
                     outOfBattleSquaddieId: "closerTarget",
                 },
@@ -1163,7 +1163,7 @@ describe("Special movement effects", () => {
             const targetCoordinate2 =
                 CoordinateMapService.getSquaddieCoordinate({
                     map: mapManager.getMapById("map"),
-                    squaddieId: {
+                    battleSquaddieId: {
                         inBattleSquaddieId: closerTargetInBattleSquaddie,
                         outOfBattleSquaddieId:
                             closerTargetOutOfBattleSquaddie.id,
@@ -1176,7 +1176,7 @@ describe("Special movement effects", () => {
             const targetCoordinate = CoordinateMapService.getSquaddieCoordinate(
                 {
                     map: mapManager.getMapById("map"),
-                    squaddieId: {
+                    battleSquaddieId: {
                         inBattleSquaddieId: targetInBattleSquaddieId,
                         outOfBattleSquaddieId: targetOutOfBattleSquaddieId,
                     },

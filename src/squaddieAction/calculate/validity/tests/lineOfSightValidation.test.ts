@@ -48,7 +48,7 @@ const createEnemyAtPosition = ({
     }
     coordinateMapCollectionManager.addSquaddie({
         mapId,
-        squaddieId: battleId,
+        battleSquaddieId: battleId,
         coordinate: position,
     })
     return battleId

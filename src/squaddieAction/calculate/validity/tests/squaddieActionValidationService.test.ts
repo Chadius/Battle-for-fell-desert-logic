@@ -263,7 +263,7 @@ describe("SquaddieActionValidationService", () => {
 
             movementCoordinateMapCollectionManager.addSquaddie({
                 mapId: movementMapId,
-                squaddieId: movementActor,
+                battleSquaddieId: movementActor,
                 coordinate: { row: 0, col: 0 },
             })
 
@@ -362,7 +362,7 @@ describe("SquaddieActionValidationService", () => {
             )
             wallCoordinateMapManager.addSquaddie({
                 mapId: wallMapId,
-                squaddieId: movementActor,
+                battleSquaddieId: movementActor,
                 coordinate: { row: 0, col: 0 },
             })
 
@@ -468,12 +468,12 @@ describe("SquaddieActionValidationService", () => {
 
             aoeCoordinateMapCollectionManager.addSquaddie({
                 mapId: aoeMapId,
-                squaddieId: aoeActor,
+                battleSquaddieId: aoeActor,
                 coordinate: { row: 0, col: 0 },
             })
             aoeCoordinateMapCollectionManager.addSquaddie({
                 mapId: aoeMapId,
-                squaddieId: enemy,
+                battleSquaddieId: enemy,
                 coordinate: { row: 0, col: 2 },
             })
 
@@ -663,7 +663,7 @@ describe("SquaddieActionValidationService", () => {
 
             aoeCoordinateMapCollectionManager.addSquaddie({
                 mapId: aoeMapId,
-                squaddieId: aoeActor,
+                battleSquaddieId: aoeActor,
                 coordinate: { row: 0, col: 0 },
             })
 

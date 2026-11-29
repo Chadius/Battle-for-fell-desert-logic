@@ -17,7 +17,7 @@ import { DEFAULT_MOVE_ACTION_ID } from "../../squaddieAction/squaddieAction.js"
 export class SimpleAggressorStrategy implements AiStrategy {
     decideAction(input: AiStrategyInput): ReadiedAction | undefined {
         const {
-            actorIds,
+            actorIds: actorBattleSquaddieId,
             inBattleSquaddieManager,
             squaddieActionManager,
             coordinateMapCollectionManager,
@@ -27,7 +27,7 @@ export class SimpleAggressorStrategy implements AiStrategy {
         const actorPosition =
             coordinateMapCollectionManager.getSquaddieCoordinate({
                 mapId,
-                squaddieId: actorIds,
+                battleSquaddieId: actorBattleSquaddieId,
             })
         if (
             actorPosition?.row == undefined ||
@@ -40,14 +40,18 @@ export class SimpleAggressorStrategy implements AiStrategy {
             col: actorPosition.col,
         }
 
-        const { inBattleSquaddie } =
-            inBattleSquaddieManager.getSquaddie(actorIds)
-        const actorAffiliation =
-            inBattleSquaddieManager.getSquaddieAffiliation(actorIds)
+        const { inBattleSquaddie } = inBattleSquaddieManager.getSquaddie(
+            actorBattleSquaddieId
+        )
+        const actorAffiliation = inBattleSquaddieManager.getSquaddieAffiliation(
+            actorBattleSquaddieId
+        )
 
-        const actionPoints = inBattleSquaddieManager.getActionPoints(actorIds)
+        const actionPoints = inBattleSquaddieManager.getActionPoints(
+            actorBattleSquaddieId
+        )
         const movementInfo = inBattleSquaddieManager.getSquaddieMovementInfo({
-            battleSquaddieId: actorIds,
+            battleSquaddieId: actorBattleSquaddieId,
         })
 
         const allOnMap =
@@ -65,9 +69,9 @@ export class SimpleAggressorStrategy implements AiStrategy {
         const nearest = hostiles[0]
 
         const attackAction = findValidAttackAction({
-            actorIds,
+            actorBattleSquaddieId,
             naturalActionIds: inBattleSquaddie.actionIds.natural,
-            nearestHostile: nearest.squaddieId,
+            nearestHostile: nearest.battleSquaddieId,
             inBattleSquaddieManager,
             squaddieActionManager,
             coordinateMapCollectionManager,
@@ -76,7 +80,7 @@ export class SimpleAggressorStrategy implements AiStrategy {
         if (attackAction != undefined) return attackAction
 
         return findMoveTowardHostile({
-            actorIds,
+            actorBattleSquaddieId,
             actorCoordinate: actorCoordinate,
             targetCoordinate: nearest.coordinate,
             remainingAP: actionPoints.current,
@@ -104,22 +108,23 @@ const collectHostilesWithDistance = ({
     >
     inBattleSquaddieManager: AiStrategyInput["inBattleSquaddieManager"]
 }): {
-    squaddieId: BattleSquaddieId
+    battleSquaddieId: BattleSquaddieId
     coordinate: OffsetCoordinate
     distance: number
 }[] => {
     const result: {
-        squaddieId: BattleSquaddieId
+        battleSquaddieId: BattleSquaddieId
         coordinate: OffsetCoordinate
         distance: number
     }[] = []
 
-    for (const { squaddieId, coordinate } of allOnMap) {
+    for (const { squaddieId: battleSquaddieId, coordinate } of allOnMap) {
         if (coordinate.row == undefined || coordinate.col == undefined) continue
-        if (inBattleSquaddieManager.isSquaddieDefeated(squaddieId)) continue
+        if (inBattleSquaddieManager.isSquaddieDefeated(battleSquaddieId))
+            continue
 
         const targetAffiliation =
-            inBattleSquaddieManager.getSquaddieAffiliation(squaddieId)
+            inBattleSquaddieManager.getSquaddieAffiliation(battleSquaddieId)
         if (
             SquaddieAffiliationService.areFriends({
                 actor: actorAffiliation,
@@ -134,7 +139,7 @@ const collectHostilesWithDistance = ({
             col: coordinate.col,
         }
         result.push({
-            squaddieId,
+            battleSquaddieId,
             coordinate: targetCoordinate,
             distance: CoordinateCalculator.getDistanceBetween(
                 actorCoordinate,
@@ -147,7 +152,7 @@ const collectHostilesWithDistance = ({
 }
 
 const findValidAttackAction = ({
-    actorIds,
+    actorBattleSquaddieId,
     naturalActionIds,
     nearestHostile,
     inBattleSquaddieManager,
@@ -155,7 +160,7 @@ const findValidAttackAction = ({
     coordinateMapCollectionManager,
     mapId,
 }: {
-    actorIds: BattleSquaddieId
+    actorBattleSquaddieId: BattleSquaddieId
     naturalActionIds: string[]
     nearestHostile: BattleSquaddieId
     inBattleSquaddieManager: AiStrategyInput["inBattleSquaddieManager"]
@@ -167,7 +172,7 @@ const findValidAttackAction = ({
         if (!squaddieActionManager.has(actionId)) continue
 
         const validationResult = SquaddieActionValidationService.isActionValid({
-            actor: actorIds,
+            actor: actorBattleSquaddieId,
             action: { id: actionId },
             targets: [nearestHostile],
             managers: {
@@ -180,7 +185,7 @@ const findValidAttackAction = ({
 
         if (validationResult.isValid) {
             return {
-                actor: actorIds,
+                actor: actorBattleSquaddieId,
                 targets: [nearestHostile],
                 action: { id: actionId },
             }
@@ -191,7 +196,7 @@ const findValidAttackAction = ({
 }
 
 const findMoveTowardHostile = ({
-    actorIds,
+    actorBattleSquaddieId,
     actorCoordinate,
     targetCoordinate,
     remainingAP,
@@ -200,7 +205,7 @@ const findMoveTowardHostile = ({
     coordinateMapCollectionManager,
     mapId,
 }: {
-    actorIds: BattleSquaddieId
+    actorBattleSquaddieId: BattleSquaddieId
     actorCoordinate: OffsetCoordinate
     targetCoordinate: OffsetCoordinate
     remainingAP: number
@@ -221,7 +226,7 @@ const findMoveTowardHostile = ({
     const searchLimits =
         CoordinateMapAStarAdapter.getCoordinateMapSearchLimitsFromSquaddie({
             manager: inBattleSquaddieManager,
-            battleSquaddieId: actorIds,
+            battleSquaddieId: actorBattleSquaddieId,
         })
     const adapter = new CoordinateMapAStarAdapter({
         map: coordinateMap,
@@ -245,7 +250,7 @@ const findMoveTowardHostile = ({
 
     const moveCost = CoordinateMovePathService.getTotalMoveCost(path)
     const apCost = inBattleSquaddieManager.calculateActionPointsForMovement({
-        battleSquaddieId: actorIds,
+        battleSquaddieId: actorBattleSquaddieId,
         movementCost: moveCost,
     })
 
@@ -254,8 +259,8 @@ const findMoveTowardHostile = ({
     const pathEndCoordinate = CoordinateMovePathService.getEndCoordinate(path)
 
     return {
-        actor: actorIds,
-        targets: [actorIds],
+        actor: actorBattleSquaddieId,
+        targets: [actorBattleSquaddieId],
         action: {
             id: DEFAULT_MOVE_ACTION_ID,
             decisions: { targetDestination: pathEndCoordinate },

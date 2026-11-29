@@ -409,13 +409,13 @@ describe("MissionEngine", () => {
 
             coordinateMapCollectionManager.addSquaddie({
                 mapId: "test_map",
-                squaddieId: actorSquaddieId,
+                battleSquaddieId: actorSquaddieId,
                 coordinate: { row: 0, col: 0 },
             })
 
             coordinateMapCollectionManager.addSquaddie({
                 mapId: "test_map",
-                squaddieId: targetSquaddieId,
+                battleSquaddieId: targetSquaddieId,
                 coordinate: { row: 0, col: 1 },
             })
 
@@ -972,7 +972,7 @@ describe("MissionEngine", () => {
 
             coordinateMapCollectionManager.addSquaddie({
                 mapId: "overview_map",
-                squaddieId: actorSquaddieId,
+                battleSquaddieId: actorSquaddieId,
                 coordinate: { row: 0, col: 0 },
             })
 
@@ -1089,7 +1089,7 @@ describe("MissionEngine", () => {
 
             coordinateMapCollectionManager.addSquaddie({
                 mapId: "test_map",
-                squaddieId: playerSquaddieId,
+                battleSquaddieId: playerSquaddieId,
                 coordinate: { row: 0, col: 0 },
             })
         })
@@ -1192,13 +1192,13 @@ describe("MissionEngine", () => {
                 coordinateMapCollectionManager.addOrUpdate({ map })
                 coordinateMapCollectionManager.addSquaddie({
                     mapId: "debug_test_map",
-                    squaddieId: playerSquaddieId,
+                    battleSquaddieId: playerSquaddieId,
                     coordinate: { row: 0, col: 0 },
                 })
 
                 coordinateMapCollectionManager.addSquaddie({
                     mapId: "debug_test_map",
-                    squaddieId: enemySquaddieId,
+                    battleSquaddieId: enemySquaddieId,
                     coordinate: { row: 0, col: 5 },
                 })
 

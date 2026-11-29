@@ -195,22 +195,22 @@ describe("AoeTargetResolutionService", () => {
 
         coordinateMapCollectionManager.addSquaddie({
             mapId,
-            squaddieId: lini,
+            battleSquaddieId: lini,
             coordinate: { row: 2, col: 2 },
         })
         coordinateMapCollectionManager.addSquaddie({
             mapId,
-            squaddieId: slitherDemon,
+            battleSquaddieId: slitherDemon,
             coordinate: { row: 2, col: 3 },
         })
         coordinateMapCollectionManager.addSquaddie({
             mapId,
-            squaddieId: secondEnemy,
+            battleSquaddieId: secondEnemy,
             coordinate: { row: 2, col: 4 },
         })
         coordinateMapCollectionManager.addSquaddie({
             mapId,
-            squaddieId: thirdEnemy,
+            battleSquaddieId: thirdEnemy,
             coordinate: { row: 2, col: 5 },
         })
     })
@@ -393,7 +393,7 @@ describe("AoeTargetResolutionService", () => {
     }) => {
         manager.addSquaddie({
             mapId,
-            squaddieId,
+            battleSquaddieId: squaddieId,
             coordinate: CoordinateCalculator.getNeighbor(origin, direction),
         })
     }
@@ -440,12 +440,12 @@ describe("AoeTargetResolutionService", () => {
             lineTerrainManager = buildTerrainMap(2, 2, "-")
             lineTerrainManager.addSquaddie({
                 mapId,
-                squaddieId: lini,
+                battleSquaddieId: lini,
                 coordinate: { row: 2, col: 0 },
             })
             lineTerrainManager.addSquaddie({
                 mapId,
-                squaddieId: slitherDemon,
+                battleSquaddieId: slitherDemon,
                 coordinate: { row: 2, col: 4 },
             })
 
@@ -467,12 +467,12 @@ describe("AoeTargetResolutionService", () => {
             lineTerrainManager = buildTerrainMap(2, 2, "X")
             lineTerrainManager.addSquaddie({
                 mapId,
-                squaddieId: lini,
+                battleSquaddieId: lini,
                 coordinate: { row: 2, col: 0 },
             })
             lineTerrainManager.addSquaddie({
                 mapId,
-                squaddieId: slitherDemon,
+                battleSquaddieId: slitherDemon,
                 coordinate: { row: 2, col: 4 },
             })
 
@@ -494,12 +494,12 @@ describe("AoeTargetResolutionService", () => {
             lineTerrainManager = buildTerrainMap(2, 2, "X")
             lineTerrainManager.addSquaddie({
                 mapId,
-                squaddieId: lini,
+                battleSquaddieId: lini,
                 coordinate: { row: 2, col: 0 },
             })
             lineTerrainManager.addSquaddie({
                 mapId,
-                squaddieId: slitherDemon,
+                battleSquaddieId: slitherDemon,
                 coordinate: { row: 2, col: 4 },
             })
 
@@ -521,12 +521,12 @@ describe("AoeTargetResolutionService", () => {
             lineTerrainManager = buildTerrainMap(2, 2, "-")
             lineTerrainManager.addSquaddie({
                 mapId,
-                squaddieId: lini,
+                battleSquaddieId: lini,
                 coordinate: { row: 2, col: 0 },
             })
             lineTerrainManager.addSquaddie({
                 mapId,
-                squaddieId: slitherDemon,
+                battleSquaddieId: slitherDemon,
                 coordinate: { row: 2, col: 4 },
             })
 
@@ -599,12 +599,12 @@ describe("AoeTargetResolutionService", () => {
         ) => {
             manager.addSquaddie({
                 mapId,
-                squaddieId: lini,
+                battleSquaddieId: lini,
                 coordinate: { row: 2, col: 2 },
             })
             manager.addSquaddie({
                 mapId,
-                squaddieId: slitherDemon,
+                battleSquaddieId: slitherDemon,
                 coordinate: { row: 2, col: 4 },
             })
         }
@@ -735,12 +735,12 @@ describe("AoeTargetResolutionService", () => {
 
             diagonalMapManager.addSquaddie({
                 mapId,
-                squaddieId: lini,
+                battleSquaddieId: lini,
                 coordinate: { row: 4, col: 0 },
             })
             diagonalMapManager.addSquaddie({
                 mapId,
-                squaddieId: secondEnemy,
+                battleSquaddieId: secondEnemy,
                 coordinate: { row: 0, col: 2 },
             })
         })
@@ -778,7 +778,7 @@ describe("AoeTargetResolutionService", () => {
         it("hits enemy at intermediate step when a farther enemy is also on the diagonal", () => {
             diagonalMapManager.addSquaddie({
                 mapId,
-                squaddieId: slitherDemon,
+                battleSquaddieId: slitherDemon,
                 coordinate: { row: 2, col: 1 },
             })
 
@@ -891,7 +891,7 @@ describe("AoeTargetResolutionService", () => {
             )
             coordinateMapCollectionManager.addSquaddie({
                 mapId,
-                squaddieId: secondEnemy,
+                battleSquaddieId: secondEnemy,
                 coordinate: interiorCoordinate,
             })
 
@@ -974,12 +974,12 @@ describe("AoeTargetResolutionService", () => {
             coneTerrainManager = buildTerrainMap(2, 3, "X")
             coneTerrainManager.addSquaddie({
                 mapId,
-                squaddieId: lini,
+                battleSquaddieId: lini,
                 coordinate: { row: 2, col: 2 },
             })
             coneTerrainManager.addSquaddie({
                 mapId,
-                squaddieId: slitherDemon,
+                battleSquaddieId: slitherDemon,
                 coordinate: { row: 2, col: 4 },
             })
 
@@ -1032,12 +1032,12 @@ describe("AoeTargetResolutionService", () => {
             )
             coneTerrainManager.addSquaddie({
                 mapId,
-                squaddieId: lini,
+                battleSquaddieId: lini,
                 coordinate: liniCoordinate,
             })
             coneTerrainManager.addSquaddie({
                 mapId,
-                squaddieId: secondEnemy,
+                battleSquaddieId: secondEnemy,
                 coordinate: interiorCoordinate,
             })
 
@@ -1059,12 +1059,12 @@ describe("AoeTargetResolutionService", () => {
             coneTerrainManager = buildTerrainMap(2, 3, "X")
             coneTerrainManager.addSquaddie({
                 mapId,
-                squaddieId: lini,
+                battleSquaddieId: lini,
                 coordinate: { row: 2, col: 2 },
             })
             coneTerrainManager.addSquaddie({
                 mapId,
-                squaddieId: slitherDemon,
+                battleSquaddieId: slitherDemon,
                 coordinate: { row: 2, col: 4 },
             })
 

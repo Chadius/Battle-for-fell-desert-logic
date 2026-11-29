@@ -133,13 +133,13 @@ describe("MissionManager", () => {
 
             coordinateMapCollectionManager.addSquaddie({
                 mapId: "test_map",
-                squaddieId: actorSquaddieId,
+                battleSquaddieId: actorSquaddieId,
                 coordinate: { row: 0, col: 0 },
             })
 
             coordinateMapCollectionManager.addSquaddie({
                 mapId: "test_map",
-                squaddieId: targetSquaddieId,
+                battleSquaddieId: targetSquaddieId,
                 coordinate: { row: 0, col: 1 },
             })
 
@@ -340,12 +340,12 @@ describe("MissionManager", () => {
 
             coordinateMapCollectionManager.addSquaddie({
                 mapId: "test_map",
-                squaddieId: actorSquaddieId,
+                battleSquaddieId: actorSquaddieId,
                 coordinate: { row: 0, col: 0 },
             })
             coordinateMapCollectionManager.addSquaddie({
                 mapId: "test_map",
-                squaddieId: targetSquaddieId,
+                battleSquaddieId: targetSquaddieId,
                 coordinate: { row: 0, col: 1 },
             })
 
@@ -362,7 +362,7 @@ describe("MissionManager", () => {
             expect(
                 coordinateMapCollectionManager.getSquaddieCoordinate({
                     mapId: "test_map",
-                    squaddieId: targetSquaddieId,
+                    battleSquaddieId: targetSquaddieId,
                 })
             ).toBeUndefined()
         })
@@ -779,12 +779,12 @@ describe("MissionManager", () => {
             coordinateMapCollectionManager.addOrUpdate({ map })
             coordinateMapCollectionManager.addSquaddie({
                 mapId: "test_map",
-                squaddieId: actorSquaddieId,
+                battleSquaddieId: actorSquaddieId,
                 coordinate: { row: 0, col: 0 },
             })
             coordinateMapCollectionManager.addSquaddie({
                 mapId: "test_map",
-                squaddieId: targetSquaddieId,
+                battleSquaddieId: targetSquaddieId,
                 coordinate: { row: 0, col: 1 },
             })
         })

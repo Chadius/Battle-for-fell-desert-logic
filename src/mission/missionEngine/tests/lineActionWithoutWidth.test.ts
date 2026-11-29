@@ -137,7 +137,7 @@ const createLineEngine = (
     ].forEach(({ squaddieId, coordinate }) =>
         coordinateMapCollectionManager.addSquaddie({
             mapId: "test_map",
-            squaddieId,
+            battleSquaddieId: squaddieId,
             coordinate,
         })
     )

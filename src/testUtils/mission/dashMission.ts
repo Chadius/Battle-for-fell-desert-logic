@@ -117,12 +117,12 @@ export function createDashMission(): {
     })
     coordinateMapCollectionManager.addSquaddie({
         mapId: "dash_map",
-        squaddieId: runnerId,
+        battleSquaddieId: runnerId,
         coordinate: { row: 0, col: 0 },
     })
     coordinateMapCollectionManager.addSquaddie({
         mapId: "dash_map",
-        squaddieId: teammateId,
+        battleSquaddieId: teammateId,
         coordinate: { row: 0, col: 4 },
     })
 

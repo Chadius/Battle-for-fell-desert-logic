@@ -155,11 +155,11 @@ export const MissionHistoryService = {
     getActionsBySquaddieInTurn: ({
         history,
         turnNumber,
-        squaddieId,
+        battleSquaddieId,
     }: {
         history: MissionHistory
         turnNumber: number
-        squaddieId: BattleSquaddieId
+        battleSquaddieId: BattleSquaddieId
     }): SquaddieTurnActionRecord[] | undefined => {
         throwIfHistoryIsUndefined(history, "getActionsBySquaddieInTurn")
 
@@ -169,7 +169,7 @@ export const MissionHistoryService = {
         const squaddieEntry =
             MissionTurnHistoryEntryService.getSquaddieTurnRecord({
                 turnHistoryEntry: turn,
-                squaddieId,
+                battleSquaddieId,
             })
         if (squaddieEntry == undefined) return undefined
 

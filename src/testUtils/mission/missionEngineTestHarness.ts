@@ -699,11 +699,11 @@ export class MissionEngineTestHarness extends MissionEngine {
             this.missionManager!.coordinateMapCollectionManager!
         coordinateMapManager.removeSquaddie({
             mapId: MissionEngineTestHarnessIds.mapId,
-            squaddieId: this.slitherDemonSquaddieId,
+            battleSquaddieId: this.slitherDemonSquaddieId,
         })
         coordinateMapManager.addSquaddie({
             mapId: MissionEngineTestHarnessIds.mapId,
-            squaddieId: this.slitherDemonSquaddieId,
+            battleSquaddieId: this.slitherDemonSquaddieId,
             coordinate: MissionEngineTestHarnessIds.lini.adjacentCoordinate,
         })
     }

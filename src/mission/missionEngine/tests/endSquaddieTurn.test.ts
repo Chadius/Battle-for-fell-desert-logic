@@ -208,17 +208,17 @@ describe("endSquaddieTurn", () => {
             coordinateMapCollectionManager.addOrUpdate({ map })
             coordinateMapCollectionManager.addSquaddie({
                 mapId: "test_map",
-                squaddieId: player1Id,
+                battleSquaddieId: player1Id,
                 coordinate: { row: 0, col: 0 },
             })
             coordinateMapCollectionManager.addSquaddie({
                 mapId: "test_map",
-                squaddieId: player2Id,
+                battleSquaddieId: player2Id,
                 coordinate: { row: 0, col: 1 },
             })
             coordinateMapCollectionManager.addSquaddie({
                 mapId: "test_map",
-                squaddieId: enemyId,
+                battleSquaddieId: enemyId,
                 coordinate: { row: 0, col: 4 },
             })
 
@@ -409,12 +409,12 @@ describe("endSquaddieTurn", () => {
         ) => {
             coordinateMapCollectionManager.addSquaddie({
                 mapId: "test_map",
-                squaddieId: farEnemy0Id,
+                battleSquaddieId: farEnemy0Id,
                 coordinate: { row: 0, col: 7 },
             })
             coordinateMapCollectionManager.addSquaddie({
                 mapId: "test_map",
-                squaddieId: farEnemy1Id,
+                battleSquaddieId: farEnemy1Id,
                 coordinate: { row: 0, col: 8 },
             })
         }
@@ -427,7 +427,7 @@ describe("endSquaddieTurn", () => {
         ) => {
             coordinateMapCollectionManager.addSquaddie({
                 mapId: "test_map",
-                squaddieId: nearEnemyId,
+                battleSquaddieId: nearEnemyId,
                 coordinate: { row: 0, col: 1 },
             })
         }
@@ -527,7 +527,7 @@ describe("endSquaddieTurn", () => {
             coordinateMapCollectionManager.addOrUpdate({ map })
             coordinateMapCollectionManager.addSquaddie({
                 mapId: "test_map",
-                squaddieId: playerSquaddieId,
+                battleSquaddieId: playerSquaddieId,
                 coordinate: { row: 0, col: 0 },
             })
             putEnemiesOutOfReach(
@@ -638,7 +638,7 @@ describe("endSquaddieTurn", () => {
             coordinateMapCollectionManager.addOrUpdate({ map })
             coordinateMapCollectionManager.addSquaddie({
                 mapId: "test_map",
-                squaddieId: player1Id,
+                battleSquaddieId: player1Id,
                 coordinate: { row: 0, col: 0 },
             })
 

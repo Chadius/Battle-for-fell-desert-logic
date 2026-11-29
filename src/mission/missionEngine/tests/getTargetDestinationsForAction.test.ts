@@ -89,12 +89,12 @@ function createTestSetup(): {
     coordinateMapCollectionManager.addOrUpdate({ map })
     coordinateMapCollectionManager.addSquaddie({
         mapId,
-        squaddieId: actorId,
+        battleSquaddieId: actorId,
         coordinate: actorStartCoordinate,
     })
     coordinateMapCollectionManager.addSquaddie({
         mapId,
-        squaddieId: enemyId,
+        battleSquaddieId: enemyId,
         coordinate: enemyCoordinate,
     })
 
@@ -309,7 +309,7 @@ function createTeleportTestSetup(): {
     })
     coordinateMapCollectionManager.addSquaddie({
         mapId: teleportMapId,
-        squaddieId: actorId,
+        battleSquaddieId: actorId,
         coordinate: actorTeleportStart,
     })
 

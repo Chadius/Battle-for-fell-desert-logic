@@ -763,7 +763,7 @@ export class InBattleSquaddieManager {
         )
 
         return this.outOfBattleSquaddieManager!.getItemIds({
-            squaddieId: battleSquaddieId.outOfBattleSquaddieId,
+            outOfBattleSquaddieId: battleSquaddieId.outOfBattleSquaddieId,
         })
     }
 
@@ -1012,7 +1012,8 @@ export class InBattleSquaddieManager {
             params.actionPoints ?? this.getActionPoints(params.battleSquaddieId)
         const outOfBattleMovementInfo =
             this.outOfBattleSquaddieManager!.getSquaddieMovementInfo({
-                squaddieId: params.battleSquaddieId.outOfBattleSquaddieId,
+                outOfBattleSquaddieId:
+                    params.battleSquaddieId.outOfBattleSquaddieId,
             })
 
         let maximumMovementCost =

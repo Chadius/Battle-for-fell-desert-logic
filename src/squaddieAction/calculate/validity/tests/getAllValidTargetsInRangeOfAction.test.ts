@@ -111,7 +111,7 @@ describe("getAllValidTargetsInRangeOfAction", () => {
         }
         coordinateMapCollectionManager.addSquaddie({
             mapId,
-            squaddieId: nearAlly,
+            battleSquaddieId: nearAlly,
             coordinate: { row: 0, col: 1 },
         })
 
@@ -132,7 +132,7 @@ describe("getAllValidTargetsInRangeOfAction", () => {
         }
         coordinateMapCollectionManager.addSquaddie({
             mapId,
-            squaddieId: farAlly,
+            battleSquaddieId: farAlly,
             coordinate: { row: 0, col: 3 },
         })
 
@@ -191,7 +191,7 @@ describe("getAllValidTargetsInRangeOfAction", () => {
         }
         coordinateMapCollectionManager.addSquaddie({
             mapId,
-            squaddieId: ally,
+            battleSquaddieId: ally,
             coordinate: { row: 0, col: 1 },
         })
 
@@ -212,7 +212,7 @@ describe("getAllValidTargetsInRangeOfAction", () => {
         }
         coordinateMapCollectionManager.addSquaddie({
             mapId,
-            squaddieId: enemy,
+            battleSquaddieId: enemy,
             coordinate: { row: 0, col: 2 },
         })
 
@@ -373,17 +373,17 @@ describe("getAllValidTargetsInRangeOfAction", () => {
 
             aoeCoordinateMapCollectionManager.addSquaddie({
                 mapId: aoeMapId,
-                squaddieId: aoeActor,
+                battleSquaddieId: aoeActor,
                 coordinate: { row: 0, col: 0 },
             })
             aoeCoordinateMapCollectionManager.addSquaddie({
                 mapId: aoeMapId,
-                squaddieId: enemy1,
+                battleSquaddieId: enemy1,
                 coordinate: { row: 0, col: 2 },
             })
             aoeCoordinateMapCollectionManager.addSquaddie({
                 mapId: aoeMapId,
-                squaddieId: enemy2,
+                battleSquaddieId: enemy2,
                 coordinate: { row: 0, col: 3 },
             })
 

@@ -108,22 +108,22 @@ describe("MissionTurn", () => {
 
         coordinateMap = CoordinateMapService.addSquaddie({
             map: coordinateMap,
-            squaddieId: playerSquaddieId,
+            battleSquaddieId: playerSquaddieId,
             coordinate: { row: 0, col: 0 },
         })
         coordinateMap = CoordinateMapService.addSquaddie({
             map: coordinateMap,
-            squaddieId: allySquaddieId,
+            battleSquaddieId: allySquaddieId,
             coordinate: { row: 1, col: 0 },
         })
         coordinateMap = CoordinateMapService.addSquaddie({
             map: coordinateMap,
-            squaddieId: enemySquaddieId,
+            battleSquaddieId: enemySquaddieId,
             coordinate: { row: 2, col: 0 },
         })
         coordinateMap = CoordinateMapService.addSquaddie({
             map: coordinateMap,
-            squaddieId: noneAffiliationSquaddieId,
+            battleSquaddieId: noneAffiliationSquaddieId,
             coordinate: { row: 3, col: 0 },
         })
     })
@@ -192,7 +192,7 @@ describe("MissionTurn", () => {
             it("TURN_START with no Player but Ally available transitions to ALLY_TURN_START", () => {
                 const mapWithoutPlayer = CoordinateMapService.removeSquaddie({
                     map: coordinateMap,
-                    squaddieId: playerSquaddieId,
+                    battleSquaddieId: playerSquaddieId,
                 })
 
                 const missionTurn = MissionTurnService.new()
@@ -210,11 +210,11 @@ describe("MissionTurn", () => {
             it("TURN_START with only Enemy available transitions to ENEMY_TURN_START", () => {
                 let modifiedMap = CoordinateMapService.removeSquaddie({
                     map: coordinateMap,
-                    squaddieId: playerSquaddieId,
+                    battleSquaddieId: playerSquaddieId,
                 })
                 modifiedMap = CoordinateMapService.removeSquaddie({
                     map: modifiedMap,
-                    squaddieId: allySquaddieId,
+                    battleSquaddieId: allySquaddieId,
                 })
 
                 const missionTurn = MissionTurnService.new()
@@ -232,15 +232,15 @@ describe("MissionTurn", () => {
             it("TURN_START with only None affiliation available transitions to NONE_AFFILIATION_TURN_START", () => {
                 let modifiedMap = CoordinateMapService.removeSquaddie({
                     map: coordinateMap,
-                    squaddieId: playerSquaddieId,
+                    battleSquaddieId: playerSquaddieId,
                 })
                 modifiedMap = CoordinateMapService.removeSquaddie({
                     map: modifiedMap,
-                    squaddieId: allySquaddieId,
+                    battleSquaddieId: allySquaddieId,
                 })
                 modifiedMap = CoordinateMapService.removeSquaddie({
                     map: modifiedMap,
-                    squaddieId: enemySquaddieId,
+                    battleSquaddieId: enemySquaddieId,
                 })
 
                 const missionTurn = MissionTurnService.new()
@@ -258,19 +258,19 @@ describe("MissionTurn", () => {
             it("TURN_START with no squaddies available transitions to TURN_END", () => {
                 let modifiedMap = CoordinateMapService.removeSquaddie({
                     map: coordinateMap,
-                    squaddieId: playerSquaddieId,
+                    battleSquaddieId: playerSquaddieId,
                 })
                 modifiedMap = CoordinateMapService.removeSquaddie({
                     map: modifiedMap,
-                    squaddieId: allySquaddieId,
+                    battleSquaddieId: allySquaddieId,
                 })
                 modifiedMap = CoordinateMapService.removeSquaddie({
                     map: modifiedMap,
-                    squaddieId: enemySquaddieId,
+                    battleSquaddieId: enemySquaddieId,
                 })
                 modifiedMap = CoordinateMapService.removeSquaddie({
                     map: modifiedMap,
-                    squaddieId: noneAffiliationSquaddieId,
+                    battleSquaddieId: noneAffiliationSquaddieId,
                 })
 
                 const missionTurn = MissionTurnService.new()
@@ -427,7 +427,7 @@ describe("MissionTurn", () => {
             it("PLAYER_TURN with squaddie off map transitions to PLAYER_TURN_END", () => {
                 const mapWithoutPlayer = CoordinateMapService.removeSquaddie({
                     map: coordinateMap,
-                    squaddieId: playerSquaddieId,
+                    battleSquaddieId: playerSquaddieId,
                 })
 
                 const missionTurn = MissionTurnService.new({
@@ -448,7 +448,7 @@ describe("MissionTurn", () => {
             it("PLAYER_TURN with no Player squaddies transitions to PLAYER_TURN_END", () => {
                 const mapWithoutPlayer = CoordinateMapService.removeSquaddie({
                     map: coordinateMap,
-                    squaddieId: playerSquaddieId,
+                    battleSquaddieId: playerSquaddieId,
                 })
 
                 const missionTurn = MissionTurnService.new({
@@ -533,7 +533,7 @@ describe("MissionTurn", () => {
             it("PLAYER_TURN_END with no Ally but Enemy available transitions to ENEMY_TURN_START", () => {
                 const mapWithoutAlly = CoordinateMapService.removeSquaddie({
                     map: coordinateMap,
-                    squaddieId: allySquaddieId,
+                    battleSquaddieId: allySquaddieId,
                 })
 
                 const missionTurn = MissionTurnService.new({
@@ -572,7 +572,7 @@ describe("MissionTurn", () => {
             it("ALLY_TURN_END with only None affiliation available transitions to NONE_AFFILIATION_TURN_START", () => {
                 const mapWithoutEnemy = CoordinateMapService.removeSquaddie({
                     map: coordinateMap,
-                    squaddieId: enemySquaddieId,
+                    battleSquaddieId: enemySquaddieId,
                 })
 
                 const missionTurn = MissionTurnService.new({

@@ -20,7 +20,7 @@ describe("CoordinateMapService.canSquaddieStopAtCoordinate", () => {
                 id: "map",
                 movementProperties: ["1 1 "],
             }),
-            squaddieId: soldier,
+            battleSquaddieId: soldier,
             coordinate: soldierTile,
         })
 
@@ -30,7 +30,7 @@ describe("CoordinateMapService.canSquaddieStopAtCoordinate", () => {
                 CoordinateMapService.canSquaddieStopAtCoordinate({
                     map: mapWithSoldier(),
                     coordinate: soldierTile,
-                    squaddieId: { ...soldier },
+                    battleSquaddieId: { ...soldier },
                 })
             ).toBe(true)
         })
@@ -42,7 +42,7 @@ describe("CoordinateMapService.canSquaddieStopAtCoordinate", () => {
                 CoordinateMapService.canSquaddieStopAtCoordinate({
                     map: mapWithSoldier(),
                     coordinate: soldierTile,
-                    squaddieId: archer,
+                    battleSquaddieId: archer,
                 })
             ).toBe(false)
         })
@@ -65,7 +65,7 @@ describe("CoordinateMapService.canSquaddieStopAtCoordinate", () => {
                 CoordinateMapService.canSquaddieStopAtCoordinate({
                     map: mapWithSoldier(),
                     coordinate: emptyTile,
-                    squaddieId: archer,
+                    battleSquaddieId: archer,
                 })
             ).toBe(true)
         })

@@ -441,11 +441,15 @@ export class MissionManager {
             })),
         ]
 
-        for (const squaddieId of involvedSquaddies) {
-            if (this.inBattleSquaddieManager!.isSquaddieDefeated(squaddieId)) {
+        for (const battleSquaddieId of involvedSquaddies) {
+            if (
+                this.inBattleSquaddieManager!.isSquaddieDefeated(
+                    battleSquaddieId
+                )
+            ) {
                 this.coordinateMapCollectionManager!.removeSquaddie({
                     mapId: this.missionState!.mapId,
-                    squaddieId: squaddieId,
+                    battleSquaddieId,
                 })
             }
         }
@@ -494,17 +498,17 @@ export class MissionManager {
             squaddieTurnRecords: [],
         })
 
-        for (const squaddieId of SquaddieActionResultService.battleSquaddieIds(
+        for (const battleSquaddieId of SquaddieActionResultService.battleSquaddieIds(
             results
         )) {
             let squaddieTurnRecord =
                 MissionTurnHistoryEntryService.getSquaddieTurnRecord({
                     turnHistoryEntry: turnEntry,
-                    squaddieId,
+                    battleSquaddieId,
                 })
 
             squaddieTurnRecord ??= SquaddieTurnRecordService.new({
-                actingBattleSquaddieId: squaddieId,
+                actingBattleSquaddieId: battleSquaddieId,
                 actions: [],
             })
 
@@ -942,7 +946,7 @@ export class MissionManager {
         const squaddieTurnRecord =
             MissionTurnHistoryEntryService.getSquaddieTurnRecord({
                 turnHistoryEntry: currentTurn,
-                squaddieId: battleSquaddieId,
+                battleSquaddieId,
             })
         if (squaddieTurnRecord == undefined) {
             return false
@@ -1129,7 +1133,7 @@ export class MissionManager {
             for (const placement of placements) {
                 this.coordinateMapCollectionManager!.addSquaddie({
                     mapId: this.missionState!.mapId,
-                    squaddieId: placement.squaddieId,
+                    battleSquaddieId: placement.battleSquaddieId,
                     coordinate: placement.coordinate,
                 })
             }
@@ -1148,7 +1152,7 @@ export class MissionManager {
     private placementsForDeployment(
         deployment: MissionDeployment,
         claimedCount: number
-    ): { squaddieId: BattleSquaddieId; coordinate: OffsetCoordinate }[] {
+    ): { battleSquaddieId: BattleSquaddieId; coordinate: OffsetCoordinate }[] {
         const battleSquaddieIds =
             this.inBattleSquaddieManager!.getBattleSquaddieIdsByOutOfBattleSquaddieId(
                 deployment.outOfBattleSquaddieId
@@ -1163,7 +1167,7 @@ export class MissionManager {
             )
 
         return deployment.coordinates.map((coordinate, index) => ({
-            squaddieId: battleSquaddieIds[claimedCount + index],
+            battleSquaddieId: battleSquaddieIds[claimedCount + index],
             coordinate,
         }))
     }

@@ -236,7 +236,7 @@ const standingPositions = (
     const actorCoordinate =
         input.managers.coordinateMapCollectionManager.getSquaddieCoordinate({
             mapId: input.mapId,
-            squaddieId: input.actor,
+            battleSquaddieId: input.actor,
         })
     if (
         actorCoordinate?.row != undefined &&

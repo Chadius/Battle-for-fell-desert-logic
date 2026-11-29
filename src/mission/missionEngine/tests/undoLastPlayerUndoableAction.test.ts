@@ -78,7 +78,7 @@ describe("undoLastPlayerUndoableAction", () => {
 
         coordinateMapCollectionManager.addSquaddie({
             mapId: "test_map",
-            squaddieId: playerSquaddieId,
+            battleSquaddieId: playerSquaddieId,
             coordinate: { row: 0, col: 0 },
         })
 
@@ -115,7 +115,7 @@ describe("undoLastPlayerUndoableAction", () => {
     it("successfully undoes a movement action", () => {
         coordinateMapCollectionManager.moveSquaddie({
             mapId: "test_map",
-            squaddieId: playerSquaddieId,
+            battleSquaddieId: playerSquaddieId,
             coordinate: { row: 1, col: 2 },
         })
 
@@ -182,7 +182,7 @@ describe("undoLastPlayerUndoableAction", () => {
 
         const position = coordinateMapCollectionManager.getSquaddieCoordinate({
             mapId: "test_map",
-            squaddieId: playerSquaddieId,
+            battleSquaddieId: playerSquaddieId,
         })
         expect(position?.row).toBe(0)
         expect(position?.col).toBe(0)
@@ -201,12 +201,12 @@ describe("undoLastPlayerUndoableAction", () => {
 
         coordinateMapCollectionManager.addSquaddie({
             mapId: "test_map",
-            squaddieId: enemySquaddieId,
+            battleSquaddieId: enemySquaddieId,
             coordinate: { row: 0, col: 1 },
         })
         coordinateMapCollectionManager.moveSquaddie({
             mapId: "test_map",
-            squaddieId: playerSquaddieId,
+            battleSquaddieId: playerSquaddieId,
             coordinate: { row: 2, col: 0 },
         })
 
@@ -291,7 +291,7 @@ describe("undoLastPlayerUndoableAction", () => {
 
         const position = coordinateMapCollectionManager.getSquaddieCoordinate({
             mapId: "test_map",
-            squaddieId: playerSquaddieId,
+            battleSquaddieId: playerSquaddieId,
         })
         expect(position?.row).toBe(0)
         expect(position?.col).toBe(0)

@@ -567,19 +567,19 @@ describe("MissionManager", () => {
 
             coordinateMapCollectionManager.addSquaddie({
                 mapId: "test_map",
-                squaddieId: player1SquaddieId,
+                battleSquaddieId: player1SquaddieId,
                 coordinate: { row: 0, col: 0 },
             })
 
             coordinateMapCollectionManager.addSquaddie({
                 mapId: "test_map",
-                squaddieId: player2SquaddieId,
+                battleSquaddieId: player2SquaddieId,
                 coordinate: { row: 0, col: 1 },
             })
 
             coordinateMapCollectionManager.addSquaddie({
                 mapId: "test_map",
-                squaddieId: enemySquaddieId,
+                battleSquaddieId: enemySquaddieId,
                 coordinate: { row: 4, col: 4 },
             })
 

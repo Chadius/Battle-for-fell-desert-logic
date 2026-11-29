@@ -150,13 +150,13 @@ const collectSquaddiesAtCoordinates = ({
 }): BattleSquaddieId[] => {
     const result: BattleSquaddieId[] = []
     for (const coordinate of affectedCoordinates) {
-        const squaddieId =
+        const battleSquaddieId =
             coordinateMapCollectionManager.getSquaddieAtCoordinate({
                 mapId,
                 coordinate,
             })
-        if (squaddieId != undefined) {
-            result.push(squaddieId)
+        if (battleSquaddieId != undefined) {
+            result.push(battleSquaddieId)
         }
     }
     return result
@@ -174,7 +174,7 @@ const getActorOriginCoordinate = ({
     const actorCoordinate =
         coordinateMapCollectionManager.getSquaddieCoordinate({
             mapId,
-            squaddieId: actor,
+            battleSquaddieId: actor,
         })
 
     if (actorCoordinate?.row == undefined || actorCoordinate.col == undefined) {

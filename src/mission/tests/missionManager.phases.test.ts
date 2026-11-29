@@ -58,7 +58,7 @@ describe("MissionManager", () => {
 
             coordinateMapCollectionManager.addSquaddie({
                 mapId: "test_map",
-                squaddieId: playerSquaddieId,
+                battleSquaddieId: playerSquaddieId,
                 coordinate: { row: 0, col: 0 },
             })
         })
@@ -239,13 +239,13 @@ describe("MissionManager", () => {
 
             coordinateMapCollectionManager.addSquaddie({
                 mapId: "test_map",
-                squaddieId: playerSquaddieId,
+                battleSquaddieId: playerSquaddieId,
                 coordinate: { row: 0, col: 0 },
             })
 
             coordinateMapCollectionManager.addSquaddie({
                 mapId: "test_map",
-                squaddieId: allySquaddieId,
+                battleSquaddieId: allySquaddieId,
                 coordinate: { row: 0, col: 1 },
             })
         })

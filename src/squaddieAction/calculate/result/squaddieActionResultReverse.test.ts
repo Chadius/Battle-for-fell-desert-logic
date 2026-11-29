@@ -877,7 +877,7 @@ describe("Reversing SquaddieActionResults", () => {
             mapManager = new CoordinateMapCollectionManager(mapCollection)
             mapManager.addSquaddie({
                 mapId: "test-map",
-                squaddieId: {
+                battleSquaddieId: {
                     inBattleSquaddieId,
                     outOfBattleSquaddieId,
                 },
@@ -1018,7 +1018,7 @@ describe("Reversing SquaddieActionResults", () => {
         it("applying original then reversed result returns squaddie to original state - position", () => {
             const originalPosition = mapManager.getSquaddieCoordinate({
                 mapId: "test-map",
-                squaddieId: {
+                battleSquaddieId: {
                     inBattleSquaddieId,
                     outOfBattleSquaddieId,
                 },
@@ -1059,7 +1059,7 @@ describe("Reversing SquaddieActionResults", () => {
 
             const afterApply = mapManager.getSquaddieCoordinate({
                 mapId: "test-map",
-                squaddieId: {
+                battleSquaddieId: {
                     inBattleSquaddieId,
                     outOfBattleSquaddieId,
                 },
@@ -1080,7 +1080,7 @@ describe("Reversing SquaddieActionResults", () => {
 
             const finalPosition = mapManager.getSquaddieCoordinate({
                 mapId: "test-map",
-                squaddieId: {
+                battleSquaddieId: {
                     inBattleSquaddieId,
                     outOfBattleSquaddieId,
                 },
@@ -1106,7 +1106,7 @@ describe("Reversing SquaddieActionResults", () => {
                 }) || []
             const originalPosition = mapManager.getSquaddieCoordinate({
                 mapId: "test-map",
-                squaddieId: {
+                battleSquaddieId: {
                     inBattleSquaddieId,
                     outOfBattleSquaddieId,
                 },
@@ -1181,7 +1181,7 @@ describe("Reversing SquaddieActionResults", () => {
                 }) || []
             const afterApplyPosition = mapManager.getSquaddieCoordinate({
                 mapId: "test-map",
-                squaddieId: {
+                battleSquaddieId: {
                     inBattleSquaddieId,
                     outOfBattleSquaddieId,
                 },
@@ -1219,7 +1219,7 @@ describe("Reversing SquaddieActionResults", () => {
                 }) || []
             const finalPosition = mapManager.getSquaddieCoordinate({
                 mapId: "test-map",
-                squaddieId: {
+                battleSquaddieId: {
                     inBattleSquaddieId,
                     outOfBattleSquaddieId,
                 },

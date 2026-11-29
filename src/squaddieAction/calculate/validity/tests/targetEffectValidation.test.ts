@@ -87,7 +87,7 @@ describe("target effect validation", () => {
 
         effectCoordinateMapCollectionManager.addSquaddie({
             mapId: effectMapId,
-            squaddieId: effectActor,
+            battleSquaddieId: effectActor,
             coordinate: { row: 0, col: 0 },
         })
 
@@ -153,7 +153,7 @@ describe("target effect validation", () => {
         }
         effectCoordinateMapCollectionManager.addSquaddie({
             mapId: effectMapId,
-            squaddieId: ally,
+            battleSquaddieId: ally,
             coordinate: { row: 0, col: 1 },
         })
 
@@ -198,7 +198,7 @@ describe("target effect validation", () => {
         }
         effectCoordinateMapCollectionManager.addSquaddie({
             mapId: effectMapId,
-            squaddieId: ally,
+            battleSquaddieId: ally,
             coordinate: { row: 0, col: 1 },
         })
 
@@ -243,7 +243,7 @@ describe("target effect validation", () => {
         }
         effectCoordinateMapCollectionManager.addSquaddie({
             mapId: effectMapId,
-            squaddieId: enemy,
+            battleSquaddieId: enemy,
             coordinate: { row: 0, col: 1 },
         })
 
@@ -293,7 +293,7 @@ describe("target effect validation", () => {
         }
         effectCoordinateMapCollectionManager.addSquaddie({
             mapId: effectMapId,
-            squaddieId: enemy,
+            battleSquaddieId: enemy,
             coordinate: { row: 0, col: 1 },
         })
 
@@ -333,7 +333,7 @@ describe("target effect validation", () => {
         }
         effectCoordinateMapCollectionManager.addSquaddie({
             mapId: effectMapId,
-            squaddieId: ally,
+            battleSquaddieId: ally,
             coordinate: { row: 0, col: 1 },
         })
 
@@ -403,7 +403,7 @@ describe("target effect validation", () => {
         }
         effectCoordinateMapCollectionManager.addSquaddie({
             mapId: effectMapId,
-            squaddieId: ally,
+            battleSquaddieId: ally,
             coordinate: { row: 0, col: 1 },
         })
 
@@ -480,7 +480,7 @@ describe("target effect validation", () => {
         }
         effectCoordinateMapCollectionManager.addSquaddie({
             mapId: effectMapId,
-            squaddieId: ally,
+            battleSquaddieId: ally,
             coordinate: { row: 0, col: 1 },
         })
 
@@ -550,7 +550,7 @@ describe("target effect validation", () => {
         }
         effectCoordinateMapCollectionManager.addSquaddie({
             mapId: effectMapId,
-            squaddieId: ally,
+            battleSquaddieId: ally,
             coordinate: { row: 0, col: 1 },
         })
 
@@ -627,7 +627,7 @@ describe("target effect validation", () => {
         }
         effectCoordinateMapCollectionManager.addSquaddie({
             mapId: effectMapId,
-            squaddieId: enemy,
+            battleSquaddieId: enemy,
             coordinate: { row: 0, col: 1 },
         })
 
@@ -771,7 +771,7 @@ describe("target effect validation", () => {
         }
         effectCoordinateMapCollectionManager.addSquaddie({
             mapId: effectMapId,
-            squaddieId: ally1,
+            battleSquaddieId: ally1,
             coordinate: { row: 0, col: 1 },
         })
 
@@ -792,7 +792,7 @@ describe("target effect validation", () => {
         }
         effectCoordinateMapCollectionManager.addSquaddie({
             mapId: effectMapId,
-            squaddieId: ally2,
+            battleSquaddieId: ally2,
             coordinate: { row: 1, col: 0 },
         })
 
@@ -904,12 +904,12 @@ describe("TELEPORT_TO_ACTOR_CHOSEN validation passes decisions through", () => {
         })
         teleportCoordinateMapCollectionManager.addSquaddie({
             mapId: teleportMapId,
-            squaddieId: teleportActor,
+            battleSquaddieId: teleportActor,
             coordinate: { row: 0, col: 0 },
         })
         teleportCoordinateMapCollectionManager.addSquaddie({
             mapId: teleportMapId,
-            squaddieId: teleportTarget,
+            battleSquaddieId: teleportTarget,
             coordinate: { row: 0, col: 2 },
         })
 

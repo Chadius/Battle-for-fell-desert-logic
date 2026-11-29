@@ -106,14 +106,14 @@ export const ValidationTestSetup = {
 
         coordinateMapCollectionManager.addSquaddie({
             mapId,
-            squaddieId: actor,
+            battleSquaddieId: actor,
             coordinate: actorPosition,
         })
 
         for (let i = 0; i < (targets ?? []).length; i++) {
             coordinateMapCollectionManager.addSquaddie({
                 mapId,
-                squaddieId: targetIds[i],
+                battleSquaddieId: targetIds[i],
                 coordinate: targets![i].position,
             })
         }

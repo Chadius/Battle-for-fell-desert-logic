@@ -487,9 +487,9 @@ export class MissionEngine {
         const allSquaddiesOfAffiliation =
             inBattleSquaddieManager.getAllSquaddiesOfAffiliation(affiliation)
 
-        return allSquaddiesOfAffiliation.filter((squaddieId) =>
+        return allSquaddiesOfAffiliation.filter((battleSquaddieId) =>
             inBattleSquaddieManager.canSquaddieAct({
-                battleSquaddieId: squaddieId,
+                battleSquaddieId,
             })
         )
     }
@@ -517,14 +517,14 @@ export class MissionEngine {
         )
     }
 
-    getSquaddieInfo(squaddieId: BattleSquaddieId): SquaddieInfo {
+    getSquaddieInfo(battleSquaddieId: BattleSquaddieId): SquaddieInfo {
         this.throwIfMissionManagerIsUndefined(this.getSquaddieInfo.name)
         this.throwIfInBattleSquaddieManagerIsUndefined(
             this.getSquaddieInfo.name
         )
 
         return this.missionManager!.inBattleSquaddieManager!.getSquaddieInfo(
-            squaddieId
+            battleSquaddieId
         )
     }
 
@@ -537,7 +537,7 @@ export class MissionEngine {
     }
 
     getConsumableItems(
-        squaddieId: BattleSquaddieId
+        battleSquaddieId: BattleSquaddieId
     ): Map<string, { numberOfUses: number }> {
         this.throwIfMissionManagerIsUndefined(this.getConsumableItems.name)
         this.throwIfInBattleSquaddieManagerIsUndefined(
@@ -545,7 +545,7 @@ export class MissionEngine {
         )
 
         return this.missionManager!.inBattleSquaddieManager!.getConsumableItems(
-            squaddieId
+            battleSquaddieId
         )
     }
 
@@ -560,8 +560,8 @@ export class MissionEngine {
 
         const allSquaddies = inBattleSquaddieManager.getAllSquaddies()
 
-        return allSquaddies.filter((squaddieId) =>
-            inBattleSquaddieManager.isSquaddieDefeated(squaddieId)
+        return allSquaddies.filter((battleSquaddieId) =>
+            inBattleSquaddieManager.isSquaddieDefeated(battleSquaddieId)
         )
     }
 
@@ -1049,20 +1049,25 @@ export class MissionEngine {
 
     private getHumanControlledSquaddiesWhoCanActThisPhase(): BattleSquaddieId[] {
         const missionState = this.missionManager?.missionState
-        return this.getSquaddiesWhoCanActThisPhase().filter((squaddieId) => {
-            const affiliation =
-                this.missionManager!.getSquaddieAffiliation(squaddieId)
-            const controllerType =
-                TurnControllerService.getControllerTypeForSquaddie({
-                    battleSquaddieId: squaddieId,
-                    affiliation,
-                    squaddieOverrides:
-                        missionState?.overrides?.controllerType?.squaddie,
-                    affiliationOverrides:
-                        missionState?.overrides?.controllerType?.affiliation,
-                })
-            return controllerType === TurnControllerType.HUMAN
-        })
+        return this.getSquaddiesWhoCanActThisPhase().filter(
+            (battleSquaddieId) => {
+                const affiliation =
+                    this.missionManager!.getSquaddieAffiliation(
+                        battleSquaddieId
+                    )
+                const controllerType =
+                    TurnControllerService.getControllerTypeForSquaddie({
+                        battleSquaddieId,
+                        affiliation,
+                        squaddieOverrides:
+                            missionState?.overrides?.controllerType?.squaddie,
+                        affiliationOverrides:
+                            missionState?.overrides?.controllerType
+                                ?.affiliation,
+                    })
+                return controllerType === TurnControllerType.HUMAN
+            }
+        )
     }
 
     private ensureDefaultEndTurnActionIsRegistered(): void {
@@ -1078,20 +1083,20 @@ export class MissionEngine {
         }
     }
 
-    private prepareNextAiAction(squaddieId: BattleSquaddieId): boolean {
+    private prepareNextAiAction(battleSquaddieId: BattleSquaddieId): boolean {
         this.ensureDefaultEndTurnActionIsRegistered()
 
         const missionState = this.missionManager?.missionState
         const affiliation =
-            this.missionManager!.getSquaddieAffiliation(squaddieId)
+            this.missionManager!.getSquaddieAffiliation(battleSquaddieId)
 
         if (
             missionState?.overrides?.debugFlags?.enemyAlwaysEndsTheirTurn &&
             affiliation === SquaddieAffiliation.ENEMY
         ) {
             this.missionManager!.useActionAndGetResults({
-                actor: squaddieId,
-                targets: [squaddieId],
+                actor: battleSquaddieId,
+                targets: [battleSquaddieId],
                 action: { id: DEFAULT_END_TURN_ACTION_ID },
                 rollGenerator: this.rollGenerator,
             })
@@ -1100,13 +1105,13 @@ export class MissionEngine {
 
         const strategy =
             StrategyControllerService.getStrategyForSquaddie({
-                battleSquaddieId: squaddieId,
+                battleSquaddieId,
                 affiliation,
                 overrides: missionState?.overrides?.strategy,
             }) ?? defaultStrategyByAffiliation[affiliation]
 
         const decidedAction = strategy?.decideAction({
-            actorIds: squaddieId,
+            actorIds: battleSquaddieId,
             inBattleSquaddieManager:
                 this.missionManager!.inBattleSquaddieManager!,
             squaddieActionManager: this.missionManager!.squaddieActionManager!,
@@ -1121,8 +1126,8 @@ export class MissionEngine {
         }
 
         this.missionManager!.useActionAndGetResults({
-            actor: squaddieId,
-            targets: [squaddieId],
+            actor: battleSquaddieId,
+            targets: [battleSquaddieId],
             action: { id: DEFAULT_END_TURN_ACTION_ID },
             rollGenerator: this.rollGenerator,
         })
@@ -1431,7 +1436,7 @@ export class MissionEngine {
     }
 
     getSquaddiePosition(
-        squaddieId: BattleSquaddieId
+        battleSquaddieId: BattleSquaddieId
     ): OffsetMaybeOffmapCoordinate | undefined {
         this.throwIfMissionManagerIsUndefined(this.getSquaddiePosition.name)
         this.throwIfCoordinateMapCollectionManagerIsUndefined(
@@ -1442,7 +1447,7 @@ export class MissionEngine {
         return this.missionManager!.coordinateMapCollectionManager!.getSquaddieCoordinate(
             {
                 mapId,
-                squaddieId,
+                battleSquaddieId,
             }
         )
     }

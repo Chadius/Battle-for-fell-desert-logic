@@ -145,7 +145,7 @@ describe("Coordinate Map Manager", () => {
         it("can add a squaddie at a given coordinate", () => {
             manager.addSquaddie({
                 mapId: "testMap",
-                squaddieId: {
+                battleSquaddieId: {
                     outOfBattleSquaddieId: "soldier",
                     inBattleSquaddieId: 0,
                 },
@@ -155,7 +155,7 @@ describe("Coordinate Map Manager", () => {
             expect(
                 manager.getSquaddieCoordinate({
                     mapId: "testMap",
-                    squaddieId: {
+                    battleSquaddieId: {
                         outOfBattleSquaddieId: "soldier",
                         inBattleSquaddieId: 0,
                     },
@@ -179,7 +179,7 @@ describe("Coordinate Map Manager", () => {
         it("can move a squaddie to a different coordinate", () => {
             manager.addSquaddie({
                 mapId: "testMap",
-                squaddieId: {
+                battleSquaddieId: {
                     outOfBattleSquaddieId: "soldier",
                     inBattleSquaddieId: 0,
                 },
@@ -188,7 +188,7 @@ describe("Coordinate Map Manager", () => {
 
             manager.moveSquaddie({
                 mapId: "testMap",
-                squaddieId: {
+                battleSquaddieId: {
                     outOfBattleSquaddieId: "soldier",
                     inBattleSquaddieId: 0,
                 },
@@ -198,7 +198,7 @@ describe("Coordinate Map Manager", () => {
             expect(
                 manager.getSquaddieCoordinate({
                     mapId: "testMap",
-                    squaddieId: {
+                    battleSquaddieId: {
                         outOfBattleSquaddieId: "soldier",
                         inBattleSquaddieId: 0,
                     },
@@ -219,7 +219,7 @@ describe("Coordinate Map Manager", () => {
         it("can move squaddies off the map", () => {
             manager.addSquaddie({
                 mapId: "testMap",
-                squaddieId: {
+                battleSquaddieId: {
                     outOfBattleSquaddieId: "soldier",
                     inBattleSquaddieId: 0,
                 },
@@ -228,7 +228,7 @@ describe("Coordinate Map Manager", () => {
 
             manager.moveSquaddie({
                 mapId: "testMap",
-                squaddieId: {
+                battleSquaddieId: {
                     outOfBattleSquaddieId: "soldier",
                     inBattleSquaddieId: 0,
                 },
@@ -248,7 +248,7 @@ describe("Coordinate Map Manager", () => {
             expect(
                 manager.getSquaddieCoordinate({
                     mapId: "testMap",
-                    squaddieId: {
+                    battleSquaddieId: {
                         outOfBattleSquaddieId: "soldier",
                         inBattleSquaddieId: 0,
                     },
@@ -259,7 +259,7 @@ describe("Coordinate Map Manager", () => {
         it("can remove squaddies from the map", () => {
             manager.addSquaddie({
                 mapId: "testMap",
-                squaddieId: {
+                battleSquaddieId: {
                     outOfBattleSquaddieId: "soldier",
                     inBattleSquaddieId: 0,
                 },
@@ -268,7 +268,7 @@ describe("Coordinate Map Manager", () => {
 
             manager.removeSquaddie({
                 mapId: "testMap",
-                squaddieId: {
+                battleSquaddieId: {
                     outOfBattleSquaddieId: "soldier",
                     inBattleSquaddieId: 0,
                 },
@@ -277,7 +277,7 @@ describe("Coordinate Map Manager", () => {
             expect(
                 manager.getSquaddieCoordinate({
                     mapId: "testMap",
-                    squaddieId: {
+                    battleSquaddieId: {
                         outOfBattleSquaddieId: "soldier",
                         inBattleSquaddieId: 0,
                     },
@@ -288,7 +288,7 @@ describe("Coordinate Map Manager", () => {
         it("can report all squaddies and their locations", () => {
             manager.addSquaddie({
                 mapId: "testMap",
-                squaddieId: {
+                battleSquaddieId: {
                     outOfBattleSquaddieId: "soldier",
                     inBattleSquaddieId: 0,
                 },
@@ -296,7 +296,7 @@ describe("Coordinate Map Manager", () => {
             })
             manager.addSquaddie({
                 mapId: "testMap",
-                squaddieId: {
+                battleSquaddieId: {
                     outOfBattleSquaddieId: "soldier",
                     inBattleSquaddieId: 1,
                 },
@@ -304,7 +304,7 @@ describe("Coordinate Map Manager", () => {
             })
             manager.addSquaddie({
                 mapId: "testMap",
-                squaddieId: {
+                battleSquaddieId: {
                     outOfBattleSquaddieId: "offscreen",
                     inBattleSquaddieId: 0,
                 },
@@ -341,7 +341,7 @@ describe("Coordinate Map Manager", () => {
         it("will throw an error if squaddies move onto the same location", () => {
             manager.addSquaddie({
                 mapId: "testMap",
-                squaddieId: {
+                battleSquaddieId: {
                     outOfBattleSquaddieId: "soldier",
                     inBattleSquaddieId: 0,
                 },
@@ -351,7 +351,7 @@ describe("Coordinate Map Manager", () => {
             expect(() => {
                 manager.addSquaddie({
                     mapId: "testMap",
-                    squaddieId: {
+                    battleSquaddieId: {
                         outOfBattleSquaddieId: "soldier",
                         inBattleSquaddieId: 0,
                     },
@@ -362,7 +362,7 @@ describe("Coordinate Map Manager", () => {
             expect(() => {
                 manager.addSquaddie({
                     mapId: "testMap",
-                    squaddieId: {
+                    battleSquaddieId: {
                         outOfBattleSquaddieId: "soldier",
                         inBattleSquaddieId: 1,
                     },
@@ -373,7 +373,7 @@ describe("Coordinate Map Manager", () => {
             expect(
                 manager.getSquaddieCoordinate({
                     mapId: "testMap",
-                    squaddieId: {
+                    battleSquaddieId: {
                         outOfBattleSquaddieId: "soldier",
                         inBattleSquaddieId: 0,
                     },
@@ -465,7 +465,7 @@ describe("Coordinate Map Manager", () => {
             manager.addOrUpdate({ map: testMap })
             manager.addSquaddie({
                 mapId: "testMap",
-                squaddieId: {
+                battleSquaddieId: {
                     inBattleSquaddieId: 0,
                     outOfBattleSquaddieId: "soldier",
                 },
@@ -482,7 +482,7 @@ describe("Coordinate Map Manager", () => {
             expect(
                 freshManager.getSquaddieCoordinate({
                     mapId: "testMap",
-                    squaddieId: {
+                    battleSquaddieId: {
                         inBattleSquaddieId: 0,
                         outOfBattleSquaddieId: "soldier",
                     },
@@ -522,7 +522,7 @@ describe("Coordinate Map Manager", () => {
             })
             manager.addSquaddie({
                 mapId: "testMap",
-                squaddieId: {
+                battleSquaddieId: {
                     inBattleSquaddieId: 0,
                     outOfBattleSquaddieId: "soldier",
                 },
@@ -534,7 +534,7 @@ describe("Coordinate Map Manager", () => {
 
             manager.addSquaddie({
                 mapId: "testMap",
-                squaddieId: {
+                battleSquaddieId: {
                     inBattleSquaddieId: 0,
                     outOfBattleSquaddieId: "offscreen",
                 },

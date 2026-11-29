@@ -239,15 +239,16 @@ const hasSquaddiesThatCanAct = (
             info.coordinate.row != undefined && info.coordinate.col != undefined
     )
 
-    for (const { squaddieId } of squaddiesOnMap) {
+    for (const { squaddieId: battleSquaddieId } of squaddiesOnMap) {
         const squaddieAffiliation =
-            inBattleSquaddieManager.getSquaddieAffiliation(squaddieId)
+            inBattleSquaddieManager.getSquaddieAffiliation(battleSquaddieId)
 
         if (squaddieAffiliation === affiliation) {
             const canAct = inBattleSquaddieManager.canSquaddieAct({
                 battleSquaddieId: {
-                    inBattleSquaddieId: squaddieId.inBattleSquaddieId,
-                    outOfBattleSquaddieId: squaddieId.outOfBattleSquaddieId,
+                    inBattleSquaddieId: battleSquaddieId.inBattleSquaddieId,
+                    outOfBattleSquaddieId:
+                        battleSquaddieId.outOfBattleSquaddieId,
                 },
             })
 

@@ -28,11 +28,11 @@ function useSolarSphereAndGetResult(rollQueue: number[]): {
         harness.missionManager!.coordinateMapCollectionManager!
     coordinateMapManager.removeSquaddie({
         mapId: MissionEngineTestHarnessIds.mapId,
-        squaddieId: demonId,
+        battleSquaddieId: demonId,
     })
     coordinateMapManager.addSquaddie({
         mapId: MissionEngineTestHarnessIds.mapId,
-        squaddieId: demonId,
+        battleSquaddieId: demonId,
         coordinate: { row: 0, col: 2 },
     })
 

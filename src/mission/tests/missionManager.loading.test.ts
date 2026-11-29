@@ -115,13 +115,13 @@ describe("MissionManager", () => {
             expect(
                 coordinateMapCollectionManager.getSquaddieCoordinate({
                     mapId: "deploy_map",
-                    squaddieId: liniSquaddieId,
+                    battleSquaddieId: liniSquaddieId,
                 })
             ).toEqual({ row: 0, col: 0 })
             expect(
                 coordinateMapCollectionManager.getSquaddieCoordinate({
                     mapId: "deploy_map",
-                    squaddieId: demonSquaddieId,
+                    battleSquaddieId: demonSquaddieId,
                 })
             ).toEqual({ row: 0, col: 4 })
         })
@@ -157,13 +157,13 @@ describe("MissionManager", () => {
             expect(
                 coordinateMapCollectionManager.getSquaddieCoordinate({
                     mapId: "deploy_map",
-                    squaddieId: demonSquaddieId,
+                    battleSquaddieId: demonSquaddieId,
                 })
             ).toEqual({ row: 0, col: 1 })
             expect(
                 coordinateMapCollectionManager.getSquaddieCoordinate({
                     mapId: "deploy_map",
-                    squaddieId: secondDemonId,
+                    battleSquaddieId: secondDemonId,
                 })
             ).toEqual({ row: 0, col: 2 })
         })
@@ -201,13 +201,13 @@ describe("MissionManager", () => {
             expect(
                 coordinateMapCollectionManager.getSquaddieCoordinate({
                     mapId: "deploy_map",
-                    squaddieId: demonSquaddieId,
+                    battleSquaddieId: demonSquaddieId,
                 })
             ).toEqual({ row: 0, col: 1 })
             expect(
                 coordinateMapCollectionManager.getSquaddieCoordinate({
                     mapId: "deploy_map",
-                    squaddieId: secondDemonId,
+                    battleSquaddieId: secondDemonId,
                 })
             ).toEqual({ row: 0, col: 2 })
         })
@@ -265,7 +265,7 @@ describe("MissionManager", () => {
             expect(
                 coordinateMapCollectionManager.getSquaddieCoordinate({
                     mapId: "deploy_map",
-                    squaddieId: liniSquaddieId,
+                    battleSquaddieId: liniSquaddieId,
                 })
             ).toBeUndefined()
         })

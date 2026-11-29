@@ -87,12 +87,12 @@ describe("getAimCoordinatesForAction and getTargetsForAimCoordinate", () => {
         coordinateMapCollectionManager.addOrUpdate({ map })
         coordinateMapCollectionManager.addSquaddie({
             mapId: "test_map",
-            squaddieId: actorId,
+            battleSquaddieId: actorId,
             coordinate: actorCoordinate,
         })
         coordinateMapCollectionManager.addSquaddie({
             mapId: "test_map",
-            squaddieId: enemyId,
+            battleSquaddieId: enemyId,
             coordinate: enemyCoordinate,
         })
 
@@ -421,22 +421,22 @@ describe("getAimCoordinatesForAction and getTargetsForAimCoordinate", () => {
             coordinateMapCollectionManager.addOrUpdate({ map })
             coordinateMapCollectionManager.addSquaddie({
                 mapId: "test_map",
-                squaddieId: actorId,
+                battleSquaddieId: actorId,
                 coordinate: { row: 0, col: 0 },
             })
             coordinateMapCollectionManager.addSquaddie({
                 mapId: "test_map",
-                squaddieId: enemy0Id,
+                battleSquaddieId: enemy0Id,
                 coordinate: { row: 0, col: 2 },
             })
             coordinateMapCollectionManager.addSquaddie({
                 mapId: "test_map",
-                squaddieId: enemy1Id,
+                battleSquaddieId: enemy1Id,
                 coordinate: { row: 0, col: 3 },
             })
             coordinateMapCollectionManager.addSquaddie({
                 mapId: "test_map",
-                squaddieId: enemy2Id,
+                battleSquaddieId: enemy2Id,
                 coordinate: { row: 0, col: 4 },
             })
 

@@ -169,19 +169,19 @@ describe("generateValidSquaddieActions", () => {
 
         coordinateMapCollectionManager.addSquaddie({
             mapId,
-            squaddieId: actor,
+            battleSquaddieId: actor,
             coordinate: { row: 0, col: 3 },
         })
 
         coordinateMapCollectionManager.addSquaddie({
             mapId,
-            squaddieId: ally,
+            battleSquaddieId: ally,
             coordinate: { row: 0, col: 6 },
         })
 
         coordinateMapCollectionManager.addSquaddie({
             mapId,
-            squaddieId: enemy,
+            battleSquaddieId: enemy,
             coordinate: { row: 0, col: 0 },
         })
 

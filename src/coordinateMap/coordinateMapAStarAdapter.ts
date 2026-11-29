@@ -191,7 +191,8 @@ export class CoordinateMapAStarAdapter
         return CoordinateMapService.canSquaddieStopAtCoordinate({
             map: this.map,
             coordinate: currentNode,
-            squaddieId: this.searchLimits?.searchingSquaddie?.battleSquaddieId,
+            battleSquaddieId:
+                this.searchLimits?.searchingSquaddie?.battleSquaddieId,
         })
     }
 

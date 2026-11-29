@@ -15,7 +15,7 @@ describe("CoordinateMapService.deserialize with a squaddie on the map", () => {
                 id: "map",
                 movementProperties: ["1 1 "],
             }),
-            squaddieId: { inBattleSquaddieId: 0, outOfBattleSquaddieId },
+            battleSquaddieId: { inBattleSquaddieId: 0, outOfBattleSquaddieId },
             coordinate: squaddieTile,
         })
         return CoordinateMapService.serialize(map)

@@ -410,7 +410,7 @@ describe("MissionHistoryService", () => {
             const actions = MissionHistoryService.getActionsBySquaddieInTurn({
                 history,
                 turnNumber: 0,
-                squaddieId: {
+                battleSquaddieId: {
                     inBattleSquaddieId: 1,
                     outOfBattleSquaddieId: "squaddie1",
                 },
@@ -425,7 +425,7 @@ describe("MissionHistoryService", () => {
             const actions = MissionHistoryService.getActionsBySquaddieInTurn({
                 history,
                 turnNumber: 999,
-                squaddieId: {
+                battleSquaddieId: {
                     inBattleSquaddieId: 1,
                     outOfBattleSquaddieId: "squaddie1",
                 },
@@ -438,7 +438,7 @@ describe("MissionHistoryService", () => {
             const actions = MissionHistoryService.getActionsBySquaddieInTurn({
                 history,
                 turnNumber: 0,
-                squaddieId: {
+                battleSquaddieId: {
                     inBattleSquaddieId: 999,
                     outOfBattleSquaddieId: "not-found",
                 },

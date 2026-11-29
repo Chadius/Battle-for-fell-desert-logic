@@ -42,7 +42,7 @@ describe("FlankingService", () => {
     ) => {
         coordinateMapCollectionManager.addSquaddie({
             mapId: MAP_ID,
-            squaddieId,
+            battleSquaddieId: squaddieId,
             coordinate: { row, col },
         })
     }
@@ -145,22 +145,22 @@ describe("FlankingService", () => {
 
         coordinateMapCollectionManager.addSquaddie({
             mapId: MAP_ID,
-            squaddieId: playerSquaddieId,
+            battleSquaddieId: playerSquaddieId,
             coordinate: undefined,
         })
         coordinateMapCollectionManager.addSquaddie({
             mapId: MAP_ID,
-            squaddieId: enemySquaddieId,
+            battleSquaddieId: enemySquaddieId,
             coordinate: undefined,
         })
         coordinateMapCollectionManager.addSquaddie({
             mapId: MAP_ID,
-            squaddieId: allySquaddieId,
+            battleSquaddieId: allySquaddieId,
             coordinate: undefined,
         })
         coordinateMapCollectionManager.addSquaddie({
             mapId: MAP_ID,
-            squaddieId: player2SquaddieId,
+            battleSquaddieId: player2SquaddieId,
             coordinate: undefined,
         })
     })
@@ -248,7 +248,7 @@ describe("FlankingService", () => {
 
             coordinateMapCollectionManager.addSquaddie({
                 mapId: MAP_ID,
-                squaddieId: enemy2SquaddieId,
+                battleSquaddieId: enemy2SquaddieId,
                 coordinate: undefined,
             })
 

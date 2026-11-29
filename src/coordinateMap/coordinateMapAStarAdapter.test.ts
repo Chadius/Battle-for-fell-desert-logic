@@ -569,7 +569,7 @@ describe("coordinateMapAStarAdapter", () => {
                 })
                 map = CoordinateMapService.addSquaddie({
                     map,
-                    squaddieId: noAffiliation0Id,
+                    battleSquaddieId: noAffiliation0Id,
                     coordinate: {
                         row: 0,
                         col: 0,
@@ -608,7 +608,7 @@ describe("coordinateMapAStarAdapter", () => {
                 })
                 map = CoordinateMapService.addSquaddie({
                     map,
-                    squaddieId: enemySquaddieId,
+                    battleSquaddieId: enemySquaddieId,
                     coordinate: {
                         row: 0,
                         col: 0,
@@ -620,7 +620,7 @@ describe("coordinateMapAStarAdapter", () => {
                 })
                 map = CoordinateMapService.addSquaddie({
                     map,
-                    squaddieId: playerSquaddieId,
+                    battleSquaddieId: playerSquaddieId,
                     coordinate: {
                         row: 0,
                         col: 2,
@@ -674,7 +674,7 @@ describe("coordinateMapAStarAdapter", () => {
                 })
                 map = CoordinateMapService.addSquaddie({
                     map,
-                    squaddieId: enemySquaddieId,
+                    battleSquaddieId: enemySquaddieId,
                     coordinate: {
                         row: 0,
                         col: 0,
@@ -686,7 +686,7 @@ describe("coordinateMapAStarAdapter", () => {
                 })
                 map = CoordinateMapService.addSquaddie({
                     map,
-                    squaddieId: playerSquaddieId,
+                    battleSquaddieId: playerSquaddieId,
                     coordinate: {
                         row: 0,
                         col: 2,
@@ -726,7 +726,7 @@ describe("coordinateMapAStarAdapter", () => {
                 })
                 map = CoordinateMapService.addSquaddie({
                     map,
-                    squaddieId: allySquaddieId,
+                    battleSquaddieId: allySquaddieId,
                     coordinate: {
                         row: 0,
                         col: 0,
@@ -738,7 +738,7 @@ describe("coordinateMapAStarAdapter", () => {
                 })
                 map = CoordinateMapService.addSquaddie({
                     map,
-                    squaddieId: playerSquaddieId,
+                    battleSquaddieId: playerSquaddieId,
                     coordinate: {
                         row: 0,
                         col: 2,
@@ -785,7 +785,7 @@ describe("coordinateMapAStarAdapter", () => {
                 })
                 map = CoordinateMapService.addSquaddie({
                     map,
-                    squaddieId: enemyBlockerId,
+                    battleSquaddieId: enemyBlockerId,
                     coordinate: { row: 0, col: 1 },
                 })
 
@@ -794,7 +794,7 @@ describe("coordinateMapAStarAdapter", () => {
                 })
                 map = CoordinateMapService.addSquaddie({
                     map,
-                    squaddieId: enemyActorId,
+                    battleSquaddieId: enemyActorId,
                     coordinate: { row: 0, col: 4 },
                 })
 
@@ -834,7 +834,7 @@ describe("coordinateMapAStarAdapter", () => {
                 })
                 map = CoordinateMapService.addSquaddie({
                     map,
-                    squaddieId: allySquaddieId,
+                    battleSquaddieId: allySquaddieId,
                     coordinate: {
                         row: 0,
                         col: 0,
@@ -846,7 +846,7 @@ describe("coordinateMapAStarAdapter", () => {
                 })
                 map = CoordinateMapService.addSquaddie({
                     map,
-                    squaddieId: playerSquaddieId,
+                    battleSquaddieId: playerSquaddieId,
                     coordinate: {
                         row: 0,
                         col: 2,

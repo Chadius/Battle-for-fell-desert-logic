@@ -93,7 +93,7 @@ describe("targetRangeValidation", () => {
             }
             coordinateMapCollectionManager.addSquaddie({
                 mapId,
-                squaddieId: enemy,
+                battleSquaddieId: enemy,
                 coordinate: { row: 0, col: 1 },
             })
 
@@ -146,7 +146,7 @@ describe("targetRangeValidation", () => {
             }
             coordinateMapCollectionManager.addSquaddie({
                 mapId,
-                squaddieId: enemy,
+                battleSquaddieId: enemy,
                 coordinate: { row: 0, col: 5 },
             })
 
@@ -204,7 +204,7 @@ describe("targetRangeValidation", () => {
             }
             coordinateMapCollectionManager.addSquaddie({
                 mapId,
-                squaddieId: ally,
+                battleSquaddieId: ally,
                 coordinate: { row: 0, col: 1 },
             })
 
@@ -257,7 +257,7 @@ describe("targetRangeValidation", () => {
             }
             coordinateMapCollectionManager.addSquaddie({
                 mapId,
-                squaddieId: ally,
+                battleSquaddieId: ally,
                 coordinate: { row: 0, col: 1 },
             })
 
@@ -315,7 +315,7 @@ describe("targetRangeValidation", () => {
             }
             coordinateMapCollectionManager.addSquaddie({
                 mapId,
-                squaddieId: enemy1,
+                battleSquaddieId: enemy1,
                 coordinate: { row: 0, col: 5 },
             })
 
@@ -336,7 +336,7 @@ describe("targetRangeValidation", () => {
             }
             coordinateMapCollectionManager.addSquaddie({
                 mapId,
-                squaddieId: enemy2,
+                battleSquaddieId: enemy2,
                 coordinate: { row: 0, col: 1 },
             })
 
@@ -394,7 +394,7 @@ describe("targetRangeValidation", () => {
             }
             coordinateMapCollectionManager.addSquaddie({
                 mapId,
-                squaddieId: enemy1,
+                battleSquaddieId: enemy1,
                 coordinate: { row: 0, col: 1 },
             })
 
@@ -415,7 +415,7 @@ describe("targetRangeValidation", () => {
             }
             coordinateMapCollectionManager.addSquaddie({
                 mapId,
-                squaddieId: enemy2,
+                battleSquaddieId: enemy2,
                 coordinate: { row: 1, col: 0 },
             })
 
@@ -468,7 +468,7 @@ describe("targetRangeValidation", () => {
             }
             coordinateMapCollectionManager.addSquaddie({
                 mapId,
-                squaddieId: enemy1,
+                battleSquaddieId: enemy1,
                 coordinate: { row: 0, col: 5 },
             })
 
@@ -489,7 +489,7 @@ describe("targetRangeValidation", () => {
             }
             coordinateMapCollectionManager.addSquaddie({
                 mapId,
-                squaddieId: enemy2,
+                battleSquaddieId: enemy2,
                 coordinate: { row: 0, col: 6 },
             })
 
@@ -590,7 +590,7 @@ describe("targetRangeValidation", () => {
         it("valid when target is reachable within range", () => {
             pathfindingCoordinateMapCollectionManager.addSquaddie({
                 mapId: pathfindingMapId,
-                squaddieId: pathfindingActor,
+                battleSquaddieId: pathfindingActor,
                 coordinate: { row: 0, col: 0 },
             })
 
@@ -613,7 +613,7 @@ describe("targetRangeValidation", () => {
             }
             pathfindingCoordinateMapCollectionManager.addSquaddie({
                 mapId: pathfindingMapId,
-                squaddieId: enemy,
+                battleSquaddieId: enemy,
                 coordinate: { row: 0, col: 1 },
             })
 
@@ -652,7 +652,7 @@ describe("targetRangeValidation", () => {
         it("invalid when target is unreachable due to path cost exceeding range", () => {
             pathfindingCoordinateMapCollectionManager.addSquaddie({
                 mapId: pathfindingMapId,
-                squaddieId: pathfindingActor,
+                battleSquaddieId: pathfindingActor,
                 coordinate: { row: 0, col: 0 },
             })
 
@@ -675,7 +675,7 @@ describe("targetRangeValidation", () => {
             }
             pathfindingCoordinateMapCollectionManager.addSquaddie({
                 mapId: pathfindingMapId,
-                squaddieId: enemy,
+                battleSquaddieId: enemy,
                 coordinate: { row: 0, col: 2 },
             })
 
@@ -719,7 +719,7 @@ describe("targetRangeValidation", () => {
         it("valid when action crosses over pits", () => {
             pathfindingCoordinateMapCollectionManager.addSquaddie({
                 mapId: pathfindingMapId,
-                squaddieId: pathfindingActor,
+                battleSquaddieId: pathfindingActor,
                 coordinate: { row: 0, col: 2 },
             })
 
@@ -742,7 +742,7 @@ describe("targetRangeValidation", () => {
             }
             pathfindingCoordinateMapCollectionManager.addSquaddie({
                 mapId: pathfindingMapId,
-                squaddieId: enemy,
+                battleSquaddieId: enemy,
                 coordinate: { row: 0, col: 4 },
             })
 
@@ -781,7 +781,7 @@ describe("targetRangeValidation", () => {
         it("invalid when wall blocks path", () => {
             pathfindingCoordinateMapCollectionManager.addSquaddie({
                 mapId: pathfindingMapId,
-                squaddieId: pathfindingActor,
+                battleSquaddieId: pathfindingActor,
                 coordinate: { row: 0, col: 4 },
             })
 
@@ -804,7 +804,7 @@ describe("targetRangeValidation", () => {
             }
             pathfindingCoordinateMapCollectionManager.addSquaddie({
                 mapId: pathfindingMapId,
-                squaddieId: enemy,
+                battleSquaddieId: enemy,
                 coordinate: { row: 0, col: 6 },
             })
 
@@ -848,7 +848,7 @@ describe("targetRangeValidation", () => {
         it("when one target is behind a wall, reports the targets are not visible", () => {
             pathfindingCoordinateMapCollectionManager.addSquaddie({
                 mapId: pathfindingMapId,
-                squaddieId: pathfindingActor,
+                battleSquaddieId: pathfindingActor,
                 coordinate: { row: 0, col: 4 },
             })
 
@@ -871,7 +871,7 @@ describe("targetRangeValidation", () => {
             }
             pathfindingCoordinateMapCollectionManager.addSquaddie({
                 mapId: pathfindingMapId,
-                squaddieId: enemy1,
+                battleSquaddieId: enemy1,
                 coordinate: { row: 0, col: 2 },
             })
 
@@ -894,7 +894,7 @@ describe("targetRangeValidation", () => {
             }
             pathfindingCoordinateMapCollectionManager.addSquaddie({
                 mapId: pathfindingMapId,
-                squaddieId: enemy2,
+                battleSquaddieId: enemy2,
                 coordinate: { row: 0, col: 6 },
             })
 

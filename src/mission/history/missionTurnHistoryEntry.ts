@@ -143,15 +143,15 @@ export const MissionTurnHistoryEntryService = {
 
     getSquaddieTurnRecord: ({
         turnHistoryEntry,
-        squaddieId,
+        battleSquaddieId,
     }: {
         turnHistoryEntry: MissionTurnHistoryEntry
-        squaddieId: BattleSquaddieId
+        battleSquaddieId: BattleSquaddieId
     }): SquaddieTurnRecord | undefined => {
         throwIfTurnHistoryIsUndefined(turnHistoryEntry, "getSquaddieEntry")
 
         const squaddieKey =
-            SquaddieIdConverterService.squaddieIdToKey(squaddieId)
+            SquaddieIdConverterService.squaddieIdToKey(battleSquaddieId)
         return turnHistoryEntry.squaddieTurnRecords.find(
             (s) => s.actingBattleSquaddieId === squaddieKey
         )

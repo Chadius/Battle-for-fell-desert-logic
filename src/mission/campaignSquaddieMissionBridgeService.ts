@@ -104,7 +104,7 @@ const placeCampaignSquaddieOnMap = ({
 
     coordinateMapCollectionManager.addSquaddie({
         mapId,
-        squaddieId: battleSquaddieId,
+        battleSquaddieId,
         coordinate,
     })
     return battleSquaddieId

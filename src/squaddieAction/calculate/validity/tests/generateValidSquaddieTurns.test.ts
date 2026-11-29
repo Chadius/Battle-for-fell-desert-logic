@@ -125,13 +125,13 @@ describe("generateValidSquaddieTurns", () => {
 
         coordinateMapCollectionManager.addSquaddie({
             mapId,
-            squaddieId: actor,
+            battleSquaddieId: actor,
             coordinate: { row: 0, col: 0 },
         })
 
         coordinateMapCollectionManager.addSquaddie({
             mapId,
-            squaddieId: enemy,
+            battleSquaddieId: enemy,
             coordinate: { row: 0, col: 4 },
         })
     })

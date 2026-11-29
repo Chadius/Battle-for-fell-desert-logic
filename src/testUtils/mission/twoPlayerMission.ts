@@ -271,12 +271,12 @@ export function createTwoPlayerMission({
     coordinateMapCollectionManager.addOrUpdate({ map: coordinateMap })
     coordinateMapCollectionManager.addSquaddie({
         mapId: "test_map",
-        squaddieId: player1Id,
+        battleSquaddieId: player1Id,
         coordinate: { row: 0, col: 0 },
     })
     coordinateMapCollectionManager.addSquaddie({
         mapId: "test_map",
-        squaddieId: player2Id,
+        battleSquaddieId: player2Id,
         coordinate: { row: 0, col: 1 },
     })
 

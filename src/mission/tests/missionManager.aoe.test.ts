@@ -120,22 +120,22 @@ describe("MissionManager", () => {
                 coordinateMapCollectionManager.addOrUpdate({ map })
                 coordinateMapCollectionManager.addSquaddie({
                     mapId: "line_map",
-                    squaddieId: actorId,
+                    battleSquaddieId: actorId,
                     coordinate: { row: 0, col: 0 },
                 })
                 coordinateMapCollectionManager.addSquaddie({
                     mapId: "line_map",
-                    squaddieId: enemyAId,
+                    battleSquaddieId: enemyAId,
                     coordinate: { row: 0, col: 2 },
                 })
                 coordinateMapCollectionManager.addSquaddie({
                     mapId: "line_map",
-                    squaddieId: enemyBId,
+                    battleSquaddieId: enemyBId,
                     coordinate: { row: 0, col: 4 },
                 })
                 coordinateMapCollectionManager.addSquaddie({
                     mapId: "line_map",
-                    squaddieId: enemyCId,
+                    battleSquaddieId: enemyCId,
                     coordinate: { row: 0, col: 5 },
                 })
 
@@ -316,22 +316,22 @@ describe("MissionManager", () => {
                 coordinateMapCollectionManager.addOrUpdate({ map })
                 coordinateMapCollectionManager.addSquaddie({
                     mapId: "bloom_map",
-                    squaddieId: actorId,
+                    battleSquaddieId: actorId,
                     coordinate: { row: 0, col: 0 },
                 })
                 coordinateMapCollectionManager.addSquaddie({
                     mapId: "bloom_map",
-                    squaddieId: enemyAId,
+                    battleSquaddieId: enemyAId,
                     coordinate: { row: 0, col: 1 },
                 })
                 coordinateMapCollectionManager.addSquaddie({
                     mapId: "bloom_map",
-                    squaddieId: enemyBId,
+                    battleSquaddieId: enemyBId,
                     coordinate: { row: 1, col: 1 },
                 })
                 coordinateMapCollectionManager.addSquaddie({
                     mapId: "bloom_map",
-                    squaddieId: enemyCId,
+                    battleSquaddieId: enemyCId,
                     coordinate: { row: 0, col: 3 },
                 })
 

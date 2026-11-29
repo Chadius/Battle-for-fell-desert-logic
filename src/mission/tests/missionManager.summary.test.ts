@@ -306,7 +306,7 @@ describe("MissionManager", () => {
             })
             coordinateMapCollectionManager.addSquaddie({
                 mapId: "testMap",
-                squaddieId: {
+                battleSquaddieId: {
                     inBattleSquaddieId: 0,
                     outOfBattleSquaddieId: "soldier",
                 },
@@ -318,7 +318,7 @@ describe("MissionManager", () => {
 
             coordinateMapCollectionManager.addSquaddie({
                 mapId: "testMap",
-                squaddieId: {
+                battleSquaddieId: {
                     inBattleSquaddieId: 0,
                     outOfBattleSquaddieId: "offscreen",
                 },

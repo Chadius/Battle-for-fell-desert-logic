@@ -101,11 +101,11 @@ export class CoordinateMapCollectionManager {
 
     addSquaddie({
         mapId,
-        squaddieId,
+        battleSquaddieId,
         coordinate,
     }: {
         mapId: string
-        squaddieId: BattleSquaddieId
+        battleSquaddieId: BattleSquaddieId
         coordinate: OffsetCoordinate | undefined
     }) {
         this.throwIfCoordinateMapCollectionWithMapIdIsUndefined(
@@ -123,7 +123,7 @@ export class CoordinateMapCollectionManager {
                 collection: this.coordinateMapCollection!,
                 map: CoordinateMapService.addSquaddie({
                     map,
-                    squaddieId,
+                    battleSquaddieId,
                     coordinate: coordinate ?? {
                         row: undefined,
                         col: undefined,
@@ -134,7 +134,7 @@ export class CoordinateMapCollectionManager {
 
     moveSquaddie(param: {
         mapId: string
-        squaddieId: BattleSquaddieId
+        battleSquaddieId: BattleSquaddieId
         coordinate: OffsetCoordinate | undefined
     }) {
         return this.addSquaddie(param)
@@ -142,10 +142,10 @@ export class CoordinateMapCollectionManager {
 
     getSquaddieCoordinate({
         mapId,
-        squaddieId,
+        battleSquaddieId,
     }: {
         mapId: string
-        squaddieId: BattleSquaddieId
+        battleSquaddieId: BattleSquaddieId
     }): OffsetMaybeOffmapCoordinate | undefined {
         this.throwIfCoordinateMapCollectionWithMapIdIsUndefined(
             mapId,
@@ -156,15 +156,18 @@ export class CoordinateMapCollectionManager {
             id: mapId,
         })
         if (map == undefined) return undefined
-        return CoordinateMapService.getSquaddieCoordinate({ map, squaddieId })
+        return CoordinateMapService.getSquaddieCoordinate({
+            map,
+            battleSquaddieId,
+        })
     }
 
     removeSquaddie({
         mapId,
-        squaddieId,
+        battleSquaddieId,
     }: {
         mapId: string
-        squaddieId: BattleSquaddieId
+        battleSquaddieId: BattleSquaddieId
     }): void {
         this.throwIfCoordinateMapCollectionWithMapIdIsUndefined(
             mapId,
@@ -179,7 +182,7 @@ export class CoordinateMapCollectionManager {
                 collection: this.coordinateMapCollection!,
                 map: CoordinateMapService.removeSquaddie({
                     map: map!,
-                    squaddieId,
+                    battleSquaddieId,
                 }),
             })
     }

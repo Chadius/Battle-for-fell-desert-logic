@@ -274,7 +274,7 @@ const moveSquaddie = ({
 
     map.manager.moveSquaddie({
         mapId: map.mapId,
-        squaddieId: result.battleSquaddieId,
+        battleSquaddieId: result.battleSquaddieId,
         coordinate: CoordinateMovePathService.getEndCoordinate(
             result.movement.expectedPath
         ),

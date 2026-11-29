@@ -222,7 +222,7 @@ describe("destination rejections", () => {
             )
             setup.coordinateMapCollectionManager.removeSquaddie({
                 mapId: setup.mapId,
-                squaddieId: setup.actor,
+                battleSquaddieId: setup.actor,
             })
 
             result = validateDestination({

@@ -357,17 +357,17 @@ describe("OFF_GUARD condition", () => {
             manager.addOrUpdate({ map })
             manager.addSquaddie({
                 mapId: MAP_ID,
-                squaddieId: actor,
+                battleSquaddieId: actor,
                 coordinate: { row: 0, col: 0 },
             })
             manager.addSquaddie({
                 mapId: MAP_ID,
-                squaddieId: target,
+                battleSquaddieId: target,
                 coordinate: { row: 0, col: 1 },
             })
             manager.addSquaddie({
                 mapId: MAP_ID,
-                squaddieId: ally,
+                battleSquaddieId: ally,
                 coordinate: { row: 0, col: 2 },
             })
             return manager
@@ -475,7 +475,7 @@ describe("OFF_GUARD condition", () => {
             coordinateMapCollectionManager = buildFlankingMap()
             coordinateMapCollectionManager.addSquaddie({
                 mapId: MAP_ID,
-                squaddieId: nonFlanker,
+                battleSquaddieId: nonFlanker,
                 coordinate: { row: 1, col: 0 },
             })
         })

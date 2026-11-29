@@ -89,11 +89,11 @@ export const CoordinateMapService = {
     },
     addSquaddie: ({
         map,
-        squaddieId,
+        battleSquaddieId,
         coordinate,
     }: {
         map: CoordinateMap
-        squaddieId: BattleSquaddieId
+        battleSquaddieId: BattleSquaddieId
         coordinate: OffsetMaybeOffmapCoordinate
     }): CoordinateMap => {
         const copyMap = cloneCoordinateMap(map)
@@ -105,9 +105,9 @@ export const CoordinateMapService = {
         if (
             squaddieAtDestination &&
             (squaddieAtDestination.outOfBattleSquaddieId !=
-                squaddieId.outOfBattleSquaddieId ||
+                battleSquaddieId.outOfBattleSquaddieId ||
                 squaddieAtDestination.inBattleSquaddieId !=
-                    squaddieId.inBattleSquaddieId)
+                    battleSquaddieId.inBattleSquaddieId)
         ) {
             throw new Error(
                 `[CoordinateMap.addSquaddie]: another squaddie is at (${coordinate.row}, ${coordinate.col}): ${squaddieAtDestination.outOfBattleSquaddieId} ${
@@ -117,7 +117,7 @@ export const CoordinateMapService = {
         }
 
         const squaddieKey =
-            SquaddieIdConverterService.squaddieIdToKey(squaddieId)
+            SquaddieIdConverterService.squaddieIdToKey(battleSquaddieId)
         if (copyMap.coordinateBySquaddie.has(squaddieKey)) {
             const oldCoordinate = copyMap.coordinateBySquaddie.get(squaddieKey)!
 
@@ -136,19 +136,19 @@ export const CoordinateMapService = {
 
         if (coordinate.row != undefined && coordinate.col != undefined)
             copyMap.coordinates[coordinate.row][coordinate.col].squaddieId = {
-                ...squaddieId,
+                ...battleSquaddieId,
             }
         return copyMap
     },
     getSquaddieCoordinate({
         map,
-        squaddieId,
+        battleSquaddieId,
     }: {
         map: CoordinateMap
-        squaddieId: BattleSquaddieId
+        battleSquaddieId: BattleSquaddieId
     }): OffsetMaybeOffmapCoordinate | undefined {
         return map.coordinateBySquaddie.get(
-            SquaddieIdConverterService.squaddieIdToKey(squaddieId)
+            SquaddieIdConverterService.squaddieIdToKey(battleSquaddieId)
         )
     },
     getSquaddieAtCoordinate: ({
@@ -165,13 +165,13 @@ export const CoordinateMapService = {
     },
     removeSquaddie: ({
         map,
-        squaddieId,
+        battleSquaddieId,
     }: {
         map: CoordinateMap
-        squaddieId: BattleSquaddieId
+        battleSquaddieId: BattleSquaddieId
     }): CoordinateMap => {
         const squaddieKey =
-            SquaddieIdConverterService.squaddieIdToKey(squaddieId)
+            SquaddieIdConverterService.squaddieIdToKey(battleSquaddieId)
         const squaddieCoordinateInfo = map.coordinateBySquaddie.get(squaddieKey)
         if (squaddieCoordinateInfo == undefined) return map
 
@@ -230,7 +230,7 @@ export const CoordinateMapService = {
 
         const startCoordinate = CoordinateMapService.getSquaddieCoordinate({
             map,
-            squaddieId: battleSquaddieId,
+            battleSquaddieId,
         })
 
         if (
@@ -336,11 +336,11 @@ export const CoordinateMapService = {
     canSquaddieStopAtCoordinate: ({
         map,
         coordinate,
-        squaddieId,
+        battleSquaddieId,
     }: {
         map: CoordinateMap
         coordinate: OffsetCoordinate
-        squaddieId?: BattleSquaddieId
+        battleSquaddieId?: BattleSquaddieId
     }): boolean => {
         if (!CoordinateMapService.isCoordinateOnMap({ coordinate, map }))
             return false
@@ -354,10 +354,10 @@ export const CoordinateMapService = {
             CoordinateMapService.getAllSquaddieCoordinatesOnMap(map)
         for (const info of allSquaddies) {
             if (
-                squaddieId != undefined &&
+                battleSquaddieId != undefined &&
                 BattleSquaddieIdService.isSameSquaddie(
                     info.squaddieId,
-                    squaddieId
+                    battleSquaddieId
                 )
             )
                 continue

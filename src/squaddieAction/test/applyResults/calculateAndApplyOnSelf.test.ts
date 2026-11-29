@@ -331,7 +331,7 @@ describe("Squaddie resolves actions on themself", () => {
             mapManager = new CoordinateMapCollectionManager(mapCollection)
             mapManager.addSquaddie({
                 mapId: "map",
-                squaddieId: {
+                battleSquaddieId: {
                     inBattleSquaddieId: inBattleSquaddieId,
                     outOfBattleSquaddieId: outOfBattleSquaddieId,
                 },
@@ -439,7 +439,7 @@ describe("Squaddie resolves actions on themself", () => {
                     expect(
                         CoordinateMapService.getSquaddieCoordinate({
                             map: mapManager.getMapById("map"),
-                            squaddieId: {
+                            battleSquaddieId: {
                                 inBattleSquaddieId: inBattleSquaddieId,
                                 outOfBattleSquaddieId: outOfBattleSquaddieId,
                             },

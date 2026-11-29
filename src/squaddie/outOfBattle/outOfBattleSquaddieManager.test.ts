@@ -146,7 +146,7 @@ describe("Out of Battle Squaddie Manager", () => {
         it("can get item max capacity with the squaddie", () => {
             expect(
                 manager.getItemCapacity({
-                    squaddieId: squaddie.id,
+                    outOfBattleSquaddieId: squaddie.id,
                 })
             ).toEqual(attributeSheet.items.maxCapacity)
         })
@@ -160,7 +160,7 @@ describe("Out of Battle Squaddie Manager", () => {
         it("can get items with the squaddie", () => {
             expect(
                 manager.getItemIds({
-                    squaddieId: squaddie.id,
+                    outOfBattleSquaddieId: squaddie.id,
                 })
             ).toEqual(attributeSheet.items.itemIds)
         })
@@ -172,69 +172,69 @@ describe("Out of Battle Squaddie Manager", () => {
 
             expect(
                 manager.getItemIds({
-                    squaddieId: squaddie.id,
+                    outOfBattleSquaddieId: squaddie.id,
                 })
             ).toEqual(["plateMail", "powerRune", "healPotion1"])
         })
 
         it("can add items to a squaddie", () => {
             manager.addItem({
-                squaddieId: squaddie.id,
+                outOfBattleSquaddieId: squaddie.id,
                 itemId: "poisonPestle1",
             })
 
             expect(
                 manager.getItemIds({
-                    squaddieId: squaddie.id,
+                    outOfBattleSquaddieId: squaddie.id,
                 })
             ).toEqual(["plateMail", "powerRune", "poisonPestle1"])
         })
         it("will not add items if at max capacity", () => {
             manager.addItem({
-                squaddieId: squaddie.id,
+                outOfBattleSquaddieId: squaddie.id,
                 itemId: "poisonPestle1",
             })
 
             manager.addItem({
-                squaddieId: squaddie.id,
+                outOfBattleSquaddieId: squaddie.id,
                 itemId: "will not add since we're at max capacity",
             })
 
             expect(
                 manager.getItemIds({
-                    squaddieId: squaddie.id,
+                    outOfBattleSquaddieId: squaddie.id,
                 })
             ).toEqual(["plateMail", "powerRune", "poisonPestle1"])
         })
 
         it("can reorder items", () => {
             manager.reorderItemSlots({
-                squaddieId: squaddie.id,
+                outOfBattleSquaddieId: squaddie.id,
                 itemSlotA: 0,
                 itemSlotB: 1,
             })
 
             expect(
                 manager.getItemIds({
-                    squaddieId: squaddie.id,
+                    outOfBattleSquaddieId: squaddie.id,
                 })
             ).toEqual(["powerRune", "plateMail"])
         })
 
         it("can remove items", () => {
             manager.addItem({
-                squaddieId: squaddie.id,
+                outOfBattleSquaddieId: squaddie.id,
                 itemId: "plateMail",
             })
 
             manager.removeItem({
-                squaddieId: squaddie.id,
+                outOfBattleSquaddieId: squaddie.id,
                 itemId: "plateMail",
             })
 
             expect(
                 manager.getItemIds({
-                    squaddieId: squaddie.id,
+                    outOfBattleSquaddieId: squaddie.id,
                 })
             ).toEqual(["powerRune", "plateMail"])
         })

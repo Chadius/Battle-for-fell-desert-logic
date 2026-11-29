@@ -17,7 +17,7 @@ describe("Coordinate Map", () => {
         const addSquaddieMap = CoordinateMapService.addSquaddie({
             map: originalMap,
             coordinate: { row: 1, col: 1 },
-            squaddieId: {
+            battleSquaddieId: {
                 inBattleSquaddieId: 0,
                 outOfBattleSquaddieId: "squaddie",
             },
@@ -40,7 +40,7 @@ describe("Coordinate Map", () => {
         expect(
             CoordinateMapService.getSquaddieCoordinate({
                 map: originalMap,
-                squaddieId: {
+                battleSquaddieId: {
                     inBattleSquaddieId: 0,
                     outOfBattleSquaddieId: "squaddie",
                 },
@@ -49,7 +49,7 @@ describe("Coordinate Map", () => {
         expect(
             CoordinateMapService.getSquaddieCoordinate({
                 map: addSquaddieMap,
-                squaddieId: {
+                battleSquaddieId: {
                     inBattleSquaddieId: 0,
                     outOfBattleSquaddieId: "squaddie",
                 },
@@ -59,7 +59,7 @@ describe("Coordinate Map", () => {
         const moveSquaddieMap = CoordinateMapService.addSquaddie({
             map: originalMap,
             coordinate: { row: 2, col: 1 },
-            squaddieId: {
+            battleSquaddieId: {
                 inBattleSquaddieId: 0,
                 outOfBattleSquaddieId: "squaddie",
             },
@@ -84,7 +84,7 @@ describe("Coordinate Map", () => {
         expect(
             CoordinateMapService.getSquaddieCoordinate({
                 map: addSquaddieMap,
-                squaddieId: {
+                battleSquaddieId: {
                     inBattleSquaddieId: 0,
                     outOfBattleSquaddieId: "squaddie",
                 },
@@ -93,7 +93,7 @@ describe("Coordinate Map", () => {
         expect(
             CoordinateMapService.getSquaddieCoordinate({
                 map: moveSquaddieMap,
-                squaddieId: {
+                battleSquaddieId: {
                     inBattleSquaddieId: 0,
                     outOfBattleSquaddieId: "squaddie",
                 },
@@ -125,7 +125,7 @@ describe("Coordinate Map", () => {
 
             map = CoordinateMapService.addSquaddie({
                 map,
-                squaddieId: {
+                battleSquaddieId: {
                     outOfBattleSquaddieId: "player-1",
                     inBattleSquaddieId: 0,
                 },
@@ -134,7 +134,7 @@ describe("Coordinate Map", () => {
 
             map = CoordinateMapService.addSquaddie({
                 map,
-                squaddieId: {
+                battleSquaddieId: {
                     outOfBattleSquaddieId: "enemy-1",
                     inBattleSquaddieId: 1,
                 },
@@ -172,7 +172,7 @@ describe("Coordinate Map", () => {
 
             map = CoordinateMapService.addSquaddie({
                 map,
-                squaddieId: {
+                battleSquaddieId: {
                     outOfBattleSquaddieId: "player-1",
                     inBattleSquaddieId: 0,
                 },
@@ -261,7 +261,7 @@ describe("Coordinate Map", () => {
 
             const squaddieCoord = CoordinateMapService.getSquaddieCoordinate({
                 map,
-                squaddieId: {
+                battleSquaddieId: {
                     outOfBattleSquaddieId: "player-1",
                     inBattleSquaddieId: 0,
                 },
@@ -277,7 +277,7 @@ describe("Coordinate Map", () => {
 
             originalMap = CoordinateMapService.addSquaddie({
                 map: originalMap,
-                squaddieId: {
+                battleSquaddieId: {
                     outOfBattleSquaddieId: "player-1",
                     inBattleSquaddieId: 0,
                 },
@@ -286,7 +286,7 @@ describe("Coordinate Map", () => {
 
             originalMap = CoordinateMapService.addSquaddie({
                 map: originalMap,
-                squaddieId: {
+                battleSquaddieId: {
                     outOfBattleSquaddieId: "player-1",
                     inBattleSquaddieId: 1,
                 },
@@ -304,7 +304,7 @@ describe("Coordinate Map", () => {
             expect(
                 CoordinateMapService.getSquaddieCoordinate({
                     map: deserializedMap,
-                    squaddieId: {
+                    battleSquaddieId: {
                         outOfBattleSquaddieId: "player-1",
                         inBattleSquaddieId: 0,
                     },
@@ -314,7 +314,7 @@ describe("Coordinate Map", () => {
             expect(
                 CoordinateMapService.getSquaddieCoordinate({
                     map: deserializedMap,
-                    squaddieId: {
+                    battleSquaddieId: {
                         outOfBattleSquaddieId: "player-1",
                         inBattleSquaddieId: 1,
                     },
@@ -337,7 +337,7 @@ describe("Coordinate Map", () => {
 
             originalMap = CoordinateMapService.addSquaddie({
                 map: originalMap,
-                squaddieId: {
+                battleSquaddieId: {
                     outOfBattleSquaddieId: "player-1",
                     inBattleSquaddieId: 0,
                 },
@@ -353,7 +353,7 @@ describe("Coordinate Map", () => {
             expect(
                 CoordinateMapService.getSquaddieCoordinate({
                     map: deserializedMap,
-                    squaddieId: {
+                    battleSquaddieId: {
                         outOfBattleSquaddieId: "player-1",
                         inBattleSquaddieId: 0,
                     },
@@ -377,7 +377,7 @@ describe("Coordinate Map", () => {
             map = CoordinateMapService.addSquaddie({
                 map,
                 coordinate: { row: 0, col: 1 },
-                squaddieId: {
+                battleSquaddieId: {
                     inBattleSquaddieId: 0,
                     outOfBattleSquaddieId: "squaddie",
                 },
@@ -408,7 +408,7 @@ describe("Coordinate Map", () => {
             map = CoordinateMapService.addSquaddie({
                 map,
                 coordinate: { row: 0, col: 0 },
-                squaddieId: {
+                battleSquaddieId: {
                     inBattleSquaddieId: 0,
                     outOfBattleSquaddieId: "squaddie",
                 },
@@ -438,7 +438,7 @@ describe("Coordinate Map", () => {
             map = CoordinateMapService.addSquaddie({
                 map,
                 coordinate: { row: 0, col: 0 },
-                squaddieId: {
+                battleSquaddieId: {
                     inBattleSquaddieId: 0,
                     outOfBattleSquaddieId: "squaddie",
                 },

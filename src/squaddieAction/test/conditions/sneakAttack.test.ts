@@ -494,17 +494,17 @@ describe("Sneak Attack", () => {
             coordinateMapCollectionManager.addOrUpdate({ map })
             coordinateMapCollectionManager.addSquaddie({
                 mapId: MAP_ID,
-                squaddieId: actor,
+                battleSquaddieId: actor,
                 coordinate: { row: 0, col: 0 },
             })
             coordinateMapCollectionManager.addSquaddie({
                 mapId: MAP_ID,
-                squaddieId: target,
+                battleSquaddieId: target,
                 coordinate: { row: 0, col: 1 },
             })
             coordinateMapCollectionManager.addSquaddie({
                 mapId: MAP_ID,
-                squaddieId: ally,
+                battleSquaddieId: ally,
                 coordinate: { row: 0, col: 2 },
             })
         })
