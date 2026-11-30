@@ -1730,10 +1730,9 @@ const groupSingleTargetsByCoordinate = ({
             mapId
         )
 
-    const allTargets: BattleSquaddieId[] = allSquaddiesOnMap.map((info) => ({
-        inBattleSquaddieId: info.squaddieId.inBattleSquaddieId,
-        outOfBattleSquaddieId: info.squaddieId.outOfBattleSquaddieId,
-    }))
+    const allTargets: BattleSquaddieId[] = allSquaddiesOnMap.map(
+        (squaddiePosition) => squaddiePosition.battleSquaddieId
+    )
 
     const affiliationFilteredTargets = filterTargetsByAffiliation({
         actor,

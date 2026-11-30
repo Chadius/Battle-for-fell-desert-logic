@@ -314,21 +314,21 @@ describe("Coordinate Map Manager", () => {
             expect(manager.getAllSquaddieCoordinatesOnMap("testMap")).toEqual(
                 expect.arrayContaining([
                     {
-                        squaddieId: {
+                        battleSquaddieId: {
                             outOfBattleSquaddieId: "soldier",
                             inBattleSquaddieId: 0,
                         },
                         coordinate: { row: 0, col: 2 },
                     },
                     {
-                        squaddieId: {
+                        battleSquaddieId: {
                             outOfBattleSquaddieId: "soldier",
                             inBattleSquaddieId: 1,
                         },
                         coordinate: { row: 1, col: 3 },
                     },
                     {
-                        squaddieId: {
+                        battleSquaddieId: {
                             outOfBattleSquaddieId: "offscreen",
                             inBattleSquaddieId: 0,
                         },

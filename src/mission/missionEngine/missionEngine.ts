@@ -96,6 +96,7 @@ import {
 import type {
     OffsetMaybeOffmapCoordinate,
     SerializedCoordinateMap,
+    SquaddiePosition,
 } from "../../coordinateMap/coordinateMap.js"
 import type { OffsetCoordinate } from "../../coordinateMap/offsetCoordinate.js"
 import { TurnControllerService, TurnControllerType } from "../turnController.js"
@@ -145,7 +146,7 @@ export interface MapTileInfo {
     col: number
     movementCost: number | undefined
     canStop: boolean
-    squaddieId: BattleSquaddieId | undefined
+    battleSquaddieId: BattleSquaddieId | undefined
 }
 
 export interface MapOverview {
@@ -1111,7 +1112,7 @@ export class MissionEngine {
             }) ?? defaultStrategyByAffiliation[affiliation]
 
         const decidedAction = strategy?.decideAction({
-            actorIds: battleSquaddieId,
+            actorBattleSquaddieId: battleSquaddieId,
             inBattleSquaddieManager:
                 this.missionManager!.inBattleSquaddieManager!,
             squaddieActionManager: this.missionManager!.squaddieActionManager!,
@@ -1382,18 +1383,13 @@ export class MissionEngine {
         const width = coordinateMap.coordinates[0].length
 
         const tiles: MapTileInfo[][] = coordinateMap.coordinates.map((row) =>
-            row.map((coordinate) => ({
-                row: coordinate.row,
-                col: coordinate.col,
-                movementCost: coordinate.movementCost,
-                canStop: coordinate.canStop,
-                squaddieId: coordinate.squaddieId
-                    ? {
-                          outOfBattleSquaddieId:
-                              coordinate.squaddieId.outOfBattleSquaddieId,
-                          inBattleSquaddieId:
-                              coordinate.squaddieId.inBattleSquaddieId,
-                      }
+            row.map((mapTile) => ({
+                row: mapTile.row,
+                col: mapTile.col,
+                movementCost: mapTile.movementCost,
+                canStop: mapTile.canStop,
+                battleSquaddieId: mapTile.battleSquaddieId
+                    ? { ...mapTile.battleSquaddieId }
                     : undefined,
             }))
         )
@@ -1420,10 +1416,7 @@ export class MissionEngine {
         )
     }
 
-    getAllSquaddiePositions(): Array<{
-        squaddieId: BattleSquaddieId
-        coordinate: OffsetMaybeOffmapCoordinate
-    }> {
+    getAllSquaddiePositions(): SquaddiePosition[] {
         this.throwIfMissionManagerIsUndefined(this.getAllSquaddiePositions.name)
         this.throwIfCoordinateMapCollectionManagerIsUndefined(
             this.getAllSquaddiePositions.name

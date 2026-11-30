@@ -152,13 +152,13 @@ describe("MissionEngine campaign squaddie deployment", () => {
             const positions = engine.getAllSquaddiePositions()
             const liniPosition = positions.find(
                 (position) =>
-                    position.squaddieId.outOfBattleSquaddieId ===
+                    position.battleSquaddieId.outOfBattleSquaddieId ===
                     LINI_OUT_OF_BATTLE_ID
             )
             expect(liniPosition?.coordinate).toEqual({ row: 0, col: 0 })
             const remPosition = positions.find(
                 (position) =>
-                    position.squaddieId.outOfBattleSquaddieId ===
+                    position.battleSquaddieId.outOfBattleSquaddieId ===
                     REM_OUT_OF_BATTLE_ID
             )
             expect(remPosition?.coordinate).toEqual({ row: 0, col: 1 })

@@ -5,7 +5,7 @@ import type { ReadiedAction } from "./readiedAction.js"
 import type { BattleSquaddieId } from "../squaddie/inBattle/battleSquaddieId.js"
 
 export interface AiStrategyInput {
-    actorIds: BattleSquaddieId
+    actorBattleSquaddieId: BattleSquaddieId
     inBattleSquaddieManager: InBattleSquaddieManager
     squaddieActionManager: SquaddieActionManager
     coordinateMapCollectionManager: CoordinateMapCollectionManager

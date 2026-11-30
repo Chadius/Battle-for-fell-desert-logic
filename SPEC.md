@@ -176,7 +176,8 @@ Collections are the equivalent of in-memory tables; Data Objects are pure value 
   facts (via `MissionEngine.getActionById`) after the readied action has been cleared.
 - Each `SquaddieActionResult` names the squaddie it affects with one `battleSquaddieId`. Saved
   mission history uses the same shape; a save whose results carry separate `inBattleSquaddieId`
-  and `outOfBattleSquaddieId` fields fails to load.
+  and `outOfBattleSquaddieId` fields fails to load. Likewise, a saved coordinate map names each tile's
+  squaddie with `battleSquaddieId`; a save whose tiles carry the old `squaddieId` field fails to load.
 
 ### Turn Structure
 

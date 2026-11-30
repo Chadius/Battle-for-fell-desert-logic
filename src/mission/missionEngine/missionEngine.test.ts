@@ -997,19 +997,21 @@ describe("MissionEngine", () => {
 
             expect(overview.tiles[0][0].movementCost).toBe(1)
             expect(overview.tiles[0][0].canStop).toBe(true)
-            expect(overview.tiles[0][0].squaddieId).toEqual(actorSquaddieId)
+            expect(overview.tiles[0][0].battleSquaddieId).toEqual(
+                actorSquaddieId
+            )
 
             expect(overview.tiles[0][1].movementCost).toBe(2)
             expect(overview.tiles[0][1].canStop).toBe(true)
-            expect(overview.tiles[0][1].squaddieId).toBeUndefined()
+            expect(overview.tiles[0][1].battleSquaddieId).toBeUndefined()
 
             expect(overview.tiles[0][2].movementCost).toBe(1)
             expect(overview.tiles[0][2].canStop).toBe(false)
-            expect(overview.tiles[0][2].squaddieId).toBeUndefined()
+            expect(overview.tiles[0][2].battleSquaddieId).toBeUndefined()
 
             expect(overview.tiles[0][3].movementCost).toBeUndefined()
             expect(overview.tiles[0][3].canStop).toBe(false)
-            expect(overview.tiles[0][3].squaddieId).toBeUndefined()
+            expect(overview.tiles[0][3].battleSquaddieId).toBeUndefined()
         })
 
         it("returns correct row and col for each tile", () => {

@@ -157,8 +157,8 @@ describe("MissionEngine map and position methods", () => {
             expect(positions).toHaveLength(2)
 
             const liniPosition = positions.find(
-                (p) =>
-                    p.squaddieId.outOfBattleSquaddieId ===
+                (squaddiePosition) =>
+                    squaddiePosition.battleSquaddieId.outOfBattleSquaddieId ===
                     MissionEngineTestHarnessIds.lini.outOfBattleSquaddieId
             )
             expect(liniPosition).toBeDefined()
@@ -166,8 +166,8 @@ describe("MissionEngine map and position methods", () => {
             expect(liniPosition!.coordinate.col).toBe(0)
 
             const slitherPosition = positions.find(
-                (p) =>
-                    p.squaddieId.outOfBattleSquaddieId ===
+                (squaddiePosition) =>
+                    squaddiePosition.battleSquaddieId.outOfBattleSquaddieId ===
                     MissionEngineTestHarnessIds.slitherDemon
                         .outOfBattleSquaddieId
             )

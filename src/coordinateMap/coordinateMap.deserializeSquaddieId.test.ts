@@ -21,6 +21,19 @@ describe("CoordinateMapService.deserialize with a squaddie on the map", () => {
         return CoordinateMapService.serialize(map)
     }
 
+    const withTileSquaddieUnderOutdatedFieldName = (
+        serializedMap: SerializedCoordinateMap
+    ) => ({
+        ...serializedMap,
+        coordinates: serializedMap.coordinates.map((row) =>
+            row.map(({ battleSquaddieId, ...tile }) =>
+                battleSquaddieId == undefined
+                    ? tile
+                    : { ...tile, squaddieId: battleSquaddieId }
+            )
+        ),
+    })
+
     describe("when the squaddie's out-of-battle ID is present", () => {
         it("loads the map with the squaddie where it was placed", () => {
             const map = CoordinateMapService.deserialize(
@@ -44,6 +57,18 @@ describe("CoordinateMapService.deserialize with a squaddie on the map", () => {
             expect(() =>
                 CoordinateMapService.deserialize(serializedMapWithSquaddie(""))
             ).toThrow("outOfBattleSquaddieId")
+        })
+    })
+
+    describe("when a saved tile names its squaddie with the outdated squaddieId field", () => {
+        it("refuses to load the map", () => {
+            expect(() =>
+                CoordinateMapService.deserialize(
+                    withTileSquaddieUnderOutdatedFieldName(
+                        serializedMapWithSquaddie("soldier")
+                    )
+                )
+            ).toThrow("squaddieId")
         })
     })
 })

@@ -233,7 +233,7 @@ describe("Coordinate Map", () => {
                             col: 0,
                             movementCost: 1,
                             canStop: true,
-                            squaddieId: {
+                            battleSquaddieId: {
                                 outOfBattleSquaddieId: "player-1",
                                 inBattleSquaddieId: 0,
                             },

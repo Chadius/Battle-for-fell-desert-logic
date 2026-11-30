@@ -13,11 +13,12 @@ import type { OffsetCoordinate } from "../../coordinateMap/offsetCoordinate.js"
 import type { BattleSquaddieId } from "../../squaddie/inBattle/battleSquaddieId.js"
 import type { AStarGraph } from "../../aStarSearch/aStarGraph.js"
 import { DEFAULT_MOVE_ACTION_ID } from "../../squaddieAction/squaddieAction.js"
+import type { SquaddiePosition } from "../../coordinateMap/coordinateMap.js"
 
 export class SimpleAggressorStrategy implements AiStrategy {
     decideAction(input: AiStrategyInput): ReadiedAction | undefined {
         const {
-            actorIds: actorBattleSquaddieId,
+            actorBattleSquaddieId,
             inBattleSquaddieManager,
             squaddieActionManager,
             coordinateMapCollectionManager,
@@ -98,10 +99,7 @@ const collectHostilesWithDistance = ({
     actorAffiliation,
     inBattleSquaddieManager,
 }: {
-    allOnMap: {
-        squaddieId: BattleSquaddieId
-        coordinate: { row: number | undefined; col: number | undefined }
-    }[]
+    allOnMap: SquaddiePosition[]
     actorCoordinate: OffsetCoordinate
     actorAffiliation: ReturnType<
         typeof inBattleSquaddieManager.getSquaddieAffiliation
@@ -118,7 +116,7 @@ const collectHostilesWithDistance = ({
         distance: number
     }[] = []
 
-    for (const { squaddieId: battleSquaddieId, coordinate } of allOnMap) {
+    for (const { battleSquaddieId, coordinate } of allOnMap) {
         if (coordinate.row == undefined || coordinate.col == undefined) continue
         if (inBattleSquaddieManager.isSquaddieDefeated(battleSquaddieId))
             continue

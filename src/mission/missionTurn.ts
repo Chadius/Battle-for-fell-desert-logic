@@ -239,7 +239,7 @@ const hasSquaddiesThatCanAct = (
             info.coordinate.row != undefined && info.coordinate.col != undefined
     )
 
-    for (const { squaddieId: battleSquaddieId } of squaddiesOnMap) {
+    for (const { battleSquaddieId } of squaddiesOnMap) {
         const squaddieAffiliation =
             inBattleSquaddieManager.getSquaddieAffiliation(battleSquaddieId)
 

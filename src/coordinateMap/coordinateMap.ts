@@ -18,8 +18,8 @@ import { AStarSearchService } from "../aStarSearch/aStarSearch.js"
 import type { AStarGraph } from "../aStarSearch/aStarGraph.js"
 import {
     type BattleSquaddieId,
-    BattleSquaddieIdService,
     battleSquaddieIdSchema,
+    BattleSquaddieIdService,
 } from "../squaddie/inBattle/battleSquaddieId.js"
 import { SquaddieIdConverterService } from "../squaddie/idConverterService.js"
 
@@ -28,28 +28,35 @@ export type OffsetMaybeOffmapCoordinate = {
     col: number | undefined
 }
 
-interface Coordinate {
+export interface SquaddiePosition {
+    battleSquaddieId: BattleSquaddieId
+    coordinate: OffsetMaybeOffmapCoordinate
+}
+
+interface MapTile {
     row: number
     col: number
     movementCost?: number
     canStop: boolean
-    squaddieId?: BattleSquaddieId
+    battleSquaddieId?: BattleSquaddieId
 }
 
 export interface CoordinateMap {
     id: string
-    coordinates: Coordinate[][]
+    coordinates: MapTile[][]
     coordinateBySquaddie: Map<string, OffsetMaybeOffmapCoordinate>
     coordinatesSquaddiesCannotStopOn: Set<string>
 }
 
-const coordinateSchema = z.object({
-    row: z.number(),
-    col: z.number(),
-    movementCost: z.number().optional(),
-    canStop: z.boolean(),
-    squaddieId: battleSquaddieIdSchema.optional(),
-})
+const mapTileSchema = z
+    .object({
+        row: z.number(),
+        col: z.number(),
+        movementCost: z.number().optional(),
+        canStop: z.boolean(),
+        battleSquaddieId: battleSquaddieIdSchema.optional(),
+    })
+    .strict()
 
 const offsetMaybeOffmapCoordinateSchema = z.object({
     row: z.number().optional(),
@@ -58,7 +65,7 @@ const offsetMaybeOffmapCoordinateSchema = z.object({
 
 export const coordinateMapSchema = z.object({
     id: z.string().min(1),
-    coordinates: z.array(z.array(coordinateSchema)),
+    coordinates: z.array(z.array(mapTileSchema)),
     coordinateBySquaddie: z.record(
         z.string(),
         offsetMaybeOffmapCoordinateSchema
@@ -76,13 +83,13 @@ export const CoordinateMapService = {
         id: string
         movementProperties: string[]
     }): CoordinateMap => {
-        const coordinates =
-            convertMovementPropertiesIntoCoordinates(movementProperties)
+        const mapTiles =
+            convertMovementPropertiesIntoMapTiles(movementProperties)
         const coordinatesSquaddiesCannotStopOn: Set<string> =
-            calculateCoordinateProperties(coordinates)
+            calculateCannotStopCoordinates(mapTiles)
         return {
             id,
-            coordinates,
+            coordinates: mapTiles,
             coordinatesSquaddiesCannotStopOn,
             coordinateBySquaddie: new Map(),
         }
@@ -101,7 +108,8 @@ export const CoordinateMapService = {
             coordinate.row == undefined && coordinate.col == undefined
         const squaddieAtDestination =
             !willMoveSquaddieOffMap &&
-            copyMap.coordinates[coordinate.row!][coordinate.col!].squaddieId
+            copyMap.coordinates[coordinate.row!][coordinate.col!]
+                .battleSquaddieId
         if (
             squaddieAtDestination &&
             (squaddieAtDestination.outOfBattleSquaddieId !=
@@ -127,7 +135,7 @@ export const CoordinateMapService = {
             ) {
                 copyMap.coordinates[oldCoordinate.row][
                     oldCoordinate.col
-                ].squaddieId = undefined
+                ].battleSquaddieId = undefined
             }
             copyMap.coordinateBySquaddie.delete(squaddieKey)
         }
@@ -135,7 +143,9 @@ export const CoordinateMapService = {
         copyMap.coordinateBySquaddie.set(squaddieKey, { ...coordinate })
 
         if (coordinate.row != undefined && coordinate.col != undefined)
-            copyMap.coordinates[coordinate.row][coordinate.col].squaddieId = {
+            copyMap.coordinates[coordinate.row][
+                coordinate.col
+            ].battleSquaddieId = {
                 ...battleSquaddieId,
             }
         return copyMap
@@ -158,10 +168,9 @@ export const CoordinateMapService = {
         map: CoordinateMap
         coordinate: OffsetCoordinate
     }): BattleSquaddieId | undefined => {
-        const coordinateDescription =
-            map.coordinates[coordinate.row]?.[coordinate.col]
-        if (coordinateDescription == undefined) return undefined
-        return coordinateDescription.squaddieId
+        const mapTile = map.coordinates[coordinate.row]?.[coordinate.col]
+        if (mapTile == undefined) return undefined
+        return mapTile.battleSquaddieId
     },
     removeSquaddie: ({
         map,
@@ -183,28 +192,25 @@ export const CoordinateMapService = {
         )
             copyMap.coordinates[squaddieCoordinateInfo.row][
                 squaddieCoordinateInfo.col
-            ].squaddieId = undefined
+            ].battleSquaddieId = undefined
         copyMap.coordinateBySquaddie.delete(squaddieKey)
         return copyMap
     },
     getAllSquaddieCoordinatesOnMap: (
         map: CoordinateMap
-    ): {
-        squaddieId: BattleSquaddieId
-        coordinate: OffsetMaybeOffmapCoordinate
-    }[] => {
-        let squaddieCoordinateInfo = []
+    ): SquaddiePosition[] => {
+        const squaddiePositions: SquaddiePosition[] = []
         for (const [
             squaddieKey,
             coordinate,
         ] of map.coordinateBySquaddie.entries()) {
-            squaddieCoordinateInfo.push({
-                squaddieId:
+            squaddiePositions.push({
+                battleSquaddieId:
                     SquaddieIdConverterService.keyToSquaddieId(squaddieKey),
                 coordinate: { ...coordinate },
             })
         }
-        return squaddieCoordinateInfo
+        return squaddiePositions
     },
     calculateRoute: ({
         map,
@@ -350,20 +356,20 @@ export const CoordinateMapService = {
         if (map.coordinatesSquaddiesCannotStopOn.has(coordinateKey))
             return false
 
-        const allSquaddies =
+        const allSquaddiePositions =
             CoordinateMapService.getAllSquaddieCoordinatesOnMap(map)
-        for (const info of allSquaddies) {
+        for (const squaddiePosition of allSquaddiePositions) {
             if (
                 battleSquaddieId != undefined &&
                 BattleSquaddieIdService.isSameSquaddie(
-                    info.squaddieId,
+                    squaddiePosition.battleSquaddieId,
                     battleSquaddieId
                 )
             )
                 continue
             if (
-                info.coordinate.row === coordinate.row &&
-                info.coordinate.col === coordinate.col
+                squaddiePosition.coordinate.row === coordinate.row &&
+                squaddiePosition.coordinate.col === coordinate.col
             )
                 return false
         }
@@ -385,7 +391,7 @@ export const CoordinateMapService = {
         return {
             id: map.id,
             coordinates: map.coordinates.map((row) =>
-                row.map((c) => cloneCoordinate(c))
+                row.map((mapTile) => cloneMapTile(mapTile))
             ),
             coordinateBySquaddie,
             coordinatesSquaddiesCannotStopOn: Array.from(
@@ -418,7 +424,7 @@ export const CoordinateMapService = {
         return {
             id: serialized.id,
             coordinates: serialized.coordinates.map((row) =>
-                row.map((c) => cloneCoordinate(c))
+                row.map((mapTile) => cloneMapTile(mapTile))
             ),
             coordinateBySquaddie,
             coordinatesSquaddiesCannotStopOn: new Set(
@@ -439,13 +445,13 @@ export const CoordinateMapService = {
     },
 }
 
-const convertMovementPropertiesIntoCoordinates = (
+const convertMovementPropertiesIntoMapTiles = (
     movementProperties: string[]
-): Coordinate[][] => {
-    const coordinates: Coordinate[][] = []
+): MapTile[][] => {
+    const mapTiles: MapTile[][] = []
 
     for (const [row, rowString] of movementProperties.entries()) {
-        const coordinateRow: Coordinate[] = []
+        const mapTileRow: MapTile[] = []
         const coordinateChars = rowString
             .split(" ")
             .map((s) => s.trim())
@@ -453,7 +459,7 @@ const convertMovementPropertiesIntoCoordinates = (
         for (const [col, char] of coordinateChars.entries()) {
             switch (char) {
                 case "1":
-                    coordinateRow.push({
+                    mapTileRow.push({
                         row,
                         col,
                         movementCost: 1,
@@ -461,7 +467,7 @@ const convertMovementPropertiesIntoCoordinates = (
                     })
                     break
                 case "2":
-                    coordinateRow.push({
+                    mapTileRow.push({
                         row,
                         col,
                         movementCost: 2,
@@ -469,7 +475,7 @@ const convertMovementPropertiesIntoCoordinates = (
                     })
                     break
                 case "-":
-                    coordinateRow.push({
+                    mapTileRow.push({
                         row,
                         col,
                         movementCost: 1,
@@ -477,7 +483,7 @@ const convertMovementPropertiesIntoCoordinates = (
                     })
                     break
                 default:
-                    coordinateRow.push({
+                    mapTileRow.push({
                         row,
                         col,
                         movementCost: undefined,
@@ -485,23 +491,23 @@ const convertMovementPropertiesIntoCoordinates = (
                     })
             }
         }
-        coordinates.push(coordinateRow)
+        mapTiles.push(mapTileRow)
     }
 
-    let lengthOfLongestRow = Math.max(...coordinates.map((row) => row.length))
+    let lengthOfLongestRow = Math.max(...mapTiles.map((row) => row.length))
 
-    for (const [row, coordinateRow] of coordinates.entries()) {
-        while (coordinateRow.length < lengthOfLongestRow) {
-            coordinateRow.push({
+    for (const [row, mapTileRow] of mapTiles.entries()) {
+        while (mapTileRow.length < lengthOfLongestRow) {
+            mapTileRow.push({
                 row,
-                col: coordinateRow.length,
+                col: mapTileRow.length,
                 movementCost: undefined,
                 canStop: false,
             })
         }
     }
 
-    return coordinates
+    return mapTiles
 }
 
 const cloneCoordinateMap = (original: CoordinateMap): CoordinateMap => {
@@ -518,25 +524,21 @@ const cloneCoordinateMap = (original: CoordinateMap): CoordinateMap => {
     return {
         id: original.id,
         coordinates: original.coordinates.map((row) =>
-            row.map((c) => cloneCoordinate(c))
+            row.map((mapTile) => cloneMapTile(mapTile))
         ),
         coordinateBySquaddie: cloneCoordinateBySquaddie,
         coordinatesSquaddiesCannotStopOn: cloneCoordinatesSquaddiesCannotStopOn,
     }
 }
 
-const cloneCoordinate = (original: Coordinate): Coordinate => {
+const cloneMapTile = (original: MapTile): MapTile => {
     return {
         row: original.row,
         col: original.col,
         movementCost: original.movementCost,
         canStop: original.canStop,
-        squaddieId: original.squaddieId
-            ? {
-                  inBattleSquaddieId: original.squaddieId.inBattleSquaddieId,
-                  outOfBattleSquaddieId:
-                      original.squaddieId.outOfBattleSquaddieId,
-              }
+        battleSquaddieId: original.battleSquaddieId
+            ? { ...original.battleSquaddieId }
             : undefined,
     }
 }
@@ -650,15 +652,13 @@ const searchForPath = ({
     })
 }
 
-const calculateCoordinateProperties = (
-    coordinates: Coordinate[][]
-): Set<string> => {
+const calculateCannotStopCoordinates = (mapTiles: MapTile[][]): Set<string> => {
     const cannotStopCoordinates: Set<string> = new Set()
-    for (const row of coordinates) {
-        for (const coordinate of row) {
-            if (!coordinate.canStop) {
+    for (const row of mapTiles) {
+        for (const mapTile of row) {
+            if (!mapTile.canStop) {
                 cannotStopCoordinates.add(
-                    OffsetCoordinateService.coordinateToKey(coordinate)
+                    OffsetCoordinateService.coordinateToKey(mapTile)
                 )
             }
         }

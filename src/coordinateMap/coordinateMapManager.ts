@@ -8,6 +8,7 @@ import {
     CoordinateMapService,
     type OffsetMaybeOffmapCoordinate,
     type SerializedCoordinateMap,
+    type SquaddiePosition,
 } from "./coordinateMap.js"
 import type { OffsetCoordinate } from "./offsetCoordinate.js"
 
@@ -206,10 +207,7 @@ export class CoordinateMapCollectionManager {
         return CoordinateMapService.getSquaddieAtCoordinate({ map, coordinate })
     }
 
-    getAllSquaddieCoordinatesOnMap(id: string): {
-        squaddieId: BattleSquaddieId
-        coordinate: OffsetMaybeOffmapCoordinate
-    }[] {
+    getAllSquaddieCoordinatesOnMap(id: string): SquaddiePosition[] {
         this.throwIfCoordinateMapCollectionWithMapIdIsUndefined(
             id,
             this.getAllSquaddieCoordinatesOnMap.name

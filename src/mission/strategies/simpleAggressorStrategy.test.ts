@@ -25,7 +25,7 @@ describe("SimpleAggressorStrategy", () => {
     let squaddieActionManager: SquaddieActionManager
     let inBattleSquaddieManager: InBattleSquaddieManager
     let coordinateMapCollectionManager: CoordinateMapCollectionManager
-    let actorId: BattleSquaddieId
+    let actorBattleSquaddieId: BattleSquaddieId
     let targetId: BattleSquaddieId
     const mapId = "test-map"
     const meleeAttackId = "melee-attack"
@@ -80,7 +80,7 @@ describe("SimpleAggressorStrategy", () => {
             inBattleSquaddieManager.createNewSquaddie({
                 outOfBattleSquaddieId: "actor",
             })
-        actorId = {
+        actorBattleSquaddieId = {
             inBattleSquaddieId: actorInBattleId,
             outOfBattleSquaddieId: "actor",
         }
@@ -127,7 +127,7 @@ describe("SimpleAggressorStrategy", () => {
     }
 
     const buildInput = (): AiStrategyInput => ({
-        actorIds: actorId,
+        actorBattleSquaddieId,
         inBattleSquaddieManager,
         squaddieActionManager,
         coordinateMapCollectionManager,
@@ -143,7 +143,7 @@ describe("SimpleAggressorStrategy", () => {
     it("attacks adjacent foe", () => {
         coordinateMapCollectionManager.addSquaddie({
             mapId,
-            battleSquaddieId: actorId,
+            battleSquaddieId: actorBattleSquaddieId,
             coordinate: { row: 0, col: 0 },
         })
         coordinateMapCollectionManager.addSquaddie({
@@ -156,14 +156,14 @@ describe("SimpleAggressorStrategy", () => {
 
         expect(result).toBeDefined()
         expect(result!.action.id).toBe(meleeAttackId)
-        expect(result!.actor).toEqual(actorId)
+        expect(result!.actor).toEqual(actorBattleSquaddieId)
         expect(result!.targets).toEqual([targetId])
     })
 
     it("moves toward foe a few spaces away", () => {
         coordinateMapCollectionManager.addSquaddie({
             mapId,
-            battleSquaddieId: actorId,
+            battleSquaddieId: actorBattleSquaddieId,
             coordinate: { row: 0, col: 0 },
         })
         coordinateMapCollectionManager.addSquaddie({
@@ -176,7 +176,7 @@ describe("SimpleAggressorStrategy", () => {
 
         expect(result).toBeDefined()
         expect(result!.action.id).toBe(DEFAULT_MOVE_ACTION_ID)
-        expect(result!.actor).toEqual(actorId)
+        expect(result!.actor).toEqual(actorBattleSquaddieId)
         expect(result!.action.decisions?.targetDestination).toEqual(
             expect.objectContaining({ row: 0, col: 2 })
         )
@@ -185,7 +185,7 @@ describe("SimpleAggressorStrategy", () => {
     it("returns undefined when foe is too far for remaining AP", () => {
         coordinateMapCollectionManager.addSquaddie({
             mapId,
-            battleSquaddieId: actorId,
+            battleSquaddieId: actorBattleSquaddieId,
             coordinate: { row: 0, col: 0 },
         })
         coordinateMapCollectionManager.addSquaddie({
@@ -195,7 +195,7 @@ describe("SimpleAggressorStrategy", () => {
         })
 
         inBattleSquaddieManager.spendActionPoints({
-            battleSquaddieId: actorId,
+            battleSquaddieId: actorBattleSquaddieId,
             actionPoints: 2,
         })
 
@@ -208,7 +208,7 @@ describe("SimpleAggressorStrategy", () => {
         createMapWithProperties("1 X 1")
         coordinateMapCollectionManager.addSquaddie({
             mapId,
-            battleSquaddieId: actorId,
+            battleSquaddieId: actorBattleSquaddieId,
             coordinate: { row: 0, col: 0 },
         })
         coordinateMapCollectionManager.addSquaddie({
@@ -226,7 +226,7 @@ describe("SimpleAggressorStrategy", () => {
         createMapWithProperties("1 2 2 2 1")
         coordinateMapCollectionManager.addSquaddie({
             mapId,
-            battleSquaddieId: actorId,
+            battleSquaddieId: actorBattleSquaddieId,
             coordinate: { row: 0, col: 0 },
         })
         coordinateMapCollectionManager.addSquaddie({
@@ -236,7 +236,7 @@ describe("SimpleAggressorStrategy", () => {
         })
 
         inBattleSquaddieManager.spendActionPoints({
-            battleSquaddieId: actorId,
+            battleSquaddieId: actorBattleSquaddieId,
             actionPoints: 1,
         })
 

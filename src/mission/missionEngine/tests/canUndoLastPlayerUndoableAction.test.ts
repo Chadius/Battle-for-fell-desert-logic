@@ -212,9 +212,9 @@ describe("MissionEngine.canUndoLastPlayerUndoableAction", () => {
         for (const row of missionEngine.getMapOverview().tiles) {
             for (const tile of row) {
                 if (
-                    tile.squaddieId != undefined &&
+                    tile.battleSquaddieId != undefined &&
                     SquaddieIdConverterService.squaddieIdToKey(
-                        tile.squaddieId
+                        tile.battleSquaddieId
                     ) === playerKey
                 ) {
                     return { row: tile.row, col: tile.col }
