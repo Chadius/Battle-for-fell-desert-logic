@@ -35,8 +35,8 @@ describe("ProbabilityLookup", () => {
             })
         })
 
-        it("cannot succeed when bonus is -19 or lower", () => {
-            const testBonuses = [-19, -20, -100]
+        it("cannot succeed when bonus is -18 or lower", () => {
+            const testBonuses = [-18, -19, -20, -100]
 
             testBonuses.forEach((bonus) => {
                 const result =
@@ -51,8 +51,8 @@ describe("ProbabilityLookup", () => {
             })
         })
 
-        it("cannot critically succeed when bonus is -13 or lower (but above -19)", () => {
-            const testBonuses = [-13, -14, -15, -16, -17, -18]
+        it("cannot critically succeed when bonus is -13 or lower (but above -18)", () => {
+            const testBonuses = [-13, -14, -15, -16, -17]
 
             testBonuses.forEach((bonus) => {
                 const result =

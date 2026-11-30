@@ -69,9 +69,21 @@ Collections are the equivalent of in-memory tables; Data Objects are pure value 
 - **Effects** include: spend/restore action points, deal damage, heal, apply/dispel/treat conditions,
   move to a destination.
 - **Hit calculation**: actor rolls 2d6, adds proficiency bonus and attribute modifier, subtracts
-  target defense; result maps to a degree of success.
+  target defense; result maps to a degree of success. `DegreeOfSuccessService.getDegreeForRoll`
+  is the one rule: a value of 6 or more is a Critical, 0 to 5 a Success, -1 to -5 a Failure, and
+  -6 or less a Botch; double sixes raise the degree one step and double ones lower it.
+- An action lists the degrees it can reach in `degreesOfSuccess`, which must include `SUCCESS`.
+  An `AUTOMATIC_SUCCESS` action lists only `SUCCESS`. `SquaddieActionService.new` throws and the
+  action schema rejects either mistake. A rolled degree the action does not list becomes the nearest
+  one it does (`DegreeOfSuccessService.getNearestSupportedDegree`): a Critical becomes a Success, a
+  Botch becomes a Failure (or a Success if the action cannot fail), and a Failure becomes a Success.
 - `SquaddieActionForecastCalculator` computes probability distributions (out of 36) for each
-  outcome before committing.
+  outcome before committing, by running all 36 rolls through the same two rules as the dice, so a
+  forecast always matches what the dice can produce. A forecast (`calculateForecastedResults`, surfaced by
+  `MissionEngine.previewReadiedActionAndForecastResults`) lists every degree in the action's
+  `degreesOfSuccess`, even at 0/36 — an attack too penalized to critically hit still reports
+  Critical at 0 — and never a degree the action does not support (a Shield Raise listing only
+  `SUCCESS` reports only Success).
   Each forecast's `modifierBreakdown` carries `isFlankingTarget` (the actor flanks the target) and
   `isTargetOffGuardByFlanking` (the flank actually lowered the target's Armor by 1: the action is
   defended by Armor and the target is not already OFF_GUARD), so a host shows an Off-Guard badge

@@ -1,6 +1,9 @@
 import type { CoordinateMapCollectionManager } from "../../../coordinateMap/coordinateMapManager.js"
 import type { TDegreeOfSuccess } from "../../../degreesOfSuccess/degreeOfSuccess.js"
-import { DegreeOfSuccess } from "../../../degreesOfSuccess/degreeOfSuccess.js"
+import {
+    DegreeOfSuccess,
+    DegreeOfSuccessService,
+} from "../../../degreesOfSuccess/degreeOfSuccess.js"
 import type { InBattleSquaddieManager } from "../../../squaddie/inBattle/inBattleSquaddieManager.js"
 import type { SquaddieActionManager } from "../../squaddieActionManager.js"
 import {
@@ -202,18 +205,8 @@ export const SquaddieActionResultCalculator = {
         targetModifierDifferences: Map<string, number>
         supportedDegreesOfSuccess?: TDegreeOfSuccess[]
     }): Map<string, TDegreeOfSuccess> => {
-        const rollTotal = actorRoll[0] + actorRoll[1]
-        const isMaxRoll = actorRoll[0] === 6 && actorRoll[1] === 6
-        const isMinRoll = actorRoll[0] === 1 && actorRoll[1] === 1
-
-        const allowedDegrees: Set<TDegreeOfSuccess> = new Set(
-            supportedDegreesOfSuccess ?? [
-                DegreeOfSuccess.CRITICAL,
-                DegreeOfSuccess.SUCCESS,
-                DegreeOfSuccess.FAILURE,
-                DegreeOfSuccess.BOTCH,
-            ]
-        )
+        const supportedDegrees: TDegreeOfSuccess[] =
+            supportedDegreesOfSuccess ?? Object.values(DegreeOfSuccess)
 
         const results = new Map<string, TDegreeOfSuccess>()
 
@@ -221,19 +214,18 @@ export const SquaddieActionResultCalculator = {
             targetKey,
             modifierDifference,
         ] of targetModifierDifferences) {
-            const totalValue = rollTotal + modifierDifference
+            const degree = DegreeOfSuccessService.getDegreeForRoll({
+                dice: actorRoll,
+                modifier: modifierDifference,
+            })
 
-            let degree = getBaseDegreeFromValue(totalValue)
-
-            if (isMaxRoll) {
-                degree = increaseDegree(degree)
-            } else if (isMinRoll) {
-                degree = decreaseDegree(degree)
-            }
-
-            degree = redistributeUnsupportedDegree(degree, allowedDegrees)
-
-            results.set(targetKey, degree)
+            results.set(
+                targetKey,
+                DegreeOfSuccessService.getNearestSupportedDegree({
+                    degree,
+                    supportedDegrees,
+                })
+            )
         }
 
         return results
@@ -367,8 +359,6 @@ export const SquaddieActionResultCalculator = {
         const results: ForecastedActionResult[] = []
 
         for (const [forecastKey, chanceOutOf36] of chances) {
-            if (chanceOutOf36 === 0) continue
-
             const { battleSquaddieId, degreeOfSuccess } =
                 SquaddieActionForecastCalculator.parseForecastKey(forecastKey)
 
@@ -1212,51 +1202,6 @@ const calculateForcedTowardActorResults = ({
     ]
 }
 
-const getBaseDegreeFromValue = (value: number): TDegreeOfSuccess => {
-    if (value >= 6) return DegreeOfSuccess.CRITICAL
-    if (value <= -6) return DegreeOfSuccess.BOTCH
-    if (value >= 0) return DegreeOfSuccess.SUCCESS
-    return DegreeOfSuccess.FAILURE
-}
-
-const increaseDegree = (degree: TDegreeOfSuccess): TDegreeOfSuccess => {
-    if (degree === DegreeOfSuccess.BOTCH) return DegreeOfSuccess.FAILURE
-    if (degree === DegreeOfSuccess.FAILURE) return DegreeOfSuccess.SUCCESS
-    if (degree === DegreeOfSuccess.SUCCESS) return DegreeOfSuccess.CRITICAL
-    return DegreeOfSuccess.CRITICAL
-}
-
-const decreaseDegree = (degree: TDegreeOfSuccess): TDegreeOfSuccess => {
-    if (degree === DegreeOfSuccess.CRITICAL) return DegreeOfSuccess.SUCCESS
-    if (degree === DegreeOfSuccess.SUCCESS) return DegreeOfSuccess.FAILURE
-    if (degree === DegreeOfSuccess.FAILURE) return DegreeOfSuccess.BOTCH
-    return DegreeOfSuccess.BOTCH
-}
-
-const redistributeUnsupportedDegree = (
-    degree: TDegreeOfSuccess,
-    supportedDegreesOfSuccess: Set<TDegreeOfSuccess>
-): TDegreeOfSuccess => {
-    if (supportedDegreesOfSuccess.has(degree)) return degree
-
-    if (degree === DegreeOfSuccess.CRITICAL) {
-        return DegreeOfSuccess.SUCCESS
-    }
-
-    if (degree === DegreeOfSuccess.BOTCH) {
-        if (supportedDegreesOfSuccess.has(DegreeOfSuccess.FAILURE)) {
-            return DegreeOfSuccess.FAILURE
-        }
-        return DegreeOfSuccess.SUCCESS
-    }
-
-    if (degree === DegreeOfSuccess.FAILURE) {
-        return DegreeOfSuccess.SUCCESS
-    }
-
-    return degree
-}
-
 const resolveActorEffectiveDegree = (
     degree: TDegreeOfSuccess,
     effectOnActor: SquaddieAction["effectOnActor"]
@@ -1744,17 +1689,6 @@ const calculateWithTargetRolls = ({
         squaddieAction,
         inBattleSquaddieManager: managers.inBattleSquaddieManager,
     })
-    const targetNumber = 6 + actorBonus
-
-    const allowedDegrees = new Set<TDegreeOfSuccess>(
-        squaddieAction.degreesOfSuccess ?? [
-            DegreeOfSuccess.CRITICAL,
-            DegreeOfSuccess.SUCCESS,
-            DegreeOfSuccess.FAILURE,
-            DegreeOfSuccess.BOTCH,
-        ]
-    )
-
     const actorAffiliation =
         managers.inBattleSquaddieManager.getSquaddieAffiliation(actor)
 
@@ -1771,8 +1705,6 @@ const calculateWithTargetRolls = ({
     for (const target of targets) {
         const rollResult = rollGenerator.roll(2)
         const targetRoll: [number, number] = [rollResult[0], rollResult[1]]
-        const isMaxRoll = targetRoll[0] === 6 && targetRoll[1] === 6
-        const isMinRoll = targetRoll[0] === 1 && targetRoll[1] === 1
 
         const targetDefenseBonus =
             ProficiencyCalculator.getTargetDefensiveBonus({
@@ -1781,16 +1713,17 @@ const calculateWithTargetRolls = ({
                 inBattleSquaddieManager: managers.inBattleSquaddieManager,
             })
 
-        const degreeValue =
-            targetRoll[0] + targetRoll[1] + targetDefenseBonus - targetNumber
-
-        let degree = getBaseDegreeFromValue(degreeValue)
-        if (isMaxRoll) {
-            degree = increaseDegree(degree)
-        } else if (isMinRoll) {
-            degree = decreaseDegree(degree)
-        }
-        degree = redistributeUnsupportedDegree(degree, allowedDegrees)
+        let degree = DegreeOfSuccessService.getDegreeForRoll({
+            dice: targetRoll,
+            modifier: ProficiencyCalculator.calculateModifierDifference({
+                rollingSquaddieBonus: targetDefenseBonus,
+                staticBonus: actorBonus,
+            }),
+        })
+        degree = DegreeOfSuccessService.getNearestSupportedDegree({
+            degree,
+            supportedDegrees: squaddieAction.degreesOfSuccess,
+        })
 
         degree =
             TrainingWheelsService.getForcedDegreeOfSuccess({

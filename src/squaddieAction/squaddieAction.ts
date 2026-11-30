@@ -139,35 +139,71 @@ const actorDegreeOfSuccessEffectsSchema =
         }
     })
 
-export const squaddieActionSchema = z.object({
-    id: z.string().min(1),
-    attribute: z.enum(AttributeScore),
-    degreesOfSuccess: z.array(z.enum(DegreeOfSuccess)),
-    targeting: z.object({
-        range: z.enum(ActionRange),
-        shape: z.enum(CoordinateGeneratorShape),
-        affiliationRelationship: z.object({
-            self: z.boolean(),
-            foe: z.boolean(),
-            friend: z.boolean(),
+const findDegreesOfSuccessProblems = ({
+    degreesOfSuccess,
+    howToDetermineDegreeOfSuccess,
+}: Pick<
+    SquaddieAction,
+    "degreesOfSuccess" | "howToDetermineDegreeOfSuccess"
+>): string[] => {
+    const problems: string[] = []
+    if (!degreesOfSuccess.includes(DegreeOfSuccess.SUCCESS)) {
+        problems.push("degreesOfSuccess must include SUCCESS")
+    }
+    const listsOnlySuccess = degreesOfSuccess.every(
+        (degree) => degree === DegreeOfSuccess.SUCCESS
+    )
+    if (
+        howToDetermineDegreeOfSuccess ===
+            HowToDetermineDegreeOfSuccess.AUTOMATIC_SUCCESS &&
+        !listsOnlySuccess
+    ) {
+        problems.push(
+            `an ${HowToDetermineDegreeOfSuccess.AUTOMATIC_SUCCESS} action can only list SUCCESS in degreesOfSuccess`
+        )
+    }
+    return problems
+}
+
+export const squaddieActionSchema = z
+    .object({
+        id: z.string().min(1),
+        attribute: z.enum(AttributeScore),
+        degreesOfSuccess: z.array(z.enum(DegreeOfSuccess)),
+        targeting: z.object({
+            range: z.enum(ActionRange),
+            shape: z.enum(CoordinateGeneratorShape),
+            affiliationRelationship: z.object({
+                self: z.boolean(),
+                foe: z.boolean(),
+                friend: z.boolean(),
+            }),
+            areaOfEffectSize: z.number().optional(),
+            aimCoordinateRequiresTarget: z.boolean().optional(),
+            skipOverPits: z.boolean().optional(),
+            moveThroughWalls: z.boolean().optional(),
         }),
-        areaOfEffectSize: z.number().optional(),
-        aimCoordinateRequiresTarget: z.boolean().optional(),
-        skipOverPits: z.boolean().optional(),
-        moveThroughWalls: z.boolean().optional(),
-    }),
-    proficiency: z.enum(ProficiencyType),
-    howToDetermineDegreeOfSuccess: z.enum(HowToDetermineDegreeOfSuccess),
-    multipleAttackPenalty: z.object({
-        applies: z.boolean(),
-        contribution: z.number(),
-    }),
-    effectOnActor: actorDegreeOfSuccessEffectsSchema,
-    effectOnTarget: degreeOfSuccessEffectsSchema.optional(),
-    cooldownTurns: z.number().int().min(1).optional(),
-    usesPerTurn: z.number().int().min(1).optional(),
-    usesPerMission: z.number().int().min(1).optional(),
-})
+        proficiency: z.enum(ProficiencyType),
+        howToDetermineDegreeOfSuccess: z.enum(HowToDetermineDegreeOfSuccess),
+        multipleAttackPenalty: z.object({
+            applies: z.boolean(),
+            contribution: z.number(),
+        }),
+        effectOnActor: actorDegreeOfSuccessEffectsSchema,
+        effectOnTarget: degreeOfSuccessEffectsSchema.optional(),
+        cooldownTurns: z.number().int().min(1).optional(),
+        usesPerTurn: z.number().int().min(1).optional(),
+        usesPerMission: z.number().int().min(1).optional(),
+    })
+    .superRefine((action, context) => {
+        for (const problem of findDegreesOfSuccessProblems(action)) {
+            context.addIssue({
+                code: "custom",
+                path: ["degreesOfSuccess"],
+                message: problem,
+            })
+        }
+    })
 
 export type SerializedSquaddieAction = z.infer<typeof squaddieActionSchema>
 
@@ -221,6 +257,17 @@ const throwIfActorChosenMoveHasNoPathCost = ({
     if (degrees.length > 0) {
         throw new Error(
             `[SquaddieActionService.new]: action ${id} effectOnActor ${degrees.join(", ")}: ${ACTOR_CHOSEN_MOVE_WITHOUT_PATH_COST_MESSAGE}`
+        )
+    }
+}
+
+const throwIfDegreesOfSuccessAreInvalid = (
+    squaddieAction: SquaddieAction
+): void => {
+    const problems = findDegreesOfSuccessProblems(squaddieAction)
+    if (problems.length > 0) {
+        throw new Error(
+            `[SquaddieActionService.new]: action ${squaddieAction.id}: ${problems.join("; ")}`
         )
     }
 }
@@ -283,7 +330,7 @@ export const SquaddieActionService = {
             contribution:
                 multipleAttackPenalty?.contribution ?? (isWeapon ? 1 : 0),
         }
-        return {
+        const squaddieAction: SquaddieAction = {
             id,
             attribute: attribute ?? AttributeScore.BODY,
             degreesOfSuccess:
@@ -317,6 +364,8 @@ export const SquaddieActionService = {
             usesPerTurn,
             usesPerMission,
         }
+        throwIfDegreesOfSuccessAreInvalid(squaddieAction)
+        return squaddieAction
     },
     defaultEndTurn: (): SquaddieAction => {
         return SquaddieActionService.new({

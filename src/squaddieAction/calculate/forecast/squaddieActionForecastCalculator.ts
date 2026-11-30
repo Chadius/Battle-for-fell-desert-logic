@@ -4,7 +4,7 @@ import type { CoordinateMapCollectionManager } from "../../../coordinateMap/coor
 import type { SquaddieActionDecisions } from "../result/squaddieActionResultCalculator.js"
 import { FlankingService } from "../../../coordinateMap/flankingService.js"
 import {
-    DegreeOfSuccess,
+    DegreeOfSuccessService,
     type TDegreeOfSuccess,
 } from "../../../degreesOfSuccess/degreeOfSuccess.js"
 import { SquaddieIdConverterService } from "../../../squaddie/idConverterService.js"
@@ -108,10 +108,11 @@ export const SquaddieActionForecastCalculator = {
                     modifier
                 )
 
-            const probabilities = redistributeProbabilities({
-                probabilities: rawProbabilities,
-                supportedDegrees: squaddieAction.degreesOfSuccess,
-            })
+            const probabilities =
+                redistributeProbabilitiesOntoEverySupportedDegree({
+                    probabilities: rawProbabilities,
+                    supportedDegrees: squaddieAction.degreesOfSuccess,
+                })
 
             for (const [degreeOfSuccess, probability] of probabilities) {
                 const forecastKey = getForecastKey({
@@ -186,10 +187,12 @@ const forecastWithTargetRolls = ({
                 modifierForTarget
             )
 
-        const probabilities = redistributeProbabilities({
-            probabilities: rawProbabilities,
-            supportedDegrees: squaddieAction.degreesOfSuccess,
-        })
+        const probabilities = redistributeProbabilitiesOntoEverySupportedDegree(
+            {
+                probabilities: rawProbabilities,
+                supportedDegrees: squaddieAction.degreesOfSuccess,
+            }
+        )
 
         for (const [degreeOfSuccess, probability] of probabilities) {
             const forecastKey = getForecastKey({
@@ -203,46 +206,26 @@ const forecastWithTargetRolls = ({
     return chances
 }
 
-const redistributeProbabilities = ({
+const redistributeProbabilitiesOntoEverySupportedDegree = ({
     probabilities,
     supportedDegrees,
 }: {
     probabilities: Map<TDegreeOfSuccess, number>
     supportedDegrees: TDegreeOfSuccess[]
 }): Map<TDegreeOfSuccess, number> => {
-    const redistributedProbabilities = new Map<TDegreeOfSuccess, number>()
-
-    let criticalChance = probabilities.get(DegreeOfSuccess.CRITICAL) ?? 0
-    let successChance = probabilities.get(DegreeOfSuccess.SUCCESS) ?? 0
-    let failureChance = probabilities.get(DegreeOfSuccess.FAILURE) ?? 0
-    let botchChance = probabilities.get(DegreeOfSuccess.BOTCH) ?? 0
-
-    if (!supportedDegrees.includes(DegreeOfSuccess.CRITICAL)) {
-        successChance += criticalChance
-        criticalChance = 0
+    const redistributedProbabilities = new Map<TDegreeOfSuccess, number>(
+        supportedDegrees.map((degree) => [degree, 0])
+    )
+    for (const [degree, chance] of probabilities) {
+        const supportedDegree =
+            DegreeOfSuccessService.getNearestSupportedDegree({
+                degree,
+                supportedDegrees,
+            })
+        redistributedProbabilities.set(
+            supportedDegree,
+            redistributedProbabilities.get(supportedDegree)! + chance
+        )
     }
-
-    if (!supportedDegrees.includes(DegreeOfSuccess.BOTCH)) {
-        failureChance += botchChance
-        botchChance = 0
-    }
-
-    if (!supportedDegrees.includes(DegreeOfSuccess.FAILURE)) {
-        successChance += failureChance
-        failureChance = 0
-    }
-
-    for (const degree of supportedDegrees) {
-        if (degree === DegreeOfSuccess.CRITICAL) {
-            redistributedProbabilities.set(degree, criticalChance)
-        } else if (degree === DegreeOfSuccess.SUCCESS) {
-            redistributedProbabilities.set(degree, successChance)
-        } else if (degree === DegreeOfSuccess.FAILURE) {
-            redistributedProbabilities.set(degree, failureChance)
-        } else if (degree === DegreeOfSuccess.BOTCH) {
-            redistributedProbabilities.set(degree, botchChance)
-        }
-    }
-
     return redistributedProbabilities
 }

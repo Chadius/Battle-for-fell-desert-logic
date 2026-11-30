@@ -719,7 +719,7 @@ describe("SquaddieActionForecastCalculator - Actions on Foes", () => {
                 degreeOfSuccess: DegreeOfSuccess.SUCCESS,
             })
             expect(resultCannotCriticalAndWillLikelyFail.get(successKey)).toBe(
-                1
+                0
             )
 
             const failureKey = SquaddieActionForecastCalculator.getForecastKey({
@@ -727,7 +727,7 @@ describe("SquaddieActionForecastCalculator - Actions on Foes", () => {
                 degreeOfSuccess: DegreeOfSuccess.FAILURE,
             })
             expect(resultCannotCriticalAndWillLikelyFail.get(failureKey)).toBe(
-                0
+                1
             )
 
             const botchKey = SquaddieActionForecastCalculator.getForecastKey({
