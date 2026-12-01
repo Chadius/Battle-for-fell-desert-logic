@@ -242,10 +242,13 @@ idea: `canUndoLastPlayerUndoableAction` and `undoLastPlayerUndoableAction` retur
 author. `{ isValid: false, rejection: { reason } }` means the files are fine but the campaign stops
 the mission from starting: `NO_PLAYER_SQUADDIE_CAN_DEPLOY` means every campaign squaddie is injured
 and the mission has no player squaddies of its own. The undo methods return the same kind of union:
-`UndoAvailability` (`canUndo` or a `reason`) and `UndoResult` (the `removedAction` or a `reason`).
+`LastActionUndoAvailability` (`canUndo` with the `actionToUndo` record, or a `reason`) and
+`UndoResult` (the `removedAction` or a `reason`). `actionToUndo` is the same record undo would
+return as `removedAction`, so a host can label the undo button with the action and its `actor`.
 
 `MissionEngine.forecastUndoAvailabilityForReadiedAction()` answers, before the roll, whether the
-player could undo the readied action, as an `UndoAvailability`. The answer never depends on the
+player could undo the readied action, as an `UndoAvailability` (no record, since the action has
+not happened yet). The answer never depends on the
 roll: an action that could do anything but Success or Critical is `ACTION_TYPE_CANNOT_BE_UNDONE`,
 and a Critical can be undone like a Success. It applies the same before-roll rules as undo
 (`SquaddieTurnActionRecordService.calculateUndoBlockedReasonForAction`), plus

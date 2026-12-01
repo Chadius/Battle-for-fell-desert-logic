@@ -171,9 +171,9 @@ describe("MissionEngine.forecastUndoAvailabilityForReadiedAction", () => {
             })
 
             it("lets the player undo it, as forecast", () => {
-                expect(missionEngine.canUndoLastPlayerUndoableAction()).toEqual(
-                    { canUndo: true }
-                )
+                expect(
+                    missionEngine.canUndoLastPlayerUndoableAction()
+                ).toMatchObject({ canUndo: true })
             })
         })
     })

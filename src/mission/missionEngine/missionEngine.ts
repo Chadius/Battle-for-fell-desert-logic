@@ -26,6 +26,7 @@ import {
     FinalizeLoadingMissionRejectionReason,
 } from "./finalizeLoadingMissionRejection.js"
 import {
+    type LastActionUndoAvailability,
     type SquaddieTurnActionRecord,
     SquaddieTurnActionRecordService,
     SquaddieTurnActionRecordUndoBlockedReason,
@@ -827,7 +828,7 @@ export class MissionEngine {
             )
     }
 
-    canUndoLastPlayerUndoableAction(): UndoAvailability {
+    canUndoLastPlayerUndoableAction(): LastActionUndoAvailability {
         this.throwIfMissionManagerIsUndefined(
             this.canUndoLastPlayerUndoableAction.name
         )
@@ -844,7 +845,9 @@ export class MissionEngine {
         const reason = this.undoBlockedReasonForActionRecord(
             squaddieTurnActionRecord
         )
-        return reason == null ? { canUndo: true } : { canUndo: false, reason }
+        return reason == null
+            ? { canUndo: true, actionToUndo: squaddieTurnActionRecord }
+            : { canUndo: false, reason }
     }
 
     undoLastPlayerUndoableAction(): UndoResult {
@@ -852,29 +855,20 @@ export class MissionEngine {
             this.undoLastPlayerUndoableAction.name
         )
 
-        const squaddieTurnActionRecord =
-            this.missionManager!.getLastSquaddieTurnActionRecord()
-        if (squaddieTurnActionRecord == undefined) {
-            return {
-                success: false,
-                reason: SquaddieTurnActionRecordUndoBlockedReason.NO_ACTION_TO_UNDO,
-            }
+        const lastActionUndoAvailability =
+            this.canUndoLastPlayerUndoableAction()
+        if (!lastActionUndoAvailability.canUndo) {
+            return { success: false, reason: lastActionUndoAvailability.reason }
         }
 
-        const reason = this.undoBlockedReasonForActionRecord(
-            squaddieTurnActionRecord
-        )
-        if (reason != null) {
-            return { success: false, reason }
-        }
-
-        const reversingResults = squaddieTurnActionRecord.results.map(
-            (result) => SquaddieActionResultCalculator.reverseResult(result)
+        const { actionToUndo } = lastActionUndoAvailability
+        const reversingResults = actionToUndo.results.map((result) =>
+            SquaddieActionResultCalculator.reverseResult(result)
         )
 
         this.missionManager!.undoLastAction({ reversingResults })
 
-        return { success: true, removedAction: squaddieTurnActionRecord }
+        return { success: true, removedAction: actionToUndo }
     }
 
     private undoBlockedReasonForActionRecord(

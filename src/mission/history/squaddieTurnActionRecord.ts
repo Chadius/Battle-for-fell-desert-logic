@@ -65,6 +65,10 @@ export type UndoAvailability =
     | { canUndo: true }
     | { canUndo: false; reason: TSquaddieTurnActionRecordUndoBlockedReason }
 
+export type LastActionUndoAvailability =
+    | { canUndo: true; actionToUndo: SquaddieTurnActionRecord }
+    | { canUndo: false; reason: TSquaddieTurnActionRecordUndoBlockedReason }
+
 export type UndoResult =
     | { success: true; removedAction: SquaddieTurnActionRecord }
     | { success: false; reason: TSquaddieTurnActionRecordUndoBlockedReason }

@@ -116,6 +116,7 @@ describe("MissionEngine.canUndoLastPlayerUndoableAction", () => {
     const undoableMovementRecord = (): SquaddieTurnActionRecord =>
         SquaddieTurnActionRecordService.new({
             action: squaddieActionWithId("move"),
+            actor: playerSquaddieId,
             results: [
                 {
                     battleSquaddieId: playerSquaddieId,
@@ -260,13 +261,15 @@ describe("MissionEngine.canUndoLastPlayerUndoableAction", () => {
     })
 
     describe("when the last action was an undoable move", () => {
-        it("reports the player can undo", () => {
+        it("reports the player can undo the move", () => {
+            const moveRecord = undoableMovementRecord()
             const missionEngine = missionEngineWith({
-                squaddieTurnActionRecord: undoableMovementRecord(),
+                squaddieTurnActionRecord: moveRecord,
             })
 
             expect(missionEngine.canUndoLastPlayerUndoableAction()).toEqual({
                 canUndo: true,
+                actionToUndo: moveRecord,
             })
         })
 
@@ -303,16 +306,17 @@ describe("MissionEngine.canUndoLastPlayerUndoableAction", () => {
     })
 
     describe("the preview verdict never disagrees with the undo that follows", () => {
-        it("both allow an undoable move", () => {
+        it("both allow an undoable move, naming the same action", () => {
+            const moveRecord = undoableMovementRecord()
             const missionEngine = missionEngineWith({
-                squaddieTurnActionRecord: undoableMovementRecord(),
+                squaddieTurnActionRecord: moveRecord,
             })
 
             const preview = missionEngine.canUndoLastPlayerUndoableAction()
             const undo = missionEngine.undoLastPlayerUndoableAction()
 
-            expect(preview.canUndo).toBe(true)
-            expect(undo.success).toBe(true)
+            expect(preview).toEqual({ canUndo: true, actionToUndo: moveRecord })
+            expect(undo).toEqual({ success: true, removedAction: moveRecord })
         })
 
         it("both refuse an action that struck an enemy, with the same reason", () => {
