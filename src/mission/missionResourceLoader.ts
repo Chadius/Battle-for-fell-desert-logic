@@ -9,6 +9,10 @@ import { CoordinateMapCollectionService } from "../coordinateMap/coordinateMapCo
 import { SquaddieActionManager } from "../squaddieAction/squaddieActionManager.js"
 import { SquaddieActionCollectionService } from "../squaddieAction/squaddieActionCollection.js"
 
+type JsonEntriesExtraction =
+    | { isValid: true; entries: unknown[] }
+    | { isValid: false; shapeError: string }
+
 export class MissionResourceLoader {
     outOfBattleSquaddieManager?: OutOfBattleSquaddieManager
     squaddieItemManager?: SquaddieItemManager
@@ -17,41 +21,46 @@ export class MissionResourceLoader {
     missionState?: MissionState
 
     addSquaddiesFromJson(data: unknown): string[] {
-        this.outOfBattleSquaddieManager ??= createOutOfBattleSquaddieManager()
-        return this.outOfBattleSquaddieManager.addSquaddiesFromJson(
-            extractData(data)
+        const outOfBattleSquaddieManager = (this.outOfBattleSquaddieManager ??=
+            createOutOfBattleSquaddieManager())
+        return addEntriesFromJson(data, (entries) =>
+            outOfBattleSquaddieManager.addSquaddiesFromJson(entries)
         )
     }
 
     addAttributeSheetsFromJson(data: unknown): string[] {
-        this.outOfBattleSquaddieManager ??= createOutOfBattleSquaddieManager()
-        return this.outOfBattleSquaddieManager.addAttributeSheetsFromJson(
-            extractData(data)
+        const outOfBattleSquaddieManager = (this.outOfBattleSquaddieManager ??=
+            createOutOfBattleSquaddieManager())
+        return addEntriesFromJson(data, (entries) =>
+            outOfBattleSquaddieManager.addAttributeSheetsFromJson(entries)
         )
     }
 
     addItemsFromJson(data: unknown): string[] {
-        this.squaddieItemManager ??= new SquaddieItemManager(
-            SquaddieItemCollectionService.new()
+        const squaddieItemManager = (this.squaddieItemManager ??=
+            new SquaddieItemManager(SquaddieItemCollectionService.new()))
+        return addEntriesFromJson(data, (entries) =>
+            squaddieItemManager.addItemsFromJson(entries)
         )
-        return this.squaddieItemManager.addItemsFromJson(extractData(data))
     }
 
     addMapsFromJson(data: unknown): string[] {
-        this.coordinateMapCollectionManager ??=
-            new CoordinateMapCollectionManager(
-                CoordinateMapCollectionService.new()
-            )
-        return this.coordinateMapCollectionManager.addMapsFromJson(
-            extractData(data)
+        const coordinateMapCollectionManager =
+            (this.coordinateMapCollectionManager ??=
+                new CoordinateMapCollectionManager(
+                    CoordinateMapCollectionService.new()
+                ))
+        return addEntriesFromJson(data, (entries) =>
+            coordinateMapCollectionManager.addMapsFromJson(entries)
         )
     }
 
     addActionsFromJson(data: unknown): string[] {
-        this.squaddieActionManager ??= new SquaddieActionManager(
-            SquaddieActionCollectionService.new()
+        const squaddieActionManager = (this.squaddieActionManager ??=
+            new SquaddieActionManager(SquaddieActionCollectionService.new()))
+        return addEntriesFromJson(data, (entries) =>
+            squaddieActionManager.addActionsFromJson(entries)
         )
-        return this.squaddieActionManager.addActionsFromJson(extractData(data))
     }
 
     loadMissionStateFromJson(data: unknown): void {
@@ -97,14 +106,36 @@ const createOutOfBattleSquaddieManager = (): OutOfBattleSquaddieManager =>
         OutOfBattleSquaddieAttributeSheetCollectionService.new()
     )
 
+const isObjectOrList = (input: unknown): input is object =>
+    typeof input === "object" && input !== null
+
 const extractData = (input: unknown): unknown => {
-    if (
-        typeof input === "object" &&
-        input !== null &&
-        "createdAt" in input &&
-        "data" in input
-    ) {
-        return (input as { data: unknown }).data
+    if (isObjectOrList(input) && "createdAt" in input && "data" in input) {
+        return input.data
     }
     return input
+}
+
+const describeJsonType = (input: unknown): string =>
+    input === null ? "null" : typeof input
+
+const extractEntries = (input: unknown): JsonEntriesExtraction => {
+    const data = extractData(input)
+    if (!isObjectOrList(data)) {
+        return {
+            isValid: false,
+            shapeError: `expected an entry, a list of entries, or { createdAt, data } wrapping either; received ${describeJsonType(data)}`,
+        }
+    }
+    return { isValid: true, entries: Array.isArray(data) ? data : [data] }
+}
+
+const addEntriesFromJson = (
+    data: unknown,
+    addEntries: (entries: unknown[]) => string[]
+): string[] => {
+    const extraction = extractEntries(data)
+    return extraction.isValid
+        ? addEntries(extraction.entries)
+        : [extraction.shapeError]
 }
