@@ -3,50 +3,32 @@ import { test, expect } from "vitest"
 import { readFileSync } from "fs"
 import { join, dirname } from "path"
 import { fileURLToPath } from "url"
-import { MissionResourceLoader } from "../../../../mission/missionResourceLoader.js"
+import { MissionEngine } from "../../../../mission/missionEngine/missionEngine.js"
+import type { MissionLoadResult } from "../../../../mission/missionJsonLoad.js"
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = dirname(__filename)
 const campaignFolderPath = join(__dirname, "..")
 
-function loadMissionBundle(folderPath: string): MissionResourceLoader {
-    const loader = new MissionResourceLoader()
-    loader.addSquaddiesFromJson(
-        JSON.parse(
-            readFileSync(join(campaignFolderPath, "squaddies.json"), "utf-8")
-        )
-    )
-    loader.addAttributeSheetsFromJson(
-        JSON.parse(
-            readFileSync(
-                join(campaignFolderPath, "attributeSheets.json"),
-                "utf-8"
-            )
-        )
-    )
-    loader.addActionsFromJson(
-        JSON.parse(
-            readFileSync(join(campaignFolderPath, "actions.json"), "utf-8")
-        )
-    )
-    loader.addSquaddiesFromJson(
-        JSON.parse(readFileSync(join(folderPath, "squaddies.json"), "utf-8"))
-    )
-    loader.addAttributeSheetsFromJson(
-        JSON.parse(
-            readFileSync(join(folderPath, "attributeSheets.json"), "utf-8")
-        )
-    )
-    loader.addMapsFromJson(
-        JSON.parse(readFileSync(join(folderPath, "maps.json"), "utf-8"))
-    )
-    loader.addActionsFromJson(
-        JSON.parse(readFileSync(join(folderPath, "actions.json"), "utf-8"))
-    )
-    loader.loadMissionStateFromJson(
-        JSON.parse(readFileSync(join(folderPath, "missionState.json"), "utf-8"))
-    )
-    return loader
+const readJson = (folderPath: string, fileName: string): unknown =>
+    JSON.parse(readFileSync(join(folderPath, fileName), "utf-8"))
+
+function loadMissionBundle(folderPath: string): MissionLoadResult {
+    return new MissionEngine().loadMissionFromJson({
+        campaignData: {
+            squaddies: readJson(campaignFolderPath, "squaddies.json"),
+            attributeSheets: readJson(
+                campaignFolderPath,
+                "attributeSheets.json"
+            ),
+            actions: readJson(campaignFolderPath, "actions.json"),
+        },
+        squaddies: readJson(folderPath, "squaddies.json"),
+        attributeSheets: readJson(folderPath, "attributeSheets.json"),
+        maps: readJson(folderPath, "maps.json"),
+        actions: readJson(folderPath, "actions.json"),
+        missionState: readJson(folderPath, "missionState.json"),
+    })
 }
 
 const missionFolders = [
@@ -57,11 +39,8 @@ const missionFolders = [
 ]
 
 for (const folder of missionFolders) {
-    test(`${folder} JSON bundle loads and validates via MissionResourceLoader`, () => {
-        const folderPath = join(__dirname, folder)
-        const loader = loadMissionBundle(folderPath)
-        const { isValid, errors } = loader.validate()
-        expect(errors).toEqual([])
-        expect(isValid).toBe(true)
+    test(`${folder} JSON bundle loads and validates via MissionEngine`, () => {
+        const result = loadMissionBundle(join(__dirname, folder))
+        expect(result).toMatchObject({ isValid: true })
     })
 }

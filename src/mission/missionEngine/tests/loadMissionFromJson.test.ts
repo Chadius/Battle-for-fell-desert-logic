@@ -16,14 +16,13 @@ const loadValidMission = (engine: MissionEngine) =>
     })
 
 describe("MissionEngine.loadMissionFromJson", () => {
-    it("returns isValid true for a complete resource set", () => {
+    it("accepts a complete resource set", () => {
         const engine = new MissionEngine()
         const result = loadValidMission(engine)
-        expect(result.isValid).toBeTruthy()
-        expect(result.errors).toHaveLength(0)
+        expect(result).toEqual({ isValid: true, warnings: [] })
     })
 
-    it("returns isValid false when the mission state references a nonexistent map", () => {
+    it("reports validation errors when the mission state references a nonexistent map", () => {
         const engine = new MissionEngine()
         const badState = MissionStateService.new({
             id: "bad-mission",
@@ -36,8 +35,13 @@ describe("MissionEngine.loadMissionFromJson", () => {
             missionState: MissionStateService.serialize(badState),
         })
 
-        expect(result.isValid).toBeFalsy()
-        expect(result.errors.length).toBeGreaterThan(0)
+        expect(result).toEqual({
+            isValid: false,
+            validationErrors: expect.arrayContaining([
+                expect.stringContaining("nonexistent-map"),
+            ]),
+            warnings: [],
+        })
     })
 
     it("succeeds without optional items field", () => {

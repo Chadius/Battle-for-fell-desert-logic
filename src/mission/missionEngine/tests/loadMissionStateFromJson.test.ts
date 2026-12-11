@@ -78,6 +78,12 @@ describe("MissionEngine.loadMissionStateFromJson", () => {
         expect(harness.missionManager!.missionState?.id).toBe(originalId)
     })
 
+    it("throws, naming itself, when the mission state fails to load", () => {
+        expect(() => harness.loadMissionStateFromJson(null)).toThrow(
+            "[MissionEngine.loadMissionStateFromJson]"
+        )
+    })
+
     it("throws when missionManager is undefined", () => {
         const engine = new MissionEngine()
         expect(() =>

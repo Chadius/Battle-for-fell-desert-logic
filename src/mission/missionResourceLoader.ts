@@ -6,6 +6,7 @@ import {
     type TDataObjectType,
     type TReceivedJsonType,
 } from "../dataLoad/dataLoadError.js"
+import { DataLoadService } from "../dataLoad/dataLoadService.js"
 import { type MissionState, MissionStateService } from "./missionState.js"
 import { OutOfBattleSquaddieManager } from "../squaddie/outOfBattle/outOfBattleSquaddieManager.js"
 import { OutOfBattleSquaddieCollectionService } from "../squaddie/outOfBattle/outOfBattleSquaddieCollection.js"
@@ -87,8 +88,25 @@ export class MissionResourceLoader {
         })
     }
 
-    loadMissionStateFromJson(data: unknown): void {
-        this.missionState = MissionStateService.deserialize(extractData(data))
+    loadMissionStateFromJson(data: unknown): DataLoadError[] {
+        const missionStateData = extractData(data)
+        if (!isObjectOrList(missionStateData)) {
+            return [
+                sectionIsNotAnEntryOrListError({
+                    dataObjectType: DataObjectType.MISSION_STATE,
+                    receivedJsonType: describeJsonType(missionStateData),
+                }),
+            ]
+        }
+        const deserializedEntry = DataLoadService.deserializeEntry({
+            entry: missionStateData,
+            entryIndex: 0,
+            dataObjectType: DataObjectType.MISSION_STATE,
+            safeDeserialize: MissionStateService.safeDeserialize,
+        })
+        if (!deserializedEntry.isValid) return [deserializedEntry.error]
+        this.missionState = deserializedEntry.value
+        return []
     }
 
     validate(): { isValid: boolean; errors: string[] } {
@@ -119,8 +137,9 @@ export class MissionResourceLoader {
         return { isValid: errors.length === 0, errors }
     }
 
-    static extractDataFromJson(input: unknown): unknown {
-        return extractData(input)
+    static extractEntriesFromJson(input: unknown): unknown[] {
+        const extraction = extractEntries(input)
+        return extraction.isValid ? extraction.entries : []
     }
 }
 
@@ -175,10 +194,21 @@ const addEntriesFromJson = ({
     const extraction = extractEntries(data)
     if (extraction.isValid) return addEntries(extraction.entries)
     return [
-        {
-            reason: DataLoadErrorReason.SECTION_IS_NOT_AN_ENTRY_OR_LIST,
+        sectionIsNotAnEntryOrListError({
             dataObjectType,
             receivedJsonType: extraction.receivedJsonType,
-        },
+        }),
     ]
 }
+
+const sectionIsNotAnEntryOrListError = ({
+    dataObjectType,
+    receivedJsonType,
+}: {
+    dataObjectType: TDataObjectType
+    receivedJsonType: TReceivedJsonType
+}): DataLoadError => ({
+    reason: DataLoadErrorReason.SECTION_IS_NOT_AN_ENTRY_OR_LIST,
+    dataObjectType,
+    receivedJsonType,
+})

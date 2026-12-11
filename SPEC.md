@@ -346,6 +346,22 @@ so a host or the data editor can find the file and field without reading logic's
 Each data service offers `safeDeserialize`, which returns those issues instead of throwing;
 `deserialize` still throws, for data logic wrote itself, such as a save.
 
+`MissionEngine.loadMissionFromJson` never throws on bad data either, and loads all or nothing. It
+returns a `MissionLoadResult`:
+
+- `{ isValid: true, warnings }`.
+- `{ isValid: false, loadErrors }`: every entry that failed to load, mission state included
+  (`dataObjectType` `MISSION_STATE`). Each `MissionLoadError` is a `DataLoadError` plus a
+  `dataSource`, `MISSION` or `CAMPAIGN` (from `campaignData`). Nothing is kept and the mission is
+  not validated, so one bad file doesn't flood the list with follow-on errors.
+- `{ isValid: false, validationErrors, warnings }`: everything loaded, but the mission does not
+  hold together, such as a mission state naming a map that was not loaded.
+
+`warnings` lists each entry defined in both the campaign and the mission data, as a
+`MissionOverridesCampaignEntryWarning`: `reason` `MISSION_OVERRIDES_CAMPAIGN_ENTRY` (from
+`MissionLoadWarningReason`), `dataObjectType` and `entryId`. The mission's copy wins.
+The types live in `src/mission/missionJsonLoad.ts`.
+
 ### Movies
 
 Movies are split into state and content. Logic owns scene order, the decision the player picked,

@@ -1,5 +1,9 @@
 import { z } from "zod"
 import {
+    type SafeDeserializeResult,
+    DataLoadService,
+} from "../dataLoad/dataLoadService.js"
+import {
     type MissionObjective,
     missionObjectiveSchema,
     MissionObjectiveService,
@@ -275,69 +279,75 @@ export const MissionStateService = {
         }
     },
 
-    deserialize: (data: unknown): MissionState => {
-        const result = missionStateSchema.safeParse(data)
-        if (!result.success) {
-            const details = result.error.issues
-                .map((issue) => `${issue.path.join(".")}: ${issue.message}`)
-                .join("; ")
-            throw new Error(`[MissionStateService.deserialize]: ${details}`)
-        }
-        const parsed = result.data
+    safeDeserialize: (data: unknown): SafeDeserializeResult<MissionState> =>
+        DataLoadService.safeDeserializeWithSchema({
+            schema: missionStateSchema,
+            data,
+            build: buildMissionStateFromSerialized,
+        }),
 
-        const objectives = parsed.objectives.map((obj) =>
-            MissionObjectiveService.createFromJSON(obj)
-        )
-        const turn = MissionTurnService.createFromJSON(
-            parsed.turn as Parameters<
-                typeof MissionTurnService.createFromJSON
-            >[0]
-        )
-        const history = parsed.history
-            ? MissionHistoryService.createFromJSON(
-                  parsed.history as Parameters<
-                      typeof MissionHistoryService.createFromJSON
-                  >[0]
-              )
-            : undefined
-        const missionStatistics = parsed.missionStatistics
-            ? MissionStatisticsService.createFromJSON(parsed.missionStatistics)
-            : undefined
+    deserialize: (data: unknown): MissionState =>
+        DataLoadService.valueOrThrow({
+            result: MissionStateService.safeDeserialize(data),
+            callerName: "MissionStateService.deserialize",
+        }),
+}
 
-        return {
-            id: parsed.id,
-            mapId: parsed.mapId,
-            objectives,
-            turn,
-            history,
-            missionStatistics,
-            deployments: parsed.deployments
-                ? {
-                      required: parsed.deployments.required.map((d) =>
-                          MissionDeploymentService.new(d)
-                      ),
-                      completedDeploymentIds: [
-                          ...parsed.deployments.completedDeploymentIds,
-                      ],
-                  }
+const buildMissionStateFromSerialized = (
+    serialized: z.infer<typeof missionStateSchema>
+): MissionState => {
+    const objectives = serialized.objectives.map((objective) =>
+        MissionObjectiveService.createFromJSON(objective)
+    )
+    const turn = MissionTurnService.createFromJSON(
+        serialized.turn as Parameters<
+            typeof MissionTurnService.createFromJSON
+        >[0]
+    )
+    const history = serialized.history
+        ? MissionHistoryService.createFromJSON(
+              serialized.history as Parameters<
+                  typeof MissionHistoryService.createFromJSON
+              >[0]
+          )
+        : undefined
+    const missionStatistics = serialized.missionStatistics
+        ? MissionStatisticsService.createFromJSON(serialized.missionStatistics)
+        : undefined
+
+    return {
+        id: serialized.id,
+        mapId: serialized.mapId,
+        objectives,
+        turn,
+        history,
+        missionStatistics,
+        deployments: serialized.deployments
+            ? {
+                  required: serialized.deployments.required.map((deployment) =>
+                      MissionDeploymentService.new(deployment)
+                  ),
+                  completedDeploymentIds: [
+                      ...serialized.deployments.completedDeploymentIds,
+                  ],
+              }
+            : undefined,
+        campaignSquaddieDeploymentCoordinates:
+            serialized.campaignSquaddieDeploymentCoordinates
+                ? serialized.campaignSquaddieDeploymentCoordinates.reduce(
+                      (collection, campaignSquaddieDeploymentCoordinate) =>
+                          CampaignSquaddieDeploymentCoordinateCollectionService.addOrUpdate(
+                              {
+                                  collection,
+                                  campaignSquaddieDeploymentCoordinate:
+                                      CampaignSquaddieDeploymentCoordinateService.new(
+                                          campaignSquaddieDeploymentCoordinate
+                                      ),
+                              }
+                          ),
+                      CampaignSquaddieDeploymentCoordinateCollectionService.new()
+                  )
                 : undefined,
-            campaignSquaddieDeploymentCoordinates:
-                parsed.campaignSquaddieDeploymentCoordinates
-                    ? parsed.campaignSquaddieDeploymentCoordinates.reduce(
-                          (collection, d) =>
-                              CampaignSquaddieDeploymentCoordinateCollectionService.addOrUpdate(
-                                  {
-                                      collection,
-                                      campaignSquaddieDeploymentCoordinate:
-                                          CampaignSquaddieDeploymentCoordinateService.new(
-                                              d
-                                          ),
-                                  }
-                              ),
-                          CampaignSquaddieDeploymentCoordinateCollectionService.new()
-                      )
-                    : undefined,
-            deployedCampaignSquaddies: parsed.deployedCampaignSquaddies,
-        }
-    },
+        deployedCampaignSquaddies: serialized.deployedCampaignSquaddies,
+    }
 }

@@ -1,4 +1,19 @@
-import type { DataLoadError } from "../dataLoad/dataLoadError.js"
+import {
+    type DataLoadError,
+    DataObjectType,
+    type TDataObjectType,
+} from "../dataLoad/dataLoadError.js"
+import { DataLoadService } from "../dataLoad/dataLoadService.js"
+import {
+    type CampaignJsonData,
+    MissionDataSource,
+    type MissionJsonData,
+    type MissionLoadError,
+    type MissionLoadResult,
+    type MissionOverridesCampaignEntryWarning,
+    MissionLoadWarningReason,
+    type TMissionDataSource,
+} from "./missionJsonLoad.js"
 import type { MissionState } from "./missionState.js"
 import { MissionStateService } from "./missionState.js"
 import {
@@ -1360,9 +1375,9 @@ export class MissionManager {
             )
     }
 
-    loadMissionStateFromJson(data: unknown): void {
+    loadMissionStateFromJson(data: unknown): DataLoadError[] {
         this.initializeLoaderIfNeeded()
-        this._loader!.loadMissionStateFromJson(data)
+        return this._loader!.loadMissionStateFromJson(data)
     }
 
     addSquaddiesFromJson(data: unknown): DataLoadError[] {
@@ -1390,121 +1405,65 @@ export class MissionManager {
         return this._loader!.addActionsFromJson(data)
     }
 
-    loadMissionFromJson(data: {
-        squaddies?: unknown
-        attributeSheets?: unknown
-        items?: unknown
-        maps?: unknown
-        actions?: unknown
-        missionState: unknown
-        campaignData?: {
-            squaddies?: unknown
-            attributeSheets?: unknown
-            items?: unknown
-            actions?: unknown
-        }
-    }): { isValid: boolean; errors: string[]; warnings: string[] } {
-        const warnings: string[] = []
-
-        if (data.campaignData !== undefined) {
-            const campaign = data.campaignData
-            if (campaign.squaddies !== undefined)
-                this.addSquaddiesFromJson(campaign.squaddies)
-            if (campaign.attributeSheets !== undefined)
-                this.addAttributeSheetsFromJson(campaign.attributeSheets)
-            if (campaign.items !== undefined)
-                this.addItemsFromJson(campaign.items)
-            if (campaign.actions !== undefined)
-                this.addActionsFromJson(campaign.actions)
-
-            this.collectCampaignMissionCollisionWarnings(data, warnings)
-        }
-
-        if (data.squaddies !== undefined)
-            this.addSquaddiesFromJson(data.squaddies)
-        if (data.attributeSheets !== undefined)
-            this.addAttributeSheetsFromJson(data.attributeSheets)
-        if (data.items !== undefined) this.addItemsFromJson(data.items)
-        if (data.maps !== undefined) this.addMapsFromJson(data.maps)
-        if (data.actions !== undefined) this.addActionsFromJson(data.actions)
-        this.loadMissionStateFromJson(data.missionState)
-
-        const { isValid, errors } = this.validate()
-        return { isValid, errors, warnings }
-    }
-
-    private collectCampaignMissionCollisionWarnings(
-        data: {
-            squaddies?: unknown
-            attributeSheets?: unknown
-            items?: unknown
-            actions?: unknown
-            campaignData?: {
-                squaddies?: unknown
-                attributeSheets?: unknown
-                items?: unknown
-                actions?: unknown
-            }
-        },
-        warnings: string[]
-    ): void {
-        const collisionTypes: Array<{
-            label: string
-            campaignData: unknown
-            missionData: unknown
-        }> = [
-            {
-                label: "Squaddie",
-                campaignData: data.campaignData?.squaddies,
-                missionData: data.squaddies,
-            },
-            {
-                label: "AttributeSheet",
-                campaignData: data.campaignData?.attributeSheets,
-                missionData: data.attributeSheets,
-            },
-            {
-                label: "Item",
-                campaignData: data.campaignData?.items,
-                missionData: data.items,
-            },
-            {
-                label: "Action",
-                campaignData: data.campaignData?.actions,
-                missionData: data.actions,
-            },
+    loadMissionFromJson(data: MissionJsonData): MissionLoadResult {
+        const loadErrors = [
+            ...this.loadCampaignDataFromJson(data.campaignData),
+            ...this.loadMissionDataFromJson(data),
         ]
+        if (loadErrors.length > 0) {
+            this._loader = undefined
+            return { isValid: false, loadErrors }
+        }
 
-        for (const { label, campaignData, missionData } of collisionTypes) {
-            if (campaignData === undefined || missionData === undefined)
-                continue
-            const campaignIds = this.extractIdsFromData(campaignData)
-            const missionIds = this.extractIdsFromData(missionData)
-            for (const id of missionIds) {
-                if (campaignIds.has(id)) {
-                    warnings.push(
-                        `${label} "${id}" is defined in both campaign and mission data; mission version will be used`
-                    )
-                }
+        const warnings = calculateMissionOverridesCampaignEntryWarnings(data)
+        const validation = this.validate()
+        if (!validation.isValid) {
+            return {
+                isValid: false,
+                validationErrors: validation.errors,
+                warnings,
             }
         }
+        return { isValid: true, warnings }
     }
 
-    private extractIdsFromData(data: unknown): Set<string> {
-        const unwrapped = MissionResourceLoader.extractDataFromJson(data)
-        if (!Array.isArray(unwrapped)) return new Set()
-        const ids = new Set<string>()
-        for (const item of unwrapped) {
-            if (
-                typeof item === "object" &&
-                item !== null &&
-                "id" in item &&
-                typeof (item as { id: unknown }).id === "string"
-            ) {
-                ids.add((item as { id: string }).id)
-            }
-        }
-        return ids
+    private loadCampaignDataFromJson(
+        campaignData: CampaignJsonData | undefined
+    ): MissionLoadError[] {
+        if (campaignData === undefined) return []
+        return withDataSource(
+            MissionDataSource.CAMPAIGN,
+            this.loadSharedSectionsFromJson(campaignData)
+        )
+    }
+
+    private loadMissionDataFromJson(data: MissionJsonData): MissionLoadError[] {
+        return withDataSource(MissionDataSource.MISSION, [
+            ...this.loadSharedSectionsFromJson(data),
+            ...loadOptionalSection(data.maps, (section) =>
+                this.addMapsFromJson(section)
+            ),
+            ...this.loadMissionStateFromJson(data.missionState),
+        ])
+    }
+
+    private loadSharedSectionsFromJson(
+        sections: CampaignJsonData
+    ): DataLoadError[] {
+        return [
+            ...loadOptionalSection(sections.squaddies, (section) =>
+                this.addSquaddiesFromJson(section)
+            ),
+            ...loadOptionalSection(sections.attributeSheets, (section) =>
+                this.addAttributeSheetsFromJson(section)
+            ),
+            ...loadOptionalSection(sections.items, (section) =>
+                this.addItemsFromJson(section)
+            ),
+            ...loadOptionalSection(sections.actions, (section) =>
+                this.addActionsFromJson(section)
+            ),
+        ]
     }
 
     validate(): { isValid: boolean; errors: string[] } {
@@ -1693,3 +1652,64 @@ export class MissionManager {
         return { lastAction, currentTurn }
     }
 }
+
+const loadOptionalSection = (
+    section: unknown,
+    addFromJson: (section: unknown) => DataLoadError[]
+): DataLoadError[] => (section === undefined ? [] : addFromJson(section))
+
+const withDataSource = (
+    dataSource: TMissionDataSource,
+    errors: DataLoadError[]
+): MissionLoadError[] => errors.map((error) => ({ ...error, dataSource }))
+
+const calculateMissionOverridesCampaignEntryWarnings = (
+    data: MissionJsonData
+): MissionOverridesCampaignEntryWarning[] => {
+    const sharedSections: {
+        dataObjectType: TDataObjectType
+        campaignSection: unknown
+        missionSection: unknown
+    }[] = [
+        {
+            dataObjectType: DataObjectType.OUT_OF_BATTLE_SQUADDIE,
+            campaignSection: data.campaignData?.squaddies,
+            missionSection: data.squaddies,
+        },
+        {
+            dataObjectType:
+                DataObjectType.OUT_OF_BATTLE_SQUADDIE_ATTRIBUTE_SHEET,
+            campaignSection: data.campaignData?.attributeSheets,
+            missionSection: data.attributeSheets,
+        },
+        {
+            dataObjectType: DataObjectType.SQUADDIE_ITEM,
+            campaignSection: data.campaignData?.items,
+            missionSection: data.items,
+        },
+        {
+            dataObjectType: DataObjectType.SQUADDIE_ACTION,
+            campaignSection: data.campaignData?.actions,
+            missionSection: data.actions,
+        },
+    ]
+    return sharedSections.flatMap(
+        ({ dataObjectType, campaignSection, missionSection }) => {
+            const campaignEntryIds = extractEntryIds(campaignSection)
+            return [...extractEntryIds(missionSection)]
+                .filter((entryId) => campaignEntryIds.has(entryId))
+                .map((entryId) => ({
+                    reason: MissionLoadWarningReason.MISSION_OVERRIDES_CAMPAIGN_ENTRY,
+                    dataObjectType,
+                    entryId,
+                }))
+        }
+    )
+}
+
+const extractEntryIds = (section: unknown): Set<string> =>
+    new Set(
+        MissionResourceLoader.extractEntriesFromJson(section)
+            .map(DataLoadService.extractEntryId)
+            .filter((entryId) => entryId !== undefined)
+    )

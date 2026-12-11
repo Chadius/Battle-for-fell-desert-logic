@@ -388,10 +388,16 @@ describe("MissionManager", () => {
             expect(targetManager.missionState?.id).toBe("mission-1")
         })
 
-        it("loadMissionStateFromJson throws on invalid data", () => {
-            expect(() =>
-                manager.loadMissionStateFromJson({ invalid: true })
-            ).toThrow("MissionStateService.deserialize")
+        it("loadMissionStateFromJson reports the invalid mission state by object type", () => {
+            const errors = manager.loadMissionStateFromJson({ invalid: true })
+            expect(errors).toEqual([
+                expect.objectContaining({
+                    reason: DataLoadErrorReason.ENTRY_IS_INVALID,
+                    dataObjectType: DataObjectType.MISSION_STATE,
+                    entryIndex: 0,
+                    entryId: undefined,
+                }),
+            ])
         })
 
         it("addActionsFromJson loads actions into the squaddieActionManager after validate", () => {

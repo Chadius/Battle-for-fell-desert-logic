@@ -3,12 +3,17 @@ import {
     type DataLoadError,
     DataLoadErrorReason,
     type DataLoadIssue,
+    type EntryIsInvalidError,
     type TDataObjectType,
 } from "./dataLoadError.js"
 
 export type SafeDeserializeResult<T> =
     | { isValid: true; value: T }
     | { isValid: false; issues: DataLoadIssue[] }
+
+export type DeserializedEntry<T> =
+    | { isValid: true; value: T }
+    | { isValid: false; error: EntryIsInvalidError }
 
 export interface DeserializedEntries<T> {
     deserializedEntries: T[]
@@ -46,20 +51,50 @@ export const DataLoadService = {
         const deserializedEntries: T[] = []
         const errors: DataLoadError[] = []
         entries.forEach((entry, entryIndex) => {
-            const result = safeDeserialize(entry)
-            if (result.isValid) {
-                deserializedEntries.push(result.value)
+            const deserializedEntry = DataLoadService.deserializeEntry({
+                entry,
+                entryIndex,
+                dataObjectType,
+                safeDeserialize,
+            })
+            if (deserializedEntry.isValid) {
+                deserializedEntries.push(deserializedEntry.value)
                 return
             }
-            errors.push({
+            errors.push(deserializedEntry.error)
+        })
+        return { deserializedEntries, errors }
+    },
+    deserializeEntry: <T>({
+        entry,
+        entryIndex,
+        dataObjectType,
+        safeDeserialize,
+    }: {
+        entry: unknown
+        entryIndex: number
+        dataObjectType: TDataObjectType
+        safeDeserialize: (data: unknown) => SafeDeserializeResult<T>
+    }): DeserializedEntry<T> => {
+        const result = safeDeserialize(entry)
+        if (result.isValid) return result
+        return {
+            isValid: false,
+            error: {
                 reason: DataLoadErrorReason.ENTRY_IS_INVALID,
                 dataObjectType,
                 entryIndex,
-                entryId: extractEntryId(entry),
+                entryId: DataLoadService.extractEntryId(entry),
                 issues: result.issues,
-            })
-        })
-        return { deserializedEntries, errors }
+            },
+        }
+    },
+    extractEntryId: (entry: unknown): string | undefined => {
+        if (typeof entry !== "object" || entry === null || !("id" in entry))
+            return undefined
+        return typeof entry.id === "string" && entry.id !== ""
+            ? entry.id
+            : undefined
     },
     valueOrThrow: <T>({
         result,
@@ -89,11 +124,3 @@ const describeIssue = (issue: DataLoadIssue): string =>
     issue.path.length === 0
         ? issue.message
         : `${issue.path.join(".")}: ${issue.message}`
-
-const extractEntryId = (entry: unknown): string | undefined => {
-    if (typeof entry !== "object" || entry === null || !("id" in entry))
-        return undefined
-    return typeof entry.id === "string" && entry.id !== ""
-        ? entry.id
-        : undefined
-}

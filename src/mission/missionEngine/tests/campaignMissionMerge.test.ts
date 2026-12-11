@@ -5,13 +5,18 @@ import {
     MissionEngineTestHarnessIds,
 } from "../../../testUtils/mission/missionEngineTestHarness.js"
 import {
-    SquaddieActionService,
     type SerializedSquaddieAction,
+    SquaddieActionService,
 } from "../../../squaddieAction/squaddieAction.js"
 import { DegreeOfSuccess } from "../../../degreesOfSuccess/degreeOfSuccess.js"
 import { ActionRange } from "../../../squaddieAction/actionRange.js"
 import { CoordinateGeneratorShape } from "../../../coordinateMap/shape.js"
 import { AttributeScore } from "../../../proficiency/attributeScore.js"
+import {
+    type CampaignJsonData,
+    MissionLoadWarningReason,
+} from "../../missionJsonLoad.js"
+import { DataObjectType } from "../../../dataLoad/dataLoadError.js"
 
 const serializeMinimalAction = (id: string): SerializedSquaddieAction =>
     SquaddieActionService.serialize(
@@ -29,12 +34,7 @@ const serializeMinimalAction = (id: string): SerializedSquaddieAction =>
 
 const loadValidMissionWithCampaign = (
     engine: MissionEngine,
-    campaignData?: {
-        squaddies?: unknown
-        attributeSheets?: unknown
-        items?: unknown
-        actions?: unknown
-    }
+    campaignData?: CampaignJsonData
 ) =>
     engine.loadMissionFromJson({
         squaddies: MissionEngineTestHarness.serializeSquaddies(),
@@ -49,8 +49,7 @@ describe("MissionEngine.loadMissionFromJson with campaign data", () => {
     it("returns empty warnings when no campaign data is provided", () => {
         const engine = new MissionEngine()
         const result = loadValidMissionWithCampaign(engine)
-        expect(result.isValid).toBeTruthy()
-        expect(result.warnings).toHaveLength(0)
+        expect(result).toEqual({ isValid: true, warnings: [] })
     })
 
     it("returns empty warnings when campaign and mission have no overlapping IDs", () => {
@@ -58,20 +57,47 @@ describe("MissionEngine.loadMissionFromJson with campaign data", () => {
         const result = loadValidMissionWithCampaign(engine, {
             actions: [serializeMinimalAction("campaign-exclusive-action")],
         })
-        expect(result.isValid).toBeTruthy()
-        expect(result.warnings).toHaveLength(0)
+        expect(result).toEqual({ isValid: true, warnings: [] })
     })
 
-    it("emits a warning for each action ID present in both campaign and mission data", () => {
+    it("warns, with the reason, object type and id, for each action defined in both campaign and mission data", () => {
         const engine = new MissionEngine()
         const collidingActionId =
             MissionEngineTestHarnessIds.lini.scimitarActionId
         const result = loadValidMissionWithCampaign(engine, {
             actions: [serializeMinimalAction(collidingActionId)],
         })
-        expect(result.warnings).toHaveLength(1)
-        expect(result.warnings[0]).toContain(collidingActionId)
-        expect(result.warnings[0]).toContain("mission version will be used")
+        expect(result).toEqual({
+            isValid: true,
+            warnings: [
+                {
+                    reason: MissionLoadWarningReason.MISSION_OVERRIDES_CAMPAIGN_ENTRY,
+                    dataObjectType: DataObjectType.SQUADDIE_ACTION,
+                    entryId: collidingActionId,
+                },
+            ],
+        })
+    })
+
+    describe("when the campaign gives its colliding action as a single entry instead of a list", () => {
+        it("still warns that the mission's action wins", () => {
+            const engine = new MissionEngine()
+            const collidingActionId =
+                MissionEngineTestHarnessIds.lini.scimitarActionId
+            const result = loadValidMissionWithCampaign(engine, {
+                actions: serializeMinimalAction(collidingActionId),
+            })
+            expect(result).toEqual({
+                isValid: true,
+                warnings: [
+                    {
+                        reason: MissionLoadWarningReason.MISSION_OVERRIDES_CAMPAIGN_ENTRY,
+                        dataObjectType: DataObjectType.SQUADDIE_ACTION,
+                        entryId: collidingActionId,
+                    },
+                ],
+            })
+        })
     })
 
     describe("when the campaign and mission define the same action id", () => {
