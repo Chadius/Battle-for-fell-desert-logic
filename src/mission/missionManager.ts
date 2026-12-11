@@ -1,3 +1,4 @@
+import type { DataLoadError } from "../dataLoad/dataLoadError.js"
 import type { MissionState } from "./missionState.js"
 import { MissionStateService } from "./missionState.js"
 import {
@@ -1364,27 +1365,27 @@ export class MissionManager {
         this._loader!.loadMissionStateFromJson(data)
     }
 
-    addSquaddiesFromJson(data: unknown): string[] {
+    addSquaddiesFromJson(data: unknown): DataLoadError[] {
         this.initializeLoaderIfNeeded()
         return this._loader!.addSquaddiesFromJson(data)
     }
 
-    addAttributeSheetsFromJson(data: unknown): string[] {
+    addAttributeSheetsFromJson(data: unknown): DataLoadError[] {
         this.initializeLoaderIfNeeded()
         return this._loader!.addAttributeSheetsFromJson(data)
     }
 
-    addItemsFromJson(data: unknown): string[] {
+    addItemsFromJson(data: unknown): DataLoadError[] {
         this.initializeLoaderIfNeeded()
         return this._loader!.addItemsFromJson(data)
     }
 
-    addMapsFromJson(data: unknown): string[] {
+    addMapsFromJson(data: unknown): DataLoadError[] {
         this.initializeLoaderIfNeeded()
         return this._loader!.addMapsFromJson(data)
     }
 
-    addActionsFromJson(data: unknown): string[] {
+    addActionsFromJson(data: unknown): DataLoadError[] {
         this.initializeLoaderIfNeeded()
         return this._loader!.addActionsFromJson(data)
     }

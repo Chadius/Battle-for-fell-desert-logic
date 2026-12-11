@@ -8,6 +8,7 @@ import {
     DEFAULT_END_TURN_ACTION_ID,
     DEFAULT_MOVE_ACTION_ID,
 } from "../../../squaddieAction/squaddieAction.js"
+import type { DataLoadError } from "../../../dataLoad/dataLoadError.js"
 
 interface CampaignActionsFile {
     data: unknown[]
@@ -15,7 +16,7 @@ interface CampaignActionsFile {
 
 interface LoadedCampaignActions {
     squaddieActionManager: SquaddieActionManager
-    loadErrors: string[]
+    loadErrors: DataLoadError[]
 }
 
 const campaignFolderPath = dirname(fileURLToPath(import.meta.url))

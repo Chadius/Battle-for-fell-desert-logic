@@ -1,4 +1,8 @@
 import { z } from "zod"
+import {
+    type SafeDeserializeResult,
+    DataLoadService,
+} from "../dataLoad/dataLoadService.js"
 import type { InBattleSquaddieManager } from "../squaddie/inBattle/inBattleSquaddieManager.js"
 import type { SquaddieMovementInfo } from "../squaddie/squaddieMovementInfo.js"
 import {
@@ -399,39 +403,17 @@ export const CoordinateMapService = {
             ),
         }
     },
-    deserialize: (data: unknown): CoordinateMap => {
-        const result = coordinateMapSchema.safeParse(data)
-        if (!result.success) {
-            const details = result.error.issues
-                .map((issue) => `${issue.path.join(".")}: ${issue.message}`)
-                .join("; ")
-            throw new Error(`[CoordinateMapService.deserialize]: ${details}`)
-        }
-        const serialized = result.data
-        const coordinateBySquaddie: Map<string, OffsetMaybeOffmapCoordinate> =
-            new Map()
-
-        for (const [squaddieKey, coordinate] of Object.entries(
-            serialized.coordinateBySquaddie
-        )) {
-            coordinateBySquaddie.set(squaddieKey, {
-                col: undefined,
-                row: undefined,
-                ...coordinate,
-            })
-        }
-
-        return {
-            id: serialized.id,
-            coordinates: serialized.coordinates.map((row) =>
-                row.map((mapTile) => cloneMapTile(mapTile))
-            ),
-            coordinateBySquaddie,
-            coordinatesSquaddiesCannotStopOn: new Set(
-                serialized.coordinatesSquaddiesCannotStopOn
-            ),
-        }
-    },
+    safeDeserialize: (data: unknown): SafeDeserializeResult<CoordinateMap> =>
+        DataLoadService.safeDeserializeWithSchema({
+            schema: coordinateMapSchema,
+            data,
+            build: buildCoordinateMapFromSerialized,
+        }),
+    deserialize: (data: unknown): CoordinateMap =>
+        DataLoadService.valueOrThrow({
+            result: CoordinateMapService.safeDeserialize(data),
+            callerName: "CoordinateMapService.deserialize",
+        }),
     convertOffsetMaybeOffmapCoordinate: (
         maybeOffmap?: OffsetMaybeOffmapCoordinate
     ): OffsetCoordinate | undefined => {
@@ -664,4 +646,32 @@ const calculateCannotStopCoordinates = (mapTiles: MapTile[][]): Set<string> => {
         }
     }
     return cannotStopCoordinates
+}
+
+const buildCoordinateMapFromSerialized = (
+    serialized: SerializedCoordinateMap
+): CoordinateMap => {
+    const coordinateBySquaddie: Map<string, OffsetMaybeOffmapCoordinate> =
+        new Map()
+
+    for (const [squaddieKey, coordinate] of Object.entries(
+        serialized.coordinateBySquaddie
+    )) {
+        coordinateBySquaddie.set(squaddieKey, {
+            col: undefined,
+            row: undefined,
+            ...coordinate,
+        })
+    }
+
+    return {
+        id: serialized.id,
+        coordinates: serialized.coordinates.map((row) =>
+            row.map((mapTile) => cloneMapTile(mapTile))
+        ),
+        coordinateBySquaddie,
+        coordinatesSquaddiesCannotStopOn: new Set(
+            serialized.coordinatesSquaddiesCannotStopOn
+        ),
+    }
 }

@@ -1,4 +1,8 @@
 import { z } from "zod"
+import {
+    type SafeDeserializeResult,
+    DataLoadService,
+} from "../dataLoad/dataLoadService.js"
 import { type TProficiencyType } from "../proficiency/proficiencyLevel.js"
 
 export interface SquaddieItem {
@@ -61,27 +65,17 @@ export const SquaddieItemService = {
             actionIds: Array.from(item.actionIds),
         }
     },
-    deserialize: (data: unknown): SquaddieItem => {
-        const result = squaddieItemSchema.safeParse(data)
-        if (!result.success) {
-            const details = result.error.issues
-                .map((issue) => `${issue.path.join(".")}: ${issue.message}`)
-                .join("; ")
-            throw new Error(`[SquaddieItemService.deserialize]: ${details}`)
-        }
-        const serialized = result.data
-        return {
-            id: serialized.id,
-            numberOfUses: serialized.numberOfUses,
-            passiveProficiencyBonuses: new Map(
-                Object.entries(serialized.passiveProficiencyBonuses) as [
-                    TProficiencyType,
-                    number,
-                ][]
-            ),
-            actionIds: new Set(serialized.actionIds),
-        }
-    },
+    safeDeserialize: (data: unknown): SafeDeserializeResult<SquaddieItem> =>
+        DataLoadService.safeDeserializeWithSchema({
+            schema: squaddieItemSchema,
+            data,
+            build: buildSquaddieItemFromSerialized,
+        }),
+    deserialize: (data: unknown): SquaddieItem =>
+        DataLoadService.valueOrThrow({
+            result: SquaddieItemService.safeDeserialize(data),
+            callerName: "SquaddieItemService.deserialize",
+        }),
 }
 
 const throwIfItemIsUndefined = (
@@ -92,4 +86,20 @@ const throwIfItemIsUndefined = (
         throw new Error(
             `[SquaddieItemService.${callName}]: squaddieItem must be defined`
         )
+}
+
+const buildSquaddieItemFromSerialized = (
+    serialized: SerializedSquaddieItem
+): SquaddieItem => {
+    return {
+        id: serialized.id,
+        numberOfUses: serialized.numberOfUses,
+        passiveProficiencyBonuses: new Map(
+            Object.entries(serialized.passiveProficiencyBonuses) as [
+                TProficiencyType,
+                number,
+            ][]
+        ),
+        actionIds: new Set(serialized.actionIds),
+    }
 }

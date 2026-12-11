@@ -1,5 +1,9 @@
 import { beforeEach, describe, expect, it } from "vitest"
 import {
+    DataLoadErrorReason,
+    DataObjectType,
+} from "../dataLoad/dataLoadError.js"
+import {
     type CoordinateMapCollection,
     CoordinateMapCollectionService,
 } from "./coordinateMapCollection.js"
@@ -451,13 +455,19 @@ describe("Coordinate Map Manager", () => {
             expect(manager.getMapById("secondMap").id).toBe("secondMap")
         })
 
-        it("returns errors for invalid blobs and still loads valid ones", () => {
+        it("reports the invalid entry by object type and position, and still loads the valid one", () => {
             const errors = manager.addMapsFromJson([
                 CoordinateMapService.serialize(testMap),
                 { id: "" },
             ])
-            expect(errors).toHaveLength(1)
-            expect(errors[0]).toContain("CoordinateMapService.deserialize")
+            expect(errors).toEqual([
+                expect.objectContaining({
+                    reason: DataLoadErrorReason.ENTRY_IS_INVALID,
+                    dataObjectType: DataObjectType.COORDINATE_MAP,
+                    entryIndex: 1,
+                    entryId: undefined,
+                }),
+            ])
             expect(manager.getMapById("testMap").id).toBe("testMap")
         })
 

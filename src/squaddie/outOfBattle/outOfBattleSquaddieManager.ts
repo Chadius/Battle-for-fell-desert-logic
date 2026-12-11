@@ -1,3 +1,4 @@
+import type { DataLoadError } from "../../dataLoad/dataLoadError.js"
 import {
     type OutOfBattleSquaddieCollection,
     OutOfBattleSquaddieCollectionService,
@@ -357,13 +358,13 @@ export class OutOfBattleSquaddieManager {
         )
     }
 
-    addSquaddiesFromJson(data: unknown): string[] {
+    addSquaddiesFromJson(data: unknown): DataLoadError[] {
         this.throwIfSquaddieCollectionIsUndefined(
             this.addSquaddiesFromJson.name
         )
-        const items = Array.isArray(data) ? data : [data]
+        const entries = Array.isArray(data) ? data : [data]
         const { collection, errors } =
-            OutOfBattleSquaddieCollectionService.deserializeAll(items)
+            OutOfBattleSquaddieCollectionService.deserializeAll(entries)
         for (const squaddie of collection.outOfBattleSquaddieById.values()) {
             this.squaddieCollection =
                 OutOfBattleSquaddieCollectionService.addOrUpdateOutOfBattleSquaddie(
@@ -385,14 +386,14 @@ export class OutOfBattleSquaddieManager {
         )
     }
 
-    addAttributeSheetsFromJson(data: unknown): string[] {
+    addAttributeSheetsFromJson(data: unknown): DataLoadError[] {
         this.throwIfAttributeSheetCollectionIsUndefined(
             this.addAttributeSheetsFromJson.name
         )
-        const items = Array.isArray(data) ? data : [data]
+        const entries = Array.isArray(data) ? data : [data]
         const { collection, errors } =
             OutOfBattleSquaddieAttributeSheetCollectionService.deserializeAll(
-                items
+                entries
             )
         for (const sheet of collection.sheetById.values()) {
             this.attributeSheetCollection =

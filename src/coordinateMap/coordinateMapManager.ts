@@ -1,3 +1,8 @@
+import { DataLoadService } from "../dataLoad/dataLoadService.js"
+import {
+    type DataLoadError,
+    DataObjectType,
+} from "../dataLoad/dataLoadError.js"
 import type { BattleSquaddieId } from "../squaddie/inBattle/battleSquaddieId.js"
 import {
     type CoordinateMapCollection,
@@ -239,19 +244,19 @@ export class CoordinateMapCollectionManager {
         )
     }
 
-    addMapsFromJson(data: unknown): string[] {
+    addMapsFromJson(data: unknown): DataLoadError[] {
         this.throwIfCoordinateMapCollectionIsUndefined(
             this.addMapsFromJson.name
         )
-        const items: unknown[] = Array.isArray(data) ? data : [data]
-        const errors: string[] = []
-        for (const item of items) {
-            try {
-                const map = CoordinateMapService.deserialize(item)
-                this.addOrUpdate({ map })
-            } catch (e) {
-                errors.push(e instanceof Error ? e.message : String(e))
-            }
+        const entries: unknown[] = Array.isArray(data) ? data : [data]
+        const { deserializedEntries, errors } =
+            DataLoadService.deserializeEntries({
+                entries,
+                dataObjectType: DataObjectType.COORDINATE_MAP,
+                safeDeserialize: CoordinateMapService.safeDeserialize,
+            })
+        for (const coordinateMap of deserializedEntries) {
+            this.addOrUpdate({ map: coordinateMap })
         }
         return errors
     }

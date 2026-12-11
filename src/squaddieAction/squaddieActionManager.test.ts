@@ -1,5 +1,9 @@
 import { beforeEach, describe, expect, it } from "vitest"
 import {
+    DataLoadErrorReason,
+    DataObjectType,
+} from "../dataLoad/dataLoadError.js"
+import {
     type SquaddieActionCollection,
     SquaddieActionCollectionService,
 } from "./squaddieActionCollection.js"
@@ -107,14 +111,20 @@ describe("Squaddie Action Collection Manager", () => {
             )
         })
 
-        it("returns an error for each invalid item and still adds valid ones", () => {
+        it("reports the invalid entry by object type and position, and still loads the valid one", () => {
             const errors = manager.addActionsFromJson([
                 { broken: true },
                 SquaddieActionService.serialize(longswordAttackAction),
             ])
 
-            expect(errors).toHaveLength(1)
-            expect(errors[0]).toContain("SquaddieActionService.deserialize")
+            expect(errors).toEqual([
+                expect.objectContaining({
+                    reason: DataLoadErrorReason.ENTRY_IS_INVALID,
+                    dataObjectType: DataObjectType.SQUADDIE_ACTION,
+                    entryIndex: 0,
+                    entryId: undefined,
+                }),
+            ])
             expect(manager.has(longswordAttackAction.id)).toBeTruthy()
         })
     })

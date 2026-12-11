@@ -1,4 +1,8 @@
 import { beforeEach, describe, expect, it } from "vitest"
+import {
+    DataLoadErrorReason,
+    DataObjectType,
+} from "../../dataLoad/dataLoadError.js"
 import { MissionManager } from "../missionManager.js"
 import { MissionStateService } from "../missionState.js"
 import { MissionDeploymentService } from "../missionDeployment.js"
@@ -411,10 +415,16 @@ describe("MissionManager", () => {
             ).toBeTruthy()
         })
 
-        it("addActionsFromJson returns errors for invalid data", () => {
+        it("addActionsFromJson reports the invalid action by object type and position", () => {
             const errors = manager.addActionsFromJson([{ notAnAction: true }])
-            expect(errors).toHaveLength(1)
-            expect(errors[0]).toContain("SquaddieActionService.deserialize")
+            expect(errors).toEqual([
+                expect.objectContaining({
+                    reason: DataLoadErrorReason.ENTRY_IS_INVALID,
+                    dataObjectType: DataObjectType.SQUADDIE_ACTION,
+                    entryIndex: 0,
+                    entryId: undefined,
+                }),
+            ])
         })
 
         it("addActionsFromJson works without a pre-existing squaddieActionManager", () => {

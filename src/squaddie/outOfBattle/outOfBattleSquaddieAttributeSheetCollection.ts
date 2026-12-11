@@ -1,3 +1,8 @@
+import { DataLoadService } from "../../dataLoad/dataLoadService.js"
+import {
+    type DataLoadError,
+    DataObjectType,
+} from "../../dataLoad/dataLoadError.js"
 import {
     type OutOfBattleSquaddieAttributeSheet,
     OutOfBattleSquaddieAttributeSheetService,
@@ -20,21 +25,23 @@ export const OutOfBattleSquaddieAttributeSheetCollectionService = {
         )
     },
     deserializeAll: (
-        data: unknown[]
+        entries: unknown[]
     ): {
         collection: OutOfBattleSquaddieAttributeSheetCollection
-        errors: string[]
+        errors: DataLoadError[]
     } => {
-        const collection = constructNewCollection()
-        const errors: string[] = []
-        for (const item of data) {
-            try {
-                const sheet =
-                    OutOfBattleSquaddieAttributeSheetService.deserialize(item)
-                collection.sheetById.set(sheet.id, sheet)
-            } catch (e) {
-                errors.push(e instanceof Error ? e.message : String(e))
-            }
+        const { deserializedEntries, errors } =
+            DataLoadService.deserializeEntries({
+                entries,
+                dataObjectType:
+                    DataObjectType.OUT_OF_BATTLE_SQUADDIE_ATTRIBUTE_SHEET,
+                safeDeserialize:
+                    OutOfBattleSquaddieAttributeSheetService.safeDeserialize,
+            })
+        const collection: OutOfBattleSquaddieAttributeSheetCollection =
+            constructNewCollection()
+        for (const attributeSheet of deserializedEntries) {
+            collection.sheetById.set(attributeSheet.id, attributeSheet)
         }
         return { collection, errors }
     },

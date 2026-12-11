@@ -1,5 +1,9 @@
 import { beforeEach, describe, expect, it } from "vitest"
 import {
+    DataLoadErrorReason,
+    DataObjectType,
+} from "../../dataLoad/dataLoadError.js"
+import {
     type OutOfBattleSquaddieCollection,
     OutOfBattleSquaddieCollectionService,
 } from "./outOfBattleSquaddieCollection.js"
@@ -300,7 +304,7 @@ describe("Out of Battle Squaddie Manager", () => {
                 ).toEqual(second)
             })
 
-            it("returns errors for invalid blobs and still loads valid ones", () => {
+            it("reports the invalid entry by object type and position, and still loads the valid one", () => {
                 const blobs = [
                     OutOfBattleSquaddieService.serialize(squaddie),
                     {
@@ -316,10 +320,14 @@ describe("Out of Battle Squaddie Manager", () => {
                     OutOfBattleSquaddieAttributeSheetCollectionService.new()
                 )
                 const errors = fresh.addSquaddiesFromJson(blobs)
-                expect(errors).toHaveLength(1)
-                expect(errors[0]).toContain(
-                    "OutOfBattleSquaddieService.deserialize"
-                )
+                expect(errors).toEqual([
+                    expect.objectContaining({
+                        reason: DataLoadErrorReason.ENTRY_IS_INVALID,
+                        dataObjectType: DataObjectType.OUT_OF_BATTLE_SQUADDIE,
+                        entryIndex: 1,
+                        entryId: undefined,
+                    }),
+                ])
                 expect(fresh.getRawOutOfBattleSquaddie(squaddie.id)).toEqual(
                     squaddie
                 )
@@ -386,7 +394,7 @@ describe("Out of Battle Squaddie Manager", () => {
                 )
             })
 
-            it("returns errors for invalid blobs and still loads valid ones", () => {
+            it("reports the invalid entry by object type and position, and still loads the valid one", () => {
                 const blobs = [
                     OutOfBattleSquaddieAttributeSheetService.serialize(
                         attributeSheet
@@ -398,10 +406,15 @@ describe("Out of Battle Squaddie Manager", () => {
                     OutOfBattleSquaddieAttributeSheetCollectionService.new()
                 )
                 const errors = fresh.addAttributeSheetsFromJson(blobs)
-                expect(errors).toHaveLength(1)
-                expect(errors[0]).toContain(
-                    "OutOfBattleSquaddieAttributeSheetService.deserialize"
-                )
+                expect(errors).toEqual([
+                    expect.objectContaining({
+                        reason: DataLoadErrorReason.ENTRY_IS_INVALID,
+                        dataObjectType:
+                            DataObjectType.OUT_OF_BATTLE_SQUADDIE_ATTRIBUTE_SHEET,
+                        entryIndex: 1,
+                        entryId: undefined,
+                    }),
+                ])
                 expect(fresh.getAttributeSheet(attributeSheet.id)).toEqual(
                     attributeSheet
                 )

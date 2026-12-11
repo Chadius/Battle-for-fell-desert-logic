@@ -1,3 +1,11 @@
+import {
+    type DataLoadError,
+    DataLoadErrorReason,
+    DataObjectType,
+    ReceivedJsonType,
+    type TDataObjectType,
+    type TReceivedJsonType,
+} from "../dataLoad/dataLoadError.js"
 import { type MissionState, MissionStateService } from "./missionState.js"
 import { OutOfBattleSquaddieManager } from "../squaddie/outOfBattle/outOfBattleSquaddieManager.js"
 import { OutOfBattleSquaddieCollectionService } from "../squaddie/outOfBattle/outOfBattleSquaddieCollection.js"
@@ -11,7 +19,7 @@ import { SquaddieActionCollectionService } from "../squaddieAction/squaddieActio
 
 type JsonEntriesExtraction =
     | { isValid: true; entries: unknown[] }
-    | { isValid: false; shapeError: string }
+    | { isValid: false; receivedJsonType: TReceivedJsonType }
 
 export class MissionResourceLoader {
     outOfBattleSquaddieManager?: OutOfBattleSquaddieManager
@@ -20,47 +28,63 @@ export class MissionResourceLoader {
     squaddieActionManager?: SquaddieActionManager
     missionState?: MissionState
 
-    addSquaddiesFromJson(data: unknown): string[] {
+    addSquaddiesFromJson(data: unknown): DataLoadError[] {
         const outOfBattleSquaddieManager = (this.outOfBattleSquaddieManager ??=
             createOutOfBattleSquaddieManager())
-        return addEntriesFromJson(data, (entries) =>
-            outOfBattleSquaddieManager.addSquaddiesFromJson(entries)
-        )
+        return addEntriesFromJson({
+            data,
+            dataObjectType: DataObjectType.OUT_OF_BATTLE_SQUADDIE,
+            addEntries: (entries) =>
+                outOfBattleSquaddieManager.addSquaddiesFromJson(entries),
+        })
     }
 
-    addAttributeSheetsFromJson(data: unknown): string[] {
+    addAttributeSheetsFromJson(data: unknown): DataLoadError[] {
         const outOfBattleSquaddieManager = (this.outOfBattleSquaddieManager ??=
             createOutOfBattleSquaddieManager())
-        return addEntriesFromJson(data, (entries) =>
-            outOfBattleSquaddieManager.addAttributeSheetsFromJson(entries)
-        )
+        return addEntriesFromJson({
+            data,
+            dataObjectType:
+                DataObjectType.OUT_OF_BATTLE_SQUADDIE_ATTRIBUTE_SHEET,
+            addEntries: (entries) =>
+                outOfBattleSquaddieManager.addAttributeSheetsFromJson(entries),
+        })
     }
 
-    addItemsFromJson(data: unknown): string[] {
+    addItemsFromJson(data: unknown): DataLoadError[] {
         const squaddieItemManager = (this.squaddieItemManager ??=
             new SquaddieItemManager(SquaddieItemCollectionService.new()))
-        return addEntriesFromJson(data, (entries) =>
-            squaddieItemManager.addItemsFromJson(entries)
-        )
+        return addEntriesFromJson({
+            data,
+            dataObjectType: DataObjectType.SQUADDIE_ITEM,
+            addEntries: (entries) =>
+                squaddieItemManager.addItemsFromJson(entries),
+        })
     }
 
-    addMapsFromJson(data: unknown): string[] {
+    addMapsFromJson(data: unknown): DataLoadError[] {
         const coordinateMapCollectionManager =
             (this.coordinateMapCollectionManager ??=
                 new CoordinateMapCollectionManager(
                     CoordinateMapCollectionService.new()
                 ))
-        return addEntriesFromJson(data, (entries) =>
-            coordinateMapCollectionManager.addMapsFromJson(entries)
-        )
+        return addEntriesFromJson({
+            data,
+            dataObjectType: DataObjectType.COORDINATE_MAP,
+            addEntries: (entries) =>
+                coordinateMapCollectionManager.addMapsFromJson(entries),
+        })
     }
 
-    addActionsFromJson(data: unknown): string[] {
+    addActionsFromJson(data: unknown): DataLoadError[] {
         const squaddieActionManager = (this.squaddieActionManager ??=
             new SquaddieActionManager(SquaddieActionCollectionService.new()))
-        return addEntriesFromJson(data, (entries) =>
-            squaddieActionManager.addActionsFromJson(entries)
-        )
+        return addEntriesFromJson({
+            data,
+            dataObjectType: DataObjectType.SQUADDIE_ACTION,
+            addEntries: (entries) =>
+                squaddieActionManager.addActionsFromJson(entries),
+        })
     }
 
     loadMissionStateFromJson(data: unknown): void {
@@ -116,26 +140,45 @@ const extractData = (input: unknown): unknown => {
     return input
 }
 
-const describeJsonType = (input: unknown): string =>
-    input === null ? "null" : typeof input
+const receivedJsonTypeByTypeof: Partial<Record<string, TReceivedJsonType>> = {
+    undefined: ReceivedJsonType.UNDEFINED,
+    string: ReceivedJsonType.STRING,
+    number: ReceivedJsonType.NUMBER,
+    boolean: ReceivedJsonType.BOOLEAN,
+}
+
+const describeJsonType = (input: unknown): TReceivedJsonType => {
+    if (input === null) return ReceivedJsonType.NULL
+    return (
+        receivedJsonTypeByTypeof[typeof input] ??
+        ReceivedJsonType.NOT_A_JSON_VALUE
+    )
+}
 
 const extractEntries = (input: unknown): JsonEntriesExtraction => {
     const data = extractData(input)
     if (!isObjectOrList(data)) {
-        return {
-            isValid: false,
-            shapeError: `expected an entry, a list of entries, or { createdAt, data } wrapping either; received ${describeJsonType(data)}`,
-        }
+        return { isValid: false, receivedJsonType: describeJsonType(data) }
     }
     return { isValid: true, entries: Array.isArray(data) ? data : [data] }
 }
 
-const addEntriesFromJson = (
-    data: unknown,
-    addEntries: (entries: unknown[]) => string[]
-): string[] => {
+const addEntriesFromJson = ({
+    data,
+    dataObjectType,
+    addEntries,
+}: {
+    data: unknown
+    dataObjectType: TDataObjectType
+    addEntries: (entries: unknown[]) => DataLoadError[]
+}): DataLoadError[] => {
     const extraction = extractEntries(data)
-    return extraction.isValid
-        ? addEntries(extraction.entries)
-        : [extraction.shapeError]
+    if (extraction.isValid) return addEntries(extraction.entries)
+    return [
+        {
+            reason: DataLoadErrorReason.SECTION_IS_NOT_AN_ENTRY_OR_LIST,
+            dataObjectType,
+            receivedJsonType: extraction.receivedJsonType,
+        },
+    ]
 }

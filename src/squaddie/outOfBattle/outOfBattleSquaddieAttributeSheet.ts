@@ -1,4 +1,8 @@
 import { z } from "zod"
+import {
+    type SafeDeserializeResult,
+    DataLoadService,
+} from "../../dataLoad/dataLoadService.js"
 import type {
     TProficiencyLevel,
     TProficiencyType,
@@ -200,38 +204,21 @@ export const OutOfBattleSquaddieAttributeSheetService = {
             sneakAttackDamage: sheet.sneakAttackDamage,
         }
     },
-    deserialize: (data: unknown): OutOfBattleSquaddieAttributeSheet => {
-        const result = outOfBattleSquaddieAttributeSheetSchema.safeParse(data)
-        if (!result.success) {
-            const details = result.error.issues
-                .map((issue) => `${issue.path.join(".")}: ${issue.message}`)
-                .join("; ")
-            throw new Error(
-                `[OutOfBattleSquaddieAttributeSheetService.deserialize]: ${details}`
-            )
-        }
-        const serialized = result.data
-        return {
-            id: serialized.id,
-            maxHitPoints: serialized.maxHitPoints,
-            movement: { ...serialized.movement },
-            proficiencyLevels: new Map(
-                Object.entries(serialized.proficiencyLevels) as [
-                    TProficiencyType,
-                    TProficiencyLevel,
-                ][]
+    safeDeserialize: (
+        data: unknown
+    ): SafeDeserializeResult<OutOfBattleSquaddieAttributeSheet> =>
+        DataLoadService.safeDeserializeWithSchema({
+            schema: outOfBattleSquaddieAttributeSheetSchema,
+            data,
+            build: buildOutOfBattleSquaddieAttributeSheetFromSerialized,
+        }),
+    deserialize: (data: unknown): OutOfBattleSquaddieAttributeSheet =>
+        DataLoadService.valueOrThrow({
+            result: OutOfBattleSquaddieAttributeSheetService.safeDeserialize(
+                data
             ),
-            attributeScores: serialized.attributeScores as {
-                [key in AttributeScoreType]: number
-            },
-            rank: serialized.rank,
-            items: {
-                maxCapacity: serialized.items.maxCapacity,
-                itemIds: [...serialized.items.itemIds],
-            },
-            sneakAttackDamage: serialized.sneakAttackDamage,
-        }
-    },
+            callerName: "OutOfBattleSquaddieAttributeSheetService.deserialize",
+        }),
 }
 
 const clone = (
@@ -260,5 +247,30 @@ const clone = (
         proficiencyLevels: newProficiencyLevels,
         attributeScores: newAttributeScores,
         items: newItems,
+    }
+}
+
+const buildOutOfBattleSquaddieAttributeSheetFromSerialized = (
+    serialized: SerializedOutOfBattleSquaddieAttributeSheet
+): OutOfBattleSquaddieAttributeSheet => {
+    return {
+        id: serialized.id,
+        maxHitPoints: serialized.maxHitPoints,
+        movement: { ...serialized.movement },
+        proficiencyLevels: new Map(
+            Object.entries(serialized.proficiencyLevels) as [
+                TProficiencyType,
+                TProficiencyLevel,
+            ][]
+        ),
+        attributeScores: serialized.attributeScores as {
+            [key in AttributeScoreType]: number
+        },
+        rank: serialized.rank,
+        items: {
+            maxCapacity: serialized.items.maxCapacity,
+            itemIds: [...serialized.items.itemIds],
+        },
+        sneakAttackDamage: serialized.sneakAttackDamage,
     }
 }

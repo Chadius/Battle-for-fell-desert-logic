@@ -26,6 +26,10 @@
             "types": "./build/coordinateMap/index.d.ts",
             "import": "./build/coordinateMap/index.js"
         },
+        "./data-load": {
+            "types": "./build/dataLoad/index.d.ts",
+            "import": "./build/dataLoad/index.js"
+        },
         "./degrees-of-success": {
             "types": "./build/degreesOfSuccess/index.d.ts",
             "import": "./build/degreesOfSuccess/index.js"

@@ -331,6 +331,21 @@ their names live in the presentation package's content files. The content and me
 manifests, and resolving a key to its description or file, live in the presentation package
 (`fell-desert-presentation-layer`).
 
+### Loading Data Errors
+
+The `add…FromJson` methods (squaddies, attribute sheets, items, maps, actions) never throw on bad
+data. They load every valid entry and return a `DataLoadError` (`src/dataLoad/`) for each problem,
+so a host or the data editor can find the file and field without reading logic's wording:
+
+- `SECTION_IS_NOT_AN_ENTRY_OR_LIST`: the whole section is not an entry, a list of entries, or
+  `{ createdAt, data }` wrapping either. Carries `dataObjectType` and a `receivedJsonType` code.
+- `ENTRY_IS_INVALID`: one entry failed its schema. Carries `dataObjectType`, `entryIndex`,
+  `entryId` (when the entry has a non-empty string `id`) and `issues`, each a `{ path, message }` pointing
+  at the field.
+
+Each data service offers `safeDeserialize`, which returns those issues instead of throwing;
+`deserialize` still throws, for data logic wrote itself, such as a save.
+
 ### Movies
 
 Movies are split into state and content. Logic owns scene order, the decision the player picked,

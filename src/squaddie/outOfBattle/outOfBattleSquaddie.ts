@@ -1,5 +1,9 @@
 import { z } from "zod"
 import {
+    type SafeDeserializeResult,
+    DataLoadService,
+} from "../../dataLoad/dataLoadService.js"
+import {
     SquaddieAffiliation,
     type TSquaddieAffiliation,
 } from "../../affiliation/affiliation.js"
@@ -57,22 +61,28 @@ export const OutOfBattleSquaddieService = {
             affiliation: squaddie.affiliation,
         }
     },
-    deserialize: (data: unknown): OutOfBattleSquaddie => {
-        const result = outOfBattleSquaddieSchema.safeParse(data)
-        if (!result.success) {
-            const details = result.error.issues
-                .map((issue) => `${issue.path.join(".")}: ${issue.message}`)
-                .join("; ")
-            throw new Error(
-                `[OutOfBattleSquaddieService.deserialize]: ${details}`
-            )
-        }
-        const serialized = result.data
-        return {
-            id: serialized.id,
-            attributeSheetId: serialized.attributeSheetId,
-            actionIds: [...serialized.actionIds],
-            affiliation: serialized.affiliation,
-        }
-    },
+    safeDeserialize: (
+        data: unknown
+    ): SafeDeserializeResult<OutOfBattleSquaddie> =>
+        DataLoadService.safeDeserializeWithSchema({
+            schema: outOfBattleSquaddieSchema,
+            data,
+            build: buildOutOfBattleSquaddieFromSerialized,
+        }),
+    deserialize: (data: unknown): OutOfBattleSquaddie =>
+        DataLoadService.valueOrThrow({
+            result: OutOfBattleSquaddieService.safeDeserialize(data),
+            callerName: "OutOfBattleSquaddieService.deserialize",
+        }),
+}
+
+const buildOutOfBattleSquaddieFromSerialized = (
+    serialized: SerializedOutOfBattleSquaddie
+): OutOfBattleSquaddie => {
+    return {
+        id: serialized.id,
+        attributeSheetId: serialized.attributeSheetId,
+        actionIds: [...serialized.actionIds],
+        affiliation: serialized.affiliation,
+    }
 }

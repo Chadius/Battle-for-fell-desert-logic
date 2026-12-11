@@ -1,3 +1,8 @@
+import { DataLoadService } from "../../dataLoad/dataLoadService.js"
+import {
+    type DataLoadError,
+    DataObjectType,
+} from "../../dataLoad/dataLoadError.js"
 import {
     type OutOfBattleSquaddie,
     OutOfBattleSquaddieService,
@@ -21,19 +26,25 @@ export const OutOfBattleSquaddieCollectionService = {
         )
     },
     deserializeAll: (
-        data: unknown[]
-    ): { collection: OutOfBattleSquaddieCollection; errors: string[] } => {
+        entries: unknown[]
+    ): {
+        collection: OutOfBattleSquaddieCollection
+        errors: DataLoadError[]
+    } => {
+        const { deserializedEntries, errors } =
+            DataLoadService.deserializeEntries({
+                entries,
+                dataObjectType: DataObjectType.OUT_OF_BATTLE_SQUADDIE,
+                safeDeserialize: OutOfBattleSquaddieService.safeDeserialize,
+            })
         const collection: OutOfBattleSquaddieCollection = {
             outOfBattleSquaddieById: new Map(),
         }
-        const errors: string[] = []
-        for (const item of data) {
-            try {
-                const squaddie = OutOfBattleSquaddieService.deserialize(item)
-                collection.outOfBattleSquaddieById.set(squaddie.id, squaddie)
-            } catch (e) {
-                errors.push(e instanceof Error ? e.message : String(e))
-            }
+        for (const outOfBattleSquaddie of deserializedEntries) {
+            collection.outOfBattleSquaddieById.set(
+                outOfBattleSquaddie.id,
+                outOfBattleSquaddie
+            )
         }
         return { collection, errors }
     },

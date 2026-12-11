@@ -1,5 +1,9 @@
 import { z } from "zod"
 import {
+    type SafeDeserializeResult,
+    DataLoadService,
+} from "../dataLoad/dataLoadService.js"
+import {
     AttributeScore,
     type AttributeScoreType,
 } from "../proficiency/attributeScore.js"
@@ -418,16 +422,17 @@ export const SquaddieActionService = {
     ],
     serialize: (action: SquaddieAction): SerializedSquaddieAction =>
         serializeSquaddieAction(action),
-    deserialize: (data: unknown): SquaddieAction => {
-        const result = squaddieActionSchema.safeParse(data)
-        if (!result.success) {
-            const details = result.error.issues
-                .map((issue) => `${issue.path.join(".")}: ${issue.message}`)
-                .join("; ")
-            throw new Error(`[SquaddieActionService.deserialize]: ${details}`)
-        }
-        return result.data as SquaddieAction
-    },
+    safeDeserialize: (data: unknown): SafeDeserializeResult<SquaddieAction> =>
+        DataLoadService.safeDeserializeWithSchema({
+            schema: squaddieActionSchema,
+            data,
+            build: (serialized) => serialized as SquaddieAction,
+        }),
+    deserialize: (data: unknown): SquaddieAction =>
+        DataLoadService.valueOrThrow({
+            result: SquaddieActionService.safeDeserialize(data),
+            callerName: "SquaddieActionService.deserialize",
+        }),
     isAttackAction: (action: SquaddieAction): boolean => {
         if (!action.targeting.affiliationRelationship.foe) return false
 

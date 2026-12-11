@@ -1,3 +1,4 @@
+import type { DataLoadError } from "../dataLoad/dataLoadError.js"
 import {
     type SquaddieItemCollection,
     SquaddieItemCollectionService,
@@ -57,11 +58,11 @@ export class SquaddieItemManager {
         return SquaddieItemCollectionService.serialize(this.collection!)
     }
 
-    addItemsFromJson(data: unknown): string[] {
+    addItemsFromJson(data: unknown): DataLoadError[] {
         this.throwIfCollectionIsUndefined(this.addItemsFromJson.name)
-        const items = Array.isArray(data) ? data : [data]
+        const entries = Array.isArray(data) ? data : [data]
         const { collection, errors } =
-            SquaddieItemCollectionService.deserializeAll(items)
+            SquaddieItemCollectionService.deserializeAll(entries)
         for (const squaddieItem of collection.itemById.values()) {
             this.collection = SquaddieItemCollectionService.addOrUpdate({
                 collection: this.collection!,

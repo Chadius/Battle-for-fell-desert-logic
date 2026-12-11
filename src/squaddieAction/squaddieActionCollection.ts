@@ -1,3 +1,8 @@
+import { DataLoadService } from "../dataLoad/dataLoadService.js"
+import {
+    type DataLoadError,
+    DataObjectType,
+} from "../dataLoad/dataLoadError.js"
 import {
     type SerializedSquaddieAction,
     type SquaddieAction,
@@ -19,17 +24,17 @@ export const SquaddieActionCollectionService = {
         )
     },
     deserializeAll: (
-        data: unknown[]
-    ): { collection: SquaddieActionCollection; errors: string[] } => {
-        const collection = constructNewCollection()
-        const errors: string[] = []
-        for (const item of data) {
-            try {
-                const action = SquaddieActionService.deserialize(item)
-                collection.actionById.set(action.id, action)
-            } catch (e) {
-                errors.push(e instanceof Error ? e.message : String(e))
-            }
+        entries: unknown[]
+    ): { collection: SquaddieActionCollection; errors: DataLoadError[] } => {
+        const { deserializedEntries, errors } =
+            DataLoadService.deserializeEntries({
+                entries,
+                dataObjectType: DataObjectType.SQUADDIE_ACTION,
+                safeDeserialize: SquaddieActionService.safeDeserialize,
+            })
+        const collection: SquaddieActionCollection = constructNewCollection()
+        for (const squaddieAction of deserializedEntries) {
+            collection.actionById.set(squaddieAction.id, squaddieAction)
         }
         return { collection, errors }
     },
