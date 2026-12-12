@@ -360,6 +360,13 @@ returns a `MissionLoadResult`:
 `warnings` lists each entry defined in both the campaign and the mission data, as a
 `MissionOverridesCampaignEntryWarning`: `reason` `MISSION_OVERRIDES_CAMPAIGN_ENTRY` (from
 `MissionLoadWarningReason`), `dataObjectType` and `entryId`. The mission's copy wins.
+
+`MissionEngine.reloadMissionStateFromJson` replaces the mission state of a mission that is already
+loaded. It never throws on bad data, and keeps the existing mission state unless the new one loads
+and validates. It returns a `MissionStateLoadResult`: `{ isValid: true }`,
+`{ isValid: false, loadErrors }` (`DataLoadError`s with `dataObjectType` `MISSION_STATE`), or
+`{ isValid: false, validationErrors }`.
+
 The types live in `src/mission/missionJsonLoad.ts`.
 
 ### Movies

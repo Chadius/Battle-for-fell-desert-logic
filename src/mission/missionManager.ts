@@ -11,6 +11,7 @@ import {
     type MissionLoadError,
     type MissionLoadResult,
     type MissionOverridesCampaignEntryWarning,
+    type MissionStateLoadResult,
     MissionLoadWarningReason,
     type TMissionDataSource,
 } from "./missionJsonLoad.js"
@@ -1403,6 +1404,20 @@ export class MissionManager {
     addActionsFromJson(data: unknown): DataLoadError[] {
         this.initializeLoaderIfNeeded()
         return this._loader!.addActionsFromJson(data)
+    }
+
+    reloadMissionStateFromJson(data: unknown): MissionStateLoadResult {
+        const loadErrors = this.loadMissionStateFromJson(data)
+        if (loadErrors.length > 0) {
+            this._loader = undefined
+            return { isValid: false, loadErrors }
+        }
+
+        const validation = this.validate()
+        if (!validation.isValid) {
+            return { isValid: false, validationErrors: validation.errors }
+        }
+        return { isValid: true }
     }
 
     loadMissionFromJson(data: MissionJsonData): MissionLoadResult {

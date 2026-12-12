@@ -1,5 +1,9 @@
 import { MissionManager } from "../missionManager.js"
-import type { MissionJsonData, MissionLoadResult } from "../missionJsonLoad.js"
+import type {
+    MissionJsonData,
+    MissionLoadResult,
+    MissionStateLoadResult,
+} from "../missionJsonLoad.js"
 import type { ArmyMissionResult } from "../../campaign/army/army.js"
 import type { CampaignSquaddie } from "../../campaign/army/campaignSquaddie.js"
 import {
@@ -1464,19 +1468,11 @@ export class MissionEngine {
         return this.missionManager!.squaddieActionManager!.get(actionId)
     }
 
-    loadMissionStateFromJson(data: unknown): {
-        isValid: boolean
-        errors: string[]
-    } {
+    reloadMissionStateFromJson(data: unknown): MissionStateLoadResult {
         this.throwIfMissionManagerIsUndefined(
-            this.loadMissionStateFromJson.name
+            this.reloadMissionStateFromJson.name
         )
-        const loadErrors = this.missionManager!.loadMissionStateFromJson(data)
-        if (loadErrors.length > 0)
-            throw new Error(
-                `[MissionEngine.${this.loadMissionStateFromJson.name}]: ${JSON.stringify(loadErrors)}`
-            )
-        return this.missionManager!.validate()
+        return this.missionManager!.reloadMissionStateFromJson(data)
     }
 
     loadMissionFromJson(data: MissionJsonData): MissionLoadResult {

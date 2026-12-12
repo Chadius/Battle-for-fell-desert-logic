@@ -172,6 +172,29 @@ describe("MissionManager — transactional JSON loading", () => {
         })
     })
 
+    describe("when reloading a mission state that fails to load", () => {
+        it("discards data staged before the failed reload", () => {
+            const manager = new MissionManager({
+                missionState: MissionStateService.new({
+                    id: "existing",
+                    mapId: MAP_ID,
+                }),
+                inBattleSquaddieManager,
+                coordinateMapCollectionManager,
+                squaddieActionManager,
+            })
+            const replacementMissionState = MissionStateService.serialize(
+                MissionStateService.new({ id: "replacement", mapId: MAP_ID })
+            )
+            manager.loadMissionStateFromJson(replacementMissionState)
+
+            manager.reloadMissionStateFromJson(null)
+            manager.validate()
+
+            expect(manager.missionState?.id).toBe("existing")
+        })
+    })
+
     describe("accumulation — multiple loads before validate", () => {
         it("accumulates two addActionsFromJson calls in staging before committing", () => {
             const actionA = SquaddieActionService.new({

@@ -40,6 +40,11 @@ export type MissionLoadResult =
           warnings: MissionOverridesCampaignEntryWarning[]
       }
 
+export type MissionStateLoadResult =
+    | { isValid: true }
+    | { isValid: false; loadErrors: DataLoadError[] }
+    | { isValid: false; validationErrors: string[] }
+
 export const MissionDataSource = {
     MISSION: "MISSION",
     CAMPAIGN: "CAMPAIGN",
