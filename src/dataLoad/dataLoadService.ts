@@ -20,6 +20,8 @@ export interface DeserializedEntries<T> {
     errors: DataLoadError[]
 }
 
+export const ONLY_ENTRY_INDEX = 0
+
 export const DataLoadService = {
     safeDeserializeWithSchema: <TSerialized, T>({
         schema,

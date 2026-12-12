@@ -344,7 +344,7 @@ so a host or the data editor can find the file and field without reading logic's
   at the field.
 
 Each data service offers `safeDeserialize`, which returns those issues instead of throwing;
-`deserialize` still throws, for data logic wrote itself, such as a save.
+`deserialize` still throws, for data logic wrote itself.
 
 `MissionEngine.loadMissionFromJson` never throws on bad data either, and loads all or nothing. It
 returns a `MissionLoadResult`:
@@ -368,6 +368,13 @@ and validates. It returns a `MissionStateLoadResult`: `{ isValid: true }`,
 `{ isValid: false, validationErrors }`.
 
 The types live in `src/mission/missionJsonLoad.ts`.
+
+`MissionEngine.safeDeserialize` loads a save. It never throws on bad data and loads all or
+nothing. It returns a `MissionEngineSafeDeserializeResult`: `{ isValid: true, missionEngine }` or
+`{ isValid: false, loadErrors }`, listing every part of the save that failed: the save itself
+(`dataObjectType` `MISSION_ENGINE`), the mission state, the in-battle squaddies
+(`IN_BATTLE_SQUADDIE_COLLECTION`), and each map and action entry. The save's readied action and
+action results are not checked.
 
 ### Movies
 

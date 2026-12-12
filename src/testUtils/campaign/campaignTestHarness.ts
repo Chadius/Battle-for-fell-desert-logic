@@ -116,10 +116,15 @@ export class CampaignTestHarness extends MissionEngine {
     }
 
     saveAndLoad(): MissionEngine {
-        return MissionEngine.deserialize(
+        const result = MissionEngine.safeDeserialize(
             this.serialize(),
             this.missionManager!.outOfBattleSquaddieManager!
         )
+        if (!result.isValid)
+            throw new Error(
+                `[CampaignTestHarness.saveAndLoad]: ${JSON.stringify(result.loadErrors)}`
+            )
+        return result.missionEngine
     }
 
     getArmyManager(): ArmyManager {

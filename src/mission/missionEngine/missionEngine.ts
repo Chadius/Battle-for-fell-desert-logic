@@ -115,21 +115,17 @@ import {
     ChallengeModifierSettingService,
     type TChallengeModifierType,
 } from "../../squaddieAction/calculate/challengeModifier/challengeModifierSetting.js"
-import { z } from "zod"
+import type { DataLoadError } from "../../dataLoad/dataLoadError.js"
 import {
-    type MissionState,
+    type SavedMissionEngineParts,
+    SavedMissionEngineService,
+} from "./savedMissionEngine.js"
+import {
     MissionStateService,
     type SerializedMissionState,
 } from "../missionState.js"
 import { InBattleSquaddieManager } from "../../squaddie/inBattle/inBattleSquaddieManager.js"
-import {
-    InBattleSquaddieCollectionService,
-    type SerializedInBattleSquaddieCollection,
-} from "../../squaddie/inBattle/inBattleSquaddieCollection.js"
-import { CoordinateMapCollectionManager } from "../../coordinateMap/coordinateMapManager.js"
-import { CoordinateMapCollectionService } from "../../coordinateMap/coordinateMapCollection.js"
-import { SquaddieActionManager } from "../../squaddieAction/squaddieActionManager.js"
-import { SquaddieActionCollectionService } from "../../squaddieAction/squaddieActionCollection.js"
+import type { SerializedInBattleSquaddieCollection } from "../../squaddie/inBattle/inBattleSquaddieCollection.js"
 import type { OutOfBattleSquaddieManager } from "../../squaddie/outOfBattle/outOfBattleSquaddieManager.js"
 import { MovieManager } from "../../movie/movieManager.js"
 import {
@@ -191,6 +187,10 @@ export interface SerializedMissionEngine {
     recentPhaseTransitions: TMissionAffiliationTurn[]
     recentTransitionResults: SerializedSquaddieActionResult[]
 }
+
+export type MissionEngineSafeDeserializeResult =
+    | { isValid: true; missionEngine: MissionEngine }
+    | { isValid: false; loadErrors: DataLoadError[] }
 
 export class MissionEngine {
     missionManager?: MissionManager
@@ -1616,96 +1616,79 @@ export class MissionEngine {
         }
     }
 
-    static deserialize(
+    static safeDeserialize(
         data: unknown,
         outOfBattleSquaddieManager: OutOfBattleSquaddieManager
-    ): MissionEngine {
-        const schema = z.object({
-            missionState: z.unknown().optional(),
-            inBattleSquaddieCollection: z.unknown().optional(),
-            coordinateMaps: z.array(z.unknown()).optional(),
-            squaddieActions: z.array(z.unknown()).optional(),
-            readiedAction: z.unknown().optional(),
-            rollGeneratorQueue: z.array(z.number()).default([]),
-            actionResults: z.unknown().optional(),
-            recentPhaseTransitions: z.array(z.string()).default([]),
-            recentTransitionResults: z.array(z.unknown()).default([]),
-        })
-
-        const result = schema.safeParse(data)
-        if (!result.success) {
-            const details = result.error.issues
-                .map((i) => `${i.path.join(".")}: ${i.message}`)
-                .join("; ")
-            throw new Error(`[MissionEngine.deserialize]: ${details}`)
+    ): MissionEngineSafeDeserializeResult {
+        const savedMissionEngine =
+            SavedMissionEngineService.safeDeserialize(data)
+        if (!savedMissionEngine.isValid) return savedMissionEngine
+        return {
+            isValid: true,
+            missionEngine: MissionEngine.newFromSave({
+                savedMissionEngineParts:
+                    savedMissionEngine.savedMissionEngineParts,
+                outOfBattleSquaddieManager,
+            }),
         }
+    }
 
-        const parsed = result.data
+    private static newFromSave({
+        savedMissionEngineParts,
+        outOfBattleSquaddieManager,
+    }: {
+        savedMissionEngineParts: SavedMissionEngineParts
+        outOfBattleSquaddieManager: OutOfBattleSquaddieManager
+    }): MissionEngine {
+        const engine = new MissionEngine(
+            MissionEngine.missionManagerFromSavedParts({
+                savedMissionEngineParts,
+                outOfBattleSquaddieManager,
+            }),
+            new RollGenerator(savedMissionEngineParts.rollGeneratorQueue)
+        )
 
-        let missionState: MissionState | undefined
-        if (parsed.missionState != undefined) {
-            missionState = MissionStateService.deserialize(parsed.missionState)
-        }
-
-        let inBattleSquaddieManager: InBattleSquaddieManager | undefined
-        if (parsed.inBattleSquaddieCollection != undefined) {
-            const collection = InBattleSquaddieCollectionService.deserialize(
-                parsed.inBattleSquaddieCollection
-            )
-            inBattleSquaddieManager = new InBattleSquaddieManager(
-                collection,
-                outOfBattleSquaddieManager
-            )
-        }
-
-        let coordinateMapCollectionManager:
-            | CoordinateMapCollectionManager
-            | undefined
-        if (parsed.coordinateMaps != undefined) {
-            coordinateMapCollectionManager = new CoordinateMapCollectionManager(
-                CoordinateMapCollectionService.new()
-            )
-            coordinateMapCollectionManager.addMapsFromJson(
-                parsed.coordinateMaps
-            )
-        }
-
-        let squaddieActionManager: SquaddieActionManager | undefined
-        if (parsed.squaddieActions != undefined) {
-            squaddieActionManager = new SquaddieActionManager(
-                SquaddieActionCollectionService.new()
-            )
-            squaddieActionManager.addActionsFromJson(parsed.squaddieActions)
-        }
-
-        const missionManager = new MissionManager({
-            missionState,
-            inBattleSquaddieManager,
-            coordinateMapCollectionManager,
-            squaddieActionManager,
-        })
-
-        const rollGenerator = new RollGenerator(parsed.rollGeneratorQueue)
-        const engine = new MissionEngine(missionManager, rollGenerator)
-
-        if (parsed.readiedAction != undefined) {
+        if (savedMissionEngineParts.readiedAction != undefined) {
             engine.readiedAction = ReadiedActionService.deserialize(
-                parsed.readiedAction as SerializedReadiedAction
+                savedMissionEngineParts.readiedAction as SerializedReadiedAction
             )
         }
 
-        if (parsed.actionResults != undefined) {
+        if (savedMissionEngineParts.actionResults != undefined) {
             engine.actionResults = ActionResultsService.deserialize(
-                parsed.actionResults as SerializedActionResults
+                savedMissionEngineParts.actionResults as SerializedActionResults
             )
         }
 
         engine.recentPhaseTransitions =
-            parsed.recentPhaseTransitions as TMissionAffiliationTurn[]
+            savedMissionEngineParts.recentPhaseTransitions as TMissionAffiliationTurn[]
         engine.recentTransitionResults =
-            parsed.recentTransitionResults as SerializedSquaddieActionResult[]
+            savedMissionEngineParts.recentTransitionResults as SerializedSquaddieActionResult[]
 
         return engine
+    }
+
+    private static missionManagerFromSavedParts({
+        savedMissionEngineParts,
+        outOfBattleSquaddieManager,
+    }: {
+        savedMissionEngineParts: SavedMissionEngineParts
+        outOfBattleSquaddieManager: OutOfBattleSquaddieManager
+    }): MissionManager {
+        const { inBattleSquaddieCollection } = savedMissionEngineParts
+        return new MissionManager({
+            missionState: savedMissionEngineParts.missionState,
+            inBattleSquaddieManager:
+                inBattleSquaddieCollection &&
+                new InBattleSquaddieManager(
+                    inBattleSquaddieCollection,
+                    outOfBattleSquaddieManager
+                ),
+            coordinateMapCollectionManager:
+                savedMissionEngineParts.coordinateMapCollectionManager,
+            squaddieActionManager:
+                savedMissionEngineParts.squaddieActionManager,
+        })
     }
 
     private throwIfMissionManagerIsUndefined(callingFunction: string): void {

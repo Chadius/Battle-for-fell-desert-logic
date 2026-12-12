@@ -21,6 +21,10 @@ import {
 import type { DamageResult } from "../../squaddieAction/calculate/result/squaddieActionResult.js"
 import type { SquaddieItem } from "../../squaddieItem/squaddieItem.js"
 import type { SquaddieActionEffect } from "../../squaddieAction/squaddieActionEffect.js"
+import {
+    DataLoadService,
+    type SafeDeserializeResult,
+} from "../../dataLoad/dataLoadService.js"
 
 export interface InBattleSquaddieCollection {
     byOutOfBattleSquaddieId: Map<string, InBattleSquaddie[]>
@@ -1048,31 +1052,19 @@ export const InBattleSquaddieCollectionService = {
         }
         return { byOutOfBattleSquaddieId }
     },
-    deserialize: (data: unknown): InBattleSquaddieCollection => {
-        const result =
-            serializedInBattleSquaddieCollectionSchema.safeParse(data)
-        if (!result.success) {
-            const details = result.error.issues
-                .map((issue) => `${issue.path.join(".")}: ${issue.message}`)
-                .join("; ")
-            throw new Error(
-                `[InBattleSquaddieCollectionService.deserialize]: ${details}`
-            )
-        }
-        const byOutOfBattleSquaddieId = new Map<string, InBattleSquaddie[]>()
-        for (const [
-            outOfBattleSquaddieId,
-            serializableSquaddies,
-        ] of Object.entries(result.data.byOutOfBattleSquaddieId)) {
-            byOutOfBattleSquaddieId.set(
-                outOfBattleSquaddieId,
-                serializableSquaddies.map((s) =>
-                    InBattleSquaddieService.deserialize(s)
-                )
-            )
-        }
-        return { byOutOfBattleSquaddieId }
-    },
+    safeDeserialize: (
+        data: unknown
+    ): SafeDeserializeResult<InBattleSquaddieCollection> =>
+        DataLoadService.safeDeserializeWithSchema({
+            schema: serializedInBattleSquaddieCollectionSchema,
+            data,
+            build: buildCollectionFromSerialized,
+        }),
+    deserialize: (data: unknown): InBattleSquaddieCollection =>
+        DataLoadService.valueOrThrow({
+            result: InBattleSquaddieCollectionService.safeDeserialize(data),
+            callerName: "InBattleSquaddieCollectionService.deserialize",
+        }),
     updateFromSerializedCollection: ({
         collection,
         serializable,
@@ -1222,4 +1214,21 @@ const throwIfCollectionIsUndefined = (
         throw new Error(
             `[InBattleSquaddieCollectionService.${callName}]: collection must be defined`
         )
+}
+
+const buildCollectionFromSerialized = (
+    serialized: SerializedInBattleSquaddieCollection
+): InBattleSquaddieCollection => {
+    const byOutOfBattleSquaddieId = new Map<string, InBattleSquaddie[]>()
+    for (const [outOfBattleSquaddieId, serializedSquaddies] of Object.entries(
+        serialized.byOutOfBattleSquaddieId
+    )) {
+        byOutOfBattleSquaddieId.set(
+            outOfBattleSquaddieId,
+            serializedSquaddies.map((serializedSquaddie) =>
+                InBattleSquaddieService.deserialize(serializedSquaddie)
+            )
+        )
+    }
+    return { byOutOfBattleSquaddieId }
 }

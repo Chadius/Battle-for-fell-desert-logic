@@ -6,7 +6,10 @@ import {
     type TDataObjectType,
     type TReceivedJsonType,
 } from "../dataLoad/dataLoadError.js"
-import { DataLoadService } from "../dataLoad/dataLoadService.js"
+import {
+    DataLoadService,
+    ONLY_ENTRY_INDEX,
+} from "../dataLoad/dataLoadService.js"
 import { type MissionState, MissionStateService } from "./missionState.js"
 import { OutOfBattleSquaddieManager } from "../squaddie/outOfBattle/outOfBattleSquaddieManager.js"
 import { OutOfBattleSquaddieCollectionService } from "../squaddie/outOfBattle/outOfBattleSquaddieCollection.js"
@@ -100,7 +103,7 @@ export class MissionResourceLoader {
         }
         const deserializedEntry = DataLoadService.deserializeEntry({
             entry: missionStateData,
-            entryIndex: 0,
+            entryIndex: ONLY_ENTRY_INDEX,
             dataObjectType: DataObjectType.MISSION_STATE,
             safeDeserialize: MissionStateService.safeDeserialize,
         })

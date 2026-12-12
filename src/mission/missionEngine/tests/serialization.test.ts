@@ -1,6 +1,9 @@
 import { beforeEach, describe, expect, it } from "vitest"
 import { DEFAULT_END_TURN_ACTION_ID } from "../../../squaddieAction/squaddieAction.js"
-import { MissionEngine } from "../missionEngine.js"
+import {
+    MissionEngine,
+    type SerializedMissionEngine,
+} from "../missionEngine.js"
 import {
     MissionEngineTestHarness,
     MissionEngineTestHarnessIds,
@@ -12,6 +15,20 @@ import type { OutOfBattleSquaddieManager } from "../../../squaddie/outOfBattle/o
 describe("MissionEngine serialize and deserialize", () => {
     let harness: MissionEngineTestHarness
     let outOfBattleSquaddieManager: OutOfBattleSquaddieManager
+
+    function restoreFromSave(
+        serialized: SerializedMissionEngine
+    ): MissionEngine {
+        const result = MissionEngine.safeDeserialize(
+            serialized,
+            outOfBattleSquaddieManager
+        )
+        if (!result.isValid)
+            throw new Error(
+                `The save did not load: ${JSON.stringify(result.loadErrors)}`
+            )
+        return result.missionEngine
+    }
 
     function advanceToPlayerTurn(engine: MissionEngine): void {
         engine.transitionToNextPhase()
@@ -76,22 +93,10 @@ describe("MissionEngine serialize and deserialize", () => {
     })
 
     describe("deserialize", () => {
-        it("throws on invalid data", () => {
-            expect(() =>
-                MissionEngine.deserialize(
-                    "invalid-not-an-object",
-                    outOfBattleSquaddieManager
-                )
-            ).toThrow("[MissionEngine.deserialize]")
-        })
-
         it("round-trip preserves current turn phase", () => {
             const serialized = harness.serialize()
 
-            const restored = MissionEngine.deserialize(
-                serialized,
-                outOfBattleSquaddieManager
-            )
+            const restored = restoreFromSave(serialized)
 
             expect(restored.getCurrentAffiliationTurn()).toBe(
                 MissionAffiliationTurn.PLAYER_TURN
@@ -102,10 +107,7 @@ describe("MissionEngine serialize and deserialize", () => {
             const turnCountBefore = harness.getCurrentTurnNumber()
 
             const serialized = harness.serialize()
-            const restored = MissionEngine.deserialize(
-                serialized,
-                outOfBattleSquaddieManager
-            )
+            const restored = restoreFromSave(serialized)
 
             expect(restored.getCurrentTurnNumber()).toBe(turnCountBefore)
         })
@@ -115,10 +117,7 @@ describe("MissionEngine serialize and deserialize", () => {
             const hpBefore = harness.getSquaddieInfo(liniId).currentHitPoints
 
             const serialized = harness.serialize()
-            const restored = MissionEngine.deserialize(
-                serialized,
-                outOfBattleSquaddieManager
-            )
+            const restored = restoreFromSave(serialized)
 
             expect(restored.getSquaddieInfo(liniId).currentHitPoints).toBe(
                 hpBefore
@@ -131,10 +130,7 @@ describe("MissionEngine serialize and deserialize", () => {
             )
 
             const serialized = harnessWithQueue.serialize()
-            const restored = MissionEngine.deserialize(
-                serialized,
-                outOfBattleSquaddieManager
-            )
+            const restored = restoreFromSave(serialized)
 
             expect(restored.serialize().rollGeneratorQueue).toEqual([
                 5, 6, 3, 4,
@@ -150,10 +146,7 @@ describe("MissionEngine serialize and deserialize", () => {
             })
 
             const serialized = harness.serialize()
-            const restored = MissionEngine.deserialize(
-                serialized,
-                outOfBattleSquaddieManager
-            )
+            const restored = restoreFromSave(serialized)
 
             expect(restored.getReadiedAction()?.action.id).toBe(
                 DEFAULT_END_TURN_ACTION_ID
@@ -164,10 +157,7 @@ describe("MissionEngine serialize and deserialize", () => {
             const liniId = harness.getLiniSquaddieId()
 
             const serialized = harness.serialize()
-            const restored = MissionEngine.deserialize(
-                serialized,
-                outOfBattleSquaddieManager
-            )
+            const restored = restoreFromSave(serialized)
             restored.setDebugFlag("enemyAlwaysEndsTheirTurn", true)
 
             expect(() => restored.endSquaddieTurn(liniId)).not.toThrow()
@@ -178,10 +168,7 @@ describe("MissionEngine serialize and deserialize", () => {
             const turnCountBefore = harness.getCurrentTurnNumber()
 
             const serialized = harness.serialize()
-            const restored = MissionEngine.deserialize(
-                serialized,
-                outOfBattleSquaddieManager
-            )
+            const restored = restoreFromSave(serialized)
             restored.setDebugFlag("enemyAlwaysEndsTheirTurn", true)
 
             restored.endSquaddieTurn(liniId)

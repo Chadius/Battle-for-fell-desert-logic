@@ -35,6 +35,8 @@ export const DataObjectType = {
     COORDINATE_MAP: "COORDINATE_MAP",
     SQUADDIE_ACTION: "SQUADDIE_ACTION",
     MISSION_STATE: "MISSION_STATE",
+    IN_BATTLE_SQUADDIE_COLLECTION: "IN_BATTLE_SQUADDIE_COLLECTION",
+    MISSION_ENGINE: "MISSION_ENGINE",
 } as const satisfies Record<string, string>
 export type TDataObjectType = EnumLike<typeof DataObjectType>
 
