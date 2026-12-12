@@ -1,5 +1,9 @@
 import { z } from "zod"
 import type { OffsetCoordinate } from "../coordinateMap/offsetCoordinate.js"
+import {
+    type SafeDeserializeResult,
+    DataLoadService,
+} from "../dataLoad/dataLoadService.js"
 
 export interface CampaignSquaddieDeploymentCoordinateRequestNone {
     type: "NONE"
@@ -98,26 +102,32 @@ export const CampaignSquaddieDeploymentCoordinateService = {
             locked: campaignSquaddieDeploymentCoordinate.locked,
         }
     },
-    deserialize: (data: unknown): CampaignSquaddieDeploymentCoordinate => {
-        const result =
-            campaignSquaddieDeploymentCoordinateSchema.safeParse(data)
-        if (!result.success) {
-            const details = result.error.issues
-                .map((issue) => `${issue.path.join(".")}: ${issue.message}`)
-                .join("; ")
-            throw new Error(
-                `[CampaignSquaddieDeploymentCoordinateService.deserialize]: ${details}`
-            )
-        }
-        const serialized = result.data
-        return {
-            id: serialized.id,
-            coordinate: { ...serialized.coordinate },
-            request: { ...serialized.request },
-            locked: serialized.locked,
-        }
-    },
+    safeDeserialize: (
+        data: unknown
+    ): SafeDeserializeResult<CampaignSquaddieDeploymentCoordinate> =>
+        DataLoadService.safeDeserializeWithSchema({
+            schema: campaignSquaddieDeploymentCoordinateSchema,
+            data,
+            build: buildCampaignSquaddieDeploymentCoordinateFromSerialized,
+        }),
+    deserialize: (data: unknown): CampaignSquaddieDeploymentCoordinate =>
+        DataLoadService.valueOrThrow({
+            result: CampaignSquaddieDeploymentCoordinateService.safeDeserialize(
+                data
+            ),
+            callerName:
+                "CampaignSquaddieDeploymentCoordinateService.deserialize",
+        }),
 }
+
+const buildCampaignSquaddieDeploymentCoordinateFromSerialized = (
+    serialized: SerializedCampaignSquaddieDeploymentCoordinate
+): CampaignSquaddieDeploymentCoordinate => ({
+    id: serialized.id,
+    coordinate: { ...serialized.coordinate },
+    request: { ...serialized.request },
+    locked: serialized.locked,
+})
 
 const clone = (
     original: CampaignSquaddieDeploymentCoordinate
@@ -141,15 +151,10 @@ const throwIfInvalid = (
     campaignSquaddieDeploymentCoordinate: CampaignSquaddieDeploymentCoordinate,
     callName: string
 ) => {
-    const result = campaignSquaddieDeploymentCoordinateSchema.safeParse(
-        campaignSquaddieDeploymentCoordinate
-    )
-    if (!result.success) {
-        const details = result.error.issues
-            .map((issue) => `${issue.path.join(".")}: ${issue.message}`)
-            .join("; ")
-        throw new Error(
-            `[CampaignSquaddieDeploymentCoordinateService.${callName}]: ${details}`
-        )
-    }
+    DataLoadService.valueOrThrow({
+        result: CampaignSquaddieDeploymentCoordinateService.safeDeserialize(
+            campaignSquaddieDeploymentCoordinate
+        ),
+        callerName: `CampaignSquaddieDeploymentCoordinateService.${callName}`,
+    })
 }

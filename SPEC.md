@@ -333,8 +333,9 @@ manifests, and resolving a key to its description or file, live in the presentat
 
 ### Loading Data Errors
 
-The `add…FromJson` methods (squaddies, attribute sheets, items, maps, actions) never throw on bad
-data. They load every valid entry and return a `DataLoadError` (`src/dataLoad/`) for each problem,
+The `add…FromJson` methods (squaddies, attribute sheets, items, maps, actions, and the army's
+campaign squaddies) never throw on bad data, and neither does `deserializeAll` on the campaign
+squaddie deployment coordinate collection. They load every valid entry and return a `DataLoadError` (`src/dataLoad/`) for each problem,
 so a host or the data editor can find the file and field without reading logic's wording:
 
 - `SECTION_IS_NOT_AN_ENTRY_OR_LIST`: the whole section is not an entry, a list of entries, or

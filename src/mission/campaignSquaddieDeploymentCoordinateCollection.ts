@@ -1,3 +1,8 @@
+import { DataLoadService } from "../dataLoad/dataLoadService.js"
+import {
+    type DataLoadError,
+    DataObjectType,
+} from "../dataLoad/dataLoadError.js"
 import {
     type CampaignSquaddieDeploymentCoordinate,
     CampaignSquaddieDeploymentCoordinateService,
@@ -19,26 +24,25 @@ export const CampaignSquaddieDeploymentCoordinateCollectionService = {
         )
     },
     deserializeAll: (
-        data: unknown[]
+        entries: unknown[]
     ): {
         collection: CampaignSquaddieDeploymentCoordinateCollection
-        errors: string[]
+        errors: DataLoadError[]
     } => {
+        const { deserializedEntries, errors } =
+            DataLoadService.deserializeEntries({
+                entries,
+                dataObjectType:
+                    DataObjectType.CAMPAIGN_SQUADDIE_DEPLOYMENT_COORDINATE,
+                safeDeserialize:
+                    CampaignSquaddieDeploymentCoordinateService.safeDeserialize,
+            })
         const collection = constructNew()
-        const errors: string[] = []
-        for (const item of data) {
-            try {
-                const campaignSquaddieDeploymentCoordinate =
-                    CampaignSquaddieDeploymentCoordinateService.deserialize(
-                        item
-                    )
-                collection.coordinateById.set(
-                    campaignSquaddieDeploymentCoordinate.id,
-                    campaignSquaddieDeploymentCoordinate
-                )
-            } catch (e) {
-                errors.push(e instanceof Error ? e.message : String(e))
-            }
+        for (const campaignSquaddieDeploymentCoordinate of deserializedEntries) {
+            collection.coordinateById.set(
+                campaignSquaddieDeploymentCoordinate.id,
+                campaignSquaddieDeploymentCoordinate
+            )
         }
         return { collection, errors }
     },

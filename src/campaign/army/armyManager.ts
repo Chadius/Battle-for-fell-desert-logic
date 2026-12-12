@@ -1,3 +1,4 @@
+import type { DataLoadError } from "../../dataLoad/dataLoadError.js"
 import { type Army, type ArmyMissionResult, ArmyService } from "./army.js"
 import {
     type CampaignSquaddie,
@@ -69,10 +70,10 @@ export class ArmyManager {
         return ArmyService.serialize(this.army!)
     }
 
-    addSquaddiesFromJson(data: unknown): string[] {
+    addSquaddiesFromJson(data: unknown): DataLoadError[] {
         this.throwIfArmyIsUndefined(this.addSquaddiesFromJson.name)
-        const items = Array.isArray(data) ? data : [data]
-        const { army, errors } = ArmyService.deserializeAll(items)
+        const entries = Array.isArray(data) ? data : [data]
+        const { army, errors } = ArmyService.deserializeAll(entries)
         for (const campaignSquaddie of army.squaddieById.values()) {
             this.army = ArmyService.addOrUpdate({
                 army: this.army!,

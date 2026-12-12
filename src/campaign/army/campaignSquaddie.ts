@@ -1,4 +1,8 @@
 import { z } from "zod"
+import {
+    type SafeDeserializeResult,
+    DataLoadService,
+} from "../../dataLoad/dataLoadService.js"
 
 export interface CampaignSquaddieInjury {
     duration?: number
@@ -72,6 +76,12 @@ export const CampaignSquaddieService = {
             injuryHistory: [...campaignSquaddie.injuryHistory],
         }
     },
+    safeDeserialize: (data: unknown): SafeDeserializeResult<CampaignSquaddie> =>
+        DataLoadService.safeDeserializeWithSchema({
+            schema: campaignSquaddieSchema,
+            data,
+            build: buildCampaignSquaddieFromSerialized,
+        }),
     deserialize: (data: unknown): CampaignSquaddie =>
         validatedCampaignSquaddie(data, "deserialize"),
     injureSquaddie: ({
@@ -143,16 +153,15 @@ const throwIfSquaddieIsUndefined = (
         )
 }
 
+const buildCampaignSquaddieFromSerialized = (
+    serialized: SerializedCampaignSquaddie
+): CampaignSquaddie => serialized
+
 const validatedCampaignSquaddie = (
     data: unknown,
     callName: string
-): CampaignSquaddie => {
-    const parseResult = campaignSquaddieSchema.safeParse(data)
-    if (!parseResult.success) {
-        const details = parseResult.error.issues
-            .map((issue) => `${issue.path.join(".")}: ${issue.message}`)
-            .join("; ")
-        throw new Error(`[CampaignSquaddieService.${callName}]: ${details}`)
-    }
-    return parseResult.data
-}
+): CampaignSquaddie =>
+    DataLoadService.valueOrThrow({
+        result: CampaignSquaddieService.safeDeserialize(data),
+        callerName: `CampaignSquaddieService.${callName}`,
+    })

@@ -93,15 +93,34 @@ describe("CampaignSquaddieDeploymentCoordinate", () => {
             ).toThrow("CampaignSquaddieDeploymentCoordinateService.deserialize")
         })
 
-        it("throws when deserializing a locked NONE request", () => {
-            expect(() =>
-                CampaignSquaddieDeploymentCoordinateService.deserialize({
-                    id: "slot-1",
-                    coordinate: { row: 0, col: 0 },
-                    request: { type: "NONE" },
-                    locked: true,
+        describe("when a NONE request is locked", () => {
+            const lockedRequestForNobody = {
+                id: "slot-1",
+                coordinate: { row: 0, col: 0 },
+                request: { type: "NONE" },
+                locked: true,
+            }
+
+            it("throws from deserialize", () => {
+                expect(() =>
+                    CampaignSquaddieDeploymentCoordinateService.deserialize(
+                        lockedRequestForNobody
+                    )
+                ).toThrow(
+                    "CampaignSquaddieDeploymentCoordinateService.deserialize"
+                )
+            })
+
+            it("reports the locked field from safeDeserialize", () => {
+                expect(
+                    CampaignSquaddieDeploymentCoordinateService.safeDeserialize(
+                        lockedRequestForNobody
+                    )
+                ).toEqual({
+                    isValid: false,
+                    issues: [{ path: ["locked"], message: expect.any(String) }],
                 })
-            ).toThrow("CampaignSquaddieDeploymentCoordinateService.deserialize")
+            })
         })
     })
 })

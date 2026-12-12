@@ -7,6 +7,10 @@ import {
     type CampaignSquaddieDeploymentCoordinate,
     CampaignSquaddieDeploymentCoordinateService,
 } from "./campaignSquaddieDeploymentCoordinate.js"
+import {
+    DataLoadErrorReason,
+    DataObjectType,
+} from "../dataLoad/dataLoadError.js"
 
 describe("CampaignSquaddieDeploymentCoordinateCollection", () => {
     let collection: CampaignSquaddieDeploymentCoordinateCollection
@@ -176,31 +180,51 @@ describe("CampaignSquaddieDeploymentCoordinateCollection", () => {
             ).toEqual(slotOne)
         })
 
-        it("collects errors for invalid entries but keeps valid ones", () => {
-            const serializedSlotOne =
-                CampaignSquaddieDeploymentCoordinateService.serialize(slotOne)
-            const { collection: deserializedCollection, errors } =
+        describe("when one entry is invalid", () => {
+            const deserializeSlotsWhereOneLocksARequestForNobody = () =>
                 CampaignSquaddieDeploymentCoordinateCollectionService.deserializeAll(
                     [
-                        serializedSlotOne,
+                        CampaignSquaddieDeploymentCoordinateService.serialize(
+                            slotOne
+                        ),
                         {
-                            id: "",
+                            id: "locked-nobody",
                             coordinate: { row: 0, col: 0 },
                             request: { type: "NONE" },
-                            locked: false,
+                            locked: true,
                         },
                     ]
                 )
-            expect(errors).toHaveLength(1)
-            expect(errors[0]).toContain(
-                "CampaignSquaddieDeploymentCoordinateService.deserialize"
-            )
-            expect(
-                CampaignSquaddieDeploymentCoordinateCollectionService.getById({
-                    collection: deserializedCollection,
-                    id: slotOne.id,
-                })
-            ).toEqual(slotOne)
+
+            it("names the entry and the field that failed", () => {
+                const { errors } =
+                    deserializeSlotsWhereOneLocksARequestForNobody()
+                expect(errors).toEqual([
+                    {
+                        reason: DataLoadErrorReason.ENTRY_IS_INVALID,
+                        dataObjectType:
+                            DataObjectType.CAMPAIGN_SQUADDIE_DEPLOYMENT_COORDINATE,
+                        entryIndex: 1,
+                        entryId: "locked-nobody",
+                        issues: [
+                            { path: ["locked"], message: expect.any(String) },
+                        ],
+                    },
+                ])
+            })
+
+            it("still loads the valid entries", () => {
+                const { collection: deserializedCollection } =
+                    deserializeSlotsWhereOneLocksARequestForNobody()
+                expect(
+                    CampaignSquaddieDeploymentCoordinateCollectionService.getById(
+                        {
+                            collection: deserializedCollection,
+                            id: slotOne.id,
+                        }
+                    )
+                ).toEqual(slotOne)
+            })
         })
     })
 })

@@ -5,6 +5,10 @@ import {
 } from "./campaignSquaddie.js"
 import { type Army, ArmyService } from "./army.js"
 import { ArmyManager } from "./armyManager.js"
+import {
+    DataLoadErrorReason,
+    DataObjectType,
+} from "../../dataLoad/dataLoadError.js"
 
 describe("Army Manager", () => {
     let manager: ArmyManager
@@ -81,20 +85,39 @@ describe("Army Manager", () => {
             expect(manager.has(rem.id)).toBeTruthy()
         })
 
-        it("returns errors for invalid blobs and still loads valid ones", () => {
-            const blobs = [
+        describe("when one squaddie is invalid", () => {
+            const rosterWhereRemHasALeaderFlagThatIsNotABoolean = () => [
                 CampaignSquaddieService.serialize(lini),
                 {
-                    id: "",
-                    outOfBattleAttributeSheetId: "sheet",
-                    name: "Bad Squaddie",
-                    isLeader: false,
+                    ...CampaignSquaddieService.serialize(lini),
+                    id: "rem",
+                    isLeader: "not-a-boolean",
                 },
             ]
-            const errors = manager.addSquaddiesFromJson(blobs)
-            expect(errors).toHaveLength(1)
-            expect(errors[0]).toContain("CampaignSquaddieService.deserialize")
-            expect(manager.has(lini.id)).toBeTruthy()
+
+            it("names the squaddie and the field that failed", () => {
+                const errors = manager.addSquaddiesFromJson(
+                    rosterWhereRemHasALeaderFlagThatIsNotABoolean()
+                )
+                expect(errors).toEqual([
+                    {
+                        reason: DataLoadErrorReason.ENTRY_IS_INVALID,
+                        dataObjectType: DataObjectType.CAMPAIGN_SQUADDIE,
+                        entryIndex: 1,
+                        entryId: "rem",
+                        issues: [
+                            { path: ["isLeader"], message: expect.any(String) },
+                        ],
+                    },
+                ])
+            })
+
+            it("still loads the valid squaddies", () => {
+                manager.addSquaddiesFromJson(
+                    rosterWhereRemHasALeaderFlagThatIsNotABoolean()
+                )
+                expect(manager.has(lini.id)).toBeTruthy()
+            })
         })
 
         it("round-trips: serialize then addSquaddiesFromJson restores squaddies", () => {

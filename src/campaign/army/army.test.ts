@@ -1,4 +1,8 @@
 import { beforeEach, describe, expect, it } from "vitest"
+import {
+    DataLoadErrorReason,
+    DataObjectType,
+} from "../../dataLoad/dataLoadError.js"
 import { type Army, ArmyService } from "./army.js"
 import {
     type CampaignSquaddie,
@@ -150,23 +154,44 @@ describe("Army", () => {
             ).toEqual(lini)
         })
 
-        it("collects errors for invalid entries but keeps valid ones", () => {
-            const serializedLini = CampaignSquaddieService.serialize(lini)
-            const { army: deserializedArmy, errors } =
-                ArmyService.deserializeAll([
-                    serializedLini,
+        describe("when one entry is invalid", () => {
+            const deserializeRosterWhereRemHasALeaderFlagThatIsNotABoolean =
+                () => {
+                    const serializedLini =
+                        CampaignSquaddieService.serialize(lini)
+                    return ArmyService.deserializeAll([
+                        serializedLini,
+                        {
+                            ...serializedLini,
+                            id: "rem",
+                            isLeader: "not-a-boolean",
+                        },
+                    ])
+                }
+
+            it("names the entry and the field that failed", () => {
+                const { errors } =
+                    deserializeRosterWhereRemHasALeaderFlagThatIsNotABoolean()
+                expect(errors).toEqual([
                     {
-                        id: "",
-                        outOfBattleAttributeSheetId: "x",
-                        name: "y",
-                        isLeader: false,
+                        reason: DataLoadErrorReason.ENTRY_IS_INVALID,
+                        dataObjectType: DataObjectType.CAMPAIGN_SQUADDIE,
+                        entryIndex: 1,
+                        entryId: "rem",
+                        issues: [
+                            { path: ["isLeader"], message: expect.any(String) },
+                        ],
                     },
                 ])
-            expect(errors).toHaveLength(1)
-            expect(errors[0]).toContain("CampaignSquaddieService.deserialize")
-            expect(
-                ArmyService.getById({ army: deserializedArmy, id: lini.id })
-            ).toEqual(lini)
+            })
+
+            it("still loads the valid entries", () => {
+                const { army: deserializedArmy } =
+                    deserializeRosterWhereRemHasALeaderFlagThatIsNotABoolean()
+                expect(
+                    ArmyService.getById({ army: deserializedArmy, id: lini.id })
+                ).toEqual(lini)
+            })
         })
     })
 })

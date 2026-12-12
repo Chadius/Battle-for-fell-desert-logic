@@ -1,3 +1,8 @@
+import { DataLoadService } from "../../dataLoad/dataLoadService.js"
+import {
+    type DataLoadError,
+    DataObjectType,
+} from "../../dataLoad/dataLoadError.js"
 import {
     type CampaignSquaddie,
     CampaignSquaddieService,
@@ -22,17 +27,18 @@ export const ArmyService = {
             CampaignSquaddieService.serialize
         )
     },
-    deserializeAll: (data: unknown[]): { army: Army; errors: string[] } => {
+    deserializeAll: (
+        entries: unknown[]
+    ): { army: Army; errors: DataLoadError[] } => {
+        const { deserializedEntries, errors } =
+            DataLoadService.deserializeEntries({
+                entries,
+                dataObjectType: DataObjectType.CAMPAIGN_SQUADDIE,
+                safeDeserialize: CampaignSquaddieService.safeDeserialize,
+            })
         const army = constructNew()
-        const errors: string[] = []
-        for (const item of data) {
-            try {
-                const campaignSquaddie =
-                    CampaignSquaddieService.deserialize(item)
-                army.squaddieById.set(campaignSquaddie.id, campaignSquaddie)
-            } catch (e) {
-                errors.push(e instanceof Error ? e.message : String(e))
-            }
+        for (const campaignSquaddie of deserializedEntries) {
+            army.squaddieById.set(campaignSquaddie.id, campaignSquaddie)
         }
         return { army, errors }
     },

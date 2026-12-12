@@ -134,14 +134,31 @@ describe("Campaign Squaddie", () => {
 
     describe("when loading malformed data", () => {
         describe("when a saved field has the wrong type", () => {
+            const leaderFlagThatIsNotABoolean = {
+                ...lini,
+                isLeader: "not-a-boolean",
+                injuryHistory: [],
+            }
+
             it("throws from deserialize", () => {
                 expect(() =>
-                    CampaignSquaddieService.deserialize({
-                        ...lini,
-                        isLeader: "not-a-boolean",
-                        injuryHistory: [],
-                    })
+                    CampaignSquaddieService.deserialize(
+                        leaderFlagThatIsNotABoolean
+                    )
                 ).toThrow("CampaignSquaddieService.deserialize")
+            })
+
+            it("reports the field from safeDeserialize instead of throwing", () => {
+                expect(
+                    CampaignSquaddieService.safeDeserialize(
+                        leaderFlagThatIsNotABoolean
+                    )
+                ).toEqual({
+                    isValid: false,
+                    issues: [
+                        { path: ["isLeader"], message: expect.any(String) },
+                    ],
+                })
             })
         })
 
