@@ -109,7 +109,10 @@ import type { CampaignSquaddie } from "../campaign/army/campaignSquaddie.js"
 import type { ArmyMissionResult } from "../campaign/army/army.js"
 import { CampaignSquaddieDeploymentValidationService } from "./campaignSquaddieDeploymentValidationService.js"
 import { CampaignSquaddieDeploymentManager } from "./campaignSquaddieDeploymentManager.js"
-import { CampaignSquaddieMissionBridgeService } from "./campaignSquaddieMissionBridgeService.js"
+import {
+    type CampaignSquaddieAttributeSheetNotFound,
+    CampaignSquaddieMissionBridgeService,
+} from "./campaignSquaddieMissionBridgeService.js"
 import { CampaignSquaddieDeploymentCoordinateCollectionService } from "./campaignSquaddieDeploymentCoordinateCollection.js"
 import type { CampaignSquaddieDeploymentCoordinate } from "./campaignSquaddieDeploymentCoordinate.js"
 
@@ -1215,6 +1218,35 @@ export class MissionManager {
                 inMissionPlayerSquaddieCount:
                     this.countInBattlePlayerSquaddies(),
             }
+        )
+    }
+
+    calculateCampaignSquaddieAttributeSheetsNotFound(): CampaignSquaddieAttributeSheetNotFound[] {
+        this.throwIfArmyManagerIsUndefined(
+            this.calculateCampaignSquaddieAttributeSheetsNotFound.name
+        )
+        this.throwIfOutOfBattleSquaddieManagerIsUndefined(
+            this.calculateCampaignSquaddieAttributeSheetsNotFound.name
+        )
+        return CampaignSquaddieMissionBridgeService.calculateAttributeSheetsNotFound(
+            {
+                armyManager: this.armyManager!,
+                outOfBattleSquaddieManager: this.outOfBattleSquaddieManager!,
+            }
+        )
+    }
+
+    hasCampaignSquaddie(campaignSquaddieId: string): boolean {
+        this.throwIfArmyManagerIsUndefined(this.hasCampaignSquaddie.name)
+        return this.armyManager!.has(campaignSquaddieId)
+    }
+
+    hasCampaignSquaddieDeploymentCoordinate(coordinateId: string): boolean {
+        this.throwIfCampaignSquaddieDeploymentManagerIsUndefined(
+            this.hasCampaignSquaddieDeploymentCoordinate.name
+        )
+        return this.campaignSquaddieDeploymentManager!.hasCoordinate(
+            coordinateId
         )
     }
 

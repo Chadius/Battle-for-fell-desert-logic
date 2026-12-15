@@ -27,9 +27,15 @@ import {
     MissionObjectiveRewardType,
 } from "../missionObjectiveReward.js"
 import {
+    type FinalizeLoadingMissionRejection,
     type FinalizeLoadingMissionResult,
     FinalizeLoadingMissionRejectionReason,
 } from "./finalizeLoadingMissionRejection.js"
+import {
+    type CampaignSquaddieDeploymentRejection,
+    type CampaignSquaddieDeploymentResult,
+    CampaignSquaddieDeploymentRejectionReason,
+} from "./campaignSquaddieDeploymentRejection.js"
 import {
     type LastActionUndoAvailability,
     type SquaddieTurnActionRecord,
@@ -1491,21 +1497,36 @@ export class MissionEngine {
             return { isValid: false, missionFileErrors: validation.errors }
         }
         if (
-            this.missionManager!.hasPendingCampaignSquaddieDeploymentCoordinates()
+            !this.missionManager!.hasPendingCampaignSquaddieDeploymentCoordinates()
         ) {
-            if (!this.missionManager!.canCampaignSquaddieDeploymentBegin()) {
-                return {
-                    isValid: false,
-                    rejection: {
-                        reason: FinalizeLoadingMissionRejectionReason.NO_PLAYER_SQUADDIE_CAN_DEPLOY,
-                    },
-                }
-            }
-            this.missionManager!.beginCampaignSquaddieDeployment()
+            this.missionManager!.deployRequiredSquaddies()
             return { isValid: true }
         }
-        this.missionManager!.deployRequiredSquaddies()
+        const rejection = this.calculateFinalizeLoadingMissionRejection()
+        if (rejection != undefined) {
+            return { isValid: false, rejection }
+        }
+        this.missionManager!.beginCampaignSquaddieDeployment()
         return { isValid: true }
+    }
+
+    private calculateFinalizeLoadingMissionRejection():
+        | FinalizeLoadingMissionRejection
+        | undefined {
+        const attributeSheetsNotFound =
+            this.missionManager!.calculateCampaignSquaddieAttributeSheetsNotFound()
+        if (attributeSheetsNotFound.length > 0) {
+            return {
+                reason: FinalizeLoadingMissionRejectionReason.CAMPAIGN_SQUADDIE_ATTRIBUTE_SHEET_NOT_FOUND,
+                attributeSheetsNotFound,
+            }
+        }
+        if (!this.missionManager!.canCampaignSquaddieDeploymentBegin()) {
+            return {
+                reason: FinalizeLoadingMissionRejectionReason.NO_PLAYER_SQUADDIE_CAN_DEPLOY,
+            }
+        }
+        return undefined
     }
 
     getCampaignDeploymentStatus(): ReturnType<
@@ -1523,19 +1544,39 @@ export class MissionEngine {
     }: {
         coordinateId: string
         campaignSquaddieId: string
-    }): void {
+    }): CampaignSquaddieDeploymentResult {
         this.throwIfMissionManagerIsUndefined(this.deployCampaignSquaddie.name)
+        this.throwIfCampaignSquaddieDeploymentIsNotInProgress(
+            this.deployCampaignSquaddie.name
+        )
+        const rejection =
+            this.calculateUnknownCoordinateRejection([coordinateId]) ??
+            this.calculateUnknownCampaignSquaddieRejection(campaignSquaddieId)
+        if (rejection != undefined) return { isValid: false, rejection }
+
         this.missionManager!.deployCampaignSquaddie({
             coordinateId,
             campaignSquaddieId,
         })
+        return { isValid: true }
     }
 
-    undeployCampaignSquaddie(coordinateId: string): void {
+    undeployCampaignSquaddie(
+        coordinateId: string
+    ): CampaignSquaddieDeploymentResult {
         this.throwIfMissionManagerIsUndefined(
             this.undeployCampaignSquaddie.name
         )
+        this.throwIfCampaignSquaddieDeploymentIsNotInProgress(
+            this.undeployCampaignSquaddie.name
+        )
+        const rejection = this.calculateUnknownCoordinateRejection([
+            coordinateId,
+        ])
+        if (rejection != undefined) return { isValid: false, rejection }
+
         this.missionManager!.undeployCampaignSquaddie(coordinateId)
+        return { isValid: true }
     }
 
     swapCampaignSquaddieDeployment({
@@ -1544,14 +1585,51 @@ export class MissionEngine {
     }: {
         coordinateIdA: string
         coordinateIdB: string
-    }): void {
+    }): CampaignSquaddieDeploymentResult {
         this.throwIfMissionManagerIsUndefined(
             this.swapCampaignSquaddieDeployment.name
         )
+        this.throwIfCampaignSquaddieDeploymentIsNotInProgress(
+            this.swapCampaignSquaddieDeployment.name
+        )
+        const rejection = this.calculateUnknownCoordinateRejection([
+            coordinateIdA,
+            coordinateIdB,
+        ])
+        if (rejection != undefined) return { isValid: false, rejection }
+
         this.missionManager!.swapCampaignSquaddieDeployment({
             coordinateIdA,
             coordinateIdB,
         })
+        return { isValid: true }
+    }
+
+    private calculateUnknownCoordinateRejection(
+        coordinateIds: string[]
+    ): CampaignSquaddieDeploymentRejection | undefined {
+        const unknownCoordinateId = coordinateIds.find(
+            (coordinateId) =>
+                !this.missionManager!.hasCampaignSquaddieDeploymentCoordinate(
+                    coordinateId
+                )
+        )
+        if (unknownCoordinateId == undefined) return undefined
+        return {
+            reason: CampaignSquaddieDeploymentRejectionReason.UNKNOWN_COORDINATE_ID,
+            coordinateId: unknownCoordinateId,
+        }
+    }
+
+    private calculateUnknownCampaignSquaddieRejection(
+        campaignSquaddieId: string
+    ): CampaignSquaddieDeploymentRejection | undefined {
+        if (this.missionManager!.hasCampaignSquaddie(campaignSquaddieId))
+            return undefined
+        return {
+            reason: CampaignSquaddieDeploymentRejectionReason.UNKNOWN_CAMPAIGN_SQUADDIE_ID,
+            campaignSquaddieId,
+        }
     }
 
     finalizeCampaignSquaddieDeploymentAndStartMission(): void {
@@ -1689,6 +1767,16 @@ export class MissionEngine {
             squaddieActionManager:
                 savedMissionEngineParts.squaddieActionManager,
         })
+    }
+
+    private throwIfCampaignSquaddieDeploymentIsNotInProgress(
+        callingFunction: string
+    ): void {
+        if (!this.isCampaignSquaddieDeploymentInProgress()) {
+            throw new Error(
+                `[MissionEngine.${callingFunction}]: campaign squaddie deployment is not in progress`
+            )
+        }
     }
 
     private throwIfMissionManagerIsUndefined(callingFunction: string): void {

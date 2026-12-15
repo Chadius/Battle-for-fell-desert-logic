@@ -13,8 +13,39 @@ import type { OffsetCoordinate } from "../coordinateMap/offsetCoordinate.js"
 import { SquaddieAffiliation } from "../affiliation/affiliation.js"
 import type { BattleSquaddieId } from "../squaddie/inBattle/battleSquaddieId.js"
 import type { DeployedCampaignSquaddie } from "./deployedCampaignSquaddie.js"
+import { CampaignSquaddieDeploymentValidationService } from "./campaignSquaddieDeploymentValidationService.js"
+
+export interface CampaignSquaddieAttributeSheetNotFound {
+    campaignSquaddieId: string
+    attributeSheetId: string
+}
 
 export const CampaignSquaddieMissionBridgeService = {
+    calculateAttributeSheetsNotFound: ({
+        armyManager,
+        outOfBattleSquaddieManager,
+    }: {
+        armyManager: ArmyManager
+        outOfBattleSquaddieManager: OutOfBattleSquaddieManager
+    }): CampaignSquaddieAttributeSheetNotFound[] =>
+        armyManager
+            .getAll()
+            .filter(
+                CampaignSquaddieDeploymentValidationService.isSquaddieEligible
+            )
+            .map((campaignSquaddie) => ({
+                campaignSquaddieId: campaignSquaddie.id,
+                attributeSheetId: attributeSheetIdUsedByCampaignSquaddie(
+                    outOfBattleSquaddieManager,
+                    campaignSquaddie
+                ),
+            }))
+            .filter(
+                ({ attributeSheetId }) =>
+                    !outOfBattleSquaddieManager.hasAttributeSheet(
+                        attributeSheetId
+                    )
+            ),
     deployAssignedCampaignSquaddies: ({
         armyManager,
         coordinateCollection,
@@ -64,6 +95,14 @@ export const CampaignSquaddieMissionBridgeService = {
         return deployedCampaignSquaddies
     },
 }
+
+const attributeSheetIdUsedByCampaignSquaddie = (
+    outOfBattleSquaddieManager: OutOfBattleSquaddieManager,
+    campaignSquaddie: CampaignSquaddie
+): string =>
+    outOfBattleSquaddieManager.getRawOutOfBattleSquaddie(
+        campaignSquaddie.outOfBattleSquaddieId
+    )?.attributeSheetId ?? campaignSquaddie.outOfBattleAttributeSheetId
 
 const ensureOutOfBattleSquaddieExists = (
     outOfBattleSquaddieManager: OutOfBattleSquaddieManager,

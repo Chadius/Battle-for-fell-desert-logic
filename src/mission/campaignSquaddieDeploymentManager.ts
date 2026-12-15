@@ -101,6 +101,15 @@ export class CampaignSquaddieDeploymentManager {
             )
     }
 
+    hasCoordinate(coordinateId: string): boolean {
+        return (
+            CampaignSquaddieDeploymentCoordinateCollectionService.getById({
+                collection: this.coordinateCollection,
+                id: coordinateId,
+            }) != undefined
+        )
+    }
+
     getAssignedCampaignSquaddieId(coordinateId: string): string | undefined {
         return this.campaignSquaddieIdByCoordinateId.get(coordinateId)
     }

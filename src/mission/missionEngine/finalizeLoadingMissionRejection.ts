@@ -1,13 +1,14 @@
 import type { EnumLike } from "../../enum.js"
+import type { CampaignSquaddieAttributeSheetNotFound } from "../campaignSquaddieMissionBridgeService.js"
 
-/**
- * Why `MissionEngine.finalizeLoadingMission` refused to start a mission whose
- * files loaded correctly. Logic sends only the code; the host writes the
- * wording.
- */
-export interface FinalizeLoadingMissionRejection {
-    reason: TFinalizeLoadingMissionRejectionReason
-}
+export type FinalizeLoadingMissionRejection =
+    | {
+          reason: typeof FinalizeLoadingMissionRejectionReason.NO_PLAYER_SQUADDIE_CAN_DEPLOY
+      }
+    | {
+          reason: typeof FinalizeLoadingMissionRejectionReason.CAMPAIGN_SQUADDIE_ATTRIBUTE_SHEET_NOT_FOUND
+          attributeSheetsNotFound: CampaignSquaddieAttributeSheetNotFound[]
+      }
 
 export type FinalizeLoadingMissionResult =
     | { isValid: true }
@@ -16,6 +17,8 @@ export type FinalizeLoadingMissionResult =
 
 export const FinalizeLoadingMissionRejectionReason = {
     NO_PLAYER_SQUADDIE_CAN_DEPLOY: "NO_PLAYER_SQUADDIE_CAN_DEPLOY",
+    CAMPAIGN_SQUADDIE_ATTRIBUTE_SHEET_NOT_FOUND:
+        "CAMPAIGN_SQUADDIE_ATTRIBUTE_SHEET_NOT_FOUND",
 } as const satisfies Record<string, string>
 export type TFinalizeLoadingMissionRejectionReason = EnumLike<
     typeof FinalizeLoadingMissionRejectionReason

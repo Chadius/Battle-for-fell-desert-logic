@@ -241,7 +241,19 @@ idea: `canUndoLastPlayerUndoableAction` and `undoLastPlayerUndoableAction` retur
 `{ isValid: false, missionFileErrors }` lists problems with the mission files, written for the
 author. `{ isValid: false, rejection: { reason } }` means the files are fine but the campaign stops
 the mission from starting: `NO_PLAYER_SQUADDIE_CAN_DEPLOY` means every campaign squaddie is injured
-and the mission has no player squaddies of its own. The undo methods return the same kind of union:
+and the mission has no player squaddies of its own. `CAMPAIGN_SQUADDIE_ATTRIBUTE_SHEET_NOT_FOUND`
+carries `attributeSheetsNotFound`, one `{ campaignSquaddieId, attributeSheetId }` per uninjured
+campaign squaddie whose attribute sheet is not loaded. A campaign squaddie whose
+`outOfBattleSquaddieId` is loaded uses that squaddie's attribute sheet; otherwise it uses its own
+`outOfBattleAttributeSheetId`.
+
+`deployCampaignSquaddie`, `undeployCampaignSquaddie` and `swapCampaignSquaddieDeployment` return a
+`CampaignSquaddieDeploymentResult`: `{ isValid: true }` or `{ isValid: false, rejection }`, where
+`UNKNOWN_COORDINATE_ID` carries the `coordinateId` the mission does not have and
+`UNKNOWN_CAMPAIGN_SQUADDIE_ID` carries the `campaignSquaddieId` the army does not have. Other
+deployment mistakes, such as deploying an injured squaddie, still throw.
+
+The undo methods return the same kind of union as `finalizeLoadingMission`:
 `LastActionUndoAvailability` (`canUndo` with the `actionToUndo` record, or a `reason`) and
 `UndoResult` (the `removedAction` or a `reason`). `actionToUndo` is the same record undo would
 return as `removedAction`, so a host can label the undo button with the action and its `actor`.
