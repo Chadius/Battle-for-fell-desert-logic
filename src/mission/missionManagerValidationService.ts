@@ -10,6 +10,7 @@ import { CampaignSquaddieDeploymentCoordinateCollectionService } from "./campaig
 import { CampaignSquaddieDeploymentValidationService } from "./campaignSquaddieDeploymentValidationService.js"
 import { SquaddieActionService } from "../squaddieAction/squaddieAction.js"
 import type { BattleSquaddieId } from "../squaddie/inBattle/battleSquaddieId.js"
+import type { OutOfBattleSquaddieManager } from "../squaddie/outOfBattle/outOfBattleSquaddieManager.js"
 
 export interface MissionManagerValidationInput {
     missionState?: MissionState
@@ -37,7 +38,55 @@ export const MissionManagerValidationService = {
         ]
         return { isValid: errors.length === 0, errors }
     },
+    validatePendingDeploymentSquaddiesExist({
+        missionState,
+        outOfBattleSquaddieManager,
+    }: {
+        missionState: MissionState
+        outOfBattleSquaddieManager: OutOfBattleSquaddieManager
+    }): string[] {
+        return MissionStateService.getPendingDeployments(missionState).flatMap(
+            (deployment) =>
+                validateOutOfBattleSquaddieAndAttributeSheetExist(
+                    deployment.outOfBattleSquaddieId,
+                    outOfBattleSquaddieManager
+                )
+        )
+    },
 }
+
+const validateOutOfBattleSquaddieAndAttributeSheetExist = (
+    outOfBattleSquaddieId: string,
+    outOfBattleSquaddieManager: OutOfBattleSquaddieManager
+): string[] => {
+    const outOfBattleSquaddie =
+        outOfBattleSquaddieManager.getRawOutOfBattleSquaddie(
+            outOfBattleSquaddieId
+        )
+    if (outOfBattleSquaddie == undefined)
+        return [outOfBattleSquaddieNotFoundError(outOfBattleSquaddieId)]
+    if (
+        !outOfBattleSquaddieManager.hasAttributeSheet(
+            outOfBattleSquaddie.attributeSheetId
+        )
+    )
+        return [
+            attributeSheetNotFoundError(
+                outOfBattleSquaddie.attributeSheetId,
+                outOfBattleSquaddieId
+            ),
+        ]
+    return []
+}
+
+const outOfBattleSquaddieNotFoundError = (outOfBattleSquaddieId: string) =>
+    `[MissionManagerValidationService.validate]: outOfBattleSquaddie "${outOfBattleSquaddieId}" not found`
+
+const attributeSheetNotFoundError = (
+    attributeSheetId: string,
+    outOfBattleSquaddieId: string
+) =>
+    `[MissionManagerValidationService.validate]: attributeSheet "${attributeSheetId}" for outOfBattleSquaddie "${outOfBattleSquaddieId}" not found`
 
 const validateManagersDefined = (
     input: MissionManagerValidationInput
@@ -153,9 +202,7 @@ const outOfBattleSquaddieOrErrors = (
     if (outOfBattleSquaddie == undefined) {
         return {
             outOfBattleSquaddie: undefined,
-            errors: [
-                `[MissionManagerValidationService.validate]: outOfBattleSquaddie "${outOfBattleSquaddieId}" not found`,
-            ],
+            errors: [outOfBattleSquaddieNotFoundError(outOfBattleSquaddieId)],
         }
     }
     return { outOfBattleSquaddie, errors: [] }
@@ -180,7 +227,10 @@ const validateAttributeSheet = (
         )
     } catch {
         return [
-            `[MissionManagerValidationService.validate]: attributeSheet "${attributeSheetId}" for outOfBattleSquaddie "${outOfBattleSquaddieId}" not found`,
+            attributeSheetNotFoundError(
+                attributeSheetId,
+                outOfBattleSquaddieId
+            ),
         ]
     }
 }

@@ -65,6 +65,20 @@ export class OutOfBattleSquaddieManager {
         return attributeSheet
     }
 
+    hasAttributeSheet(attributeSheetId: string): boolean {
+        this.throwIfAttributeSheetCollectionIsUndefined(
+            this.hasAttributeSheet.name
+        )
+        return (
+            OutOfBattleSquaddieAttributeSheetCollectionService.getAttributeSheet(
+                {
+                    collection: this.attributeSheetCollection!,
+                    id: attributeSheetId,
+                }
+            ) != undefined
+        )
+    }
+
     addOrUpdateSquaddie(squaddie: OutOfBattleSquaddie) {
         this.throwIfSquaddieCollectionIsUndefined(this.addOrUpdateSquaddie.name)
         this.squaddieCollection =

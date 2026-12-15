@@ -1486,6 +1486,13 @@ export class MissionManager {
             return MissionManagerValidationService.validate(this)
         }
 
+        const pendingDeploymentSquaddieErrors =
+            this.validateLoaderPendingDeploymentSquaddiesExist()
+        if (pendingDeploymentSquaddieErrors.length > 0) {
+            this._loader = undefined
+            return { isValid: false, errors: pendingDeploymentSquaddieErrors }
+        }
+
         const inBattleSquaddieManager =
             this.inBattleSquaddieManager ??
             this.createInBattleSquaddiesFromLoader()
@@ -1517,6 +1524,22 @@ export class MissionManager {
 
         this._loader = undefined
         return result
+    }
+
+    private validateLoaderPendingDeploymentSquaddiesExist(): string[] {
+        if (
+            this._loader?.outOfBattleSquaddieManager == undefined ||
+            this._loader?.missionState == undefined
+        ) {
+            return []
+        }
+        return MissionManagerValidationService.validatePendingDeploymentSquaddiesExist(
+            {
+                missionState: this._loader.missionState,
+                outOfBattleSquaddieManager:
+                    this._loader.outOfBattleSquaddieManager,
+            }
+        )
     }
 
     private createInBattleSquaddiesFromLoader():

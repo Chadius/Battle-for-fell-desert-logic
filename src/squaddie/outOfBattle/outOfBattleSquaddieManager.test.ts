@@ -80,6 +80,37 @@ describe("Out of Battle Squaddie Manager", () => {
         )
     })
 
+    describe("hasAttributeSheet", () => {
+        beforeEach(() => {
+            manager.addOrUpdateAttributeSheet(attributeSheet)
+        })
+
+        describe("when the attribute sheet was added", () => {
+            it("reports that it has the sheet", () => {
+                expect(manager.hasAttributeSheet(attributeSheet.id)).toBe(true)
+            })
+        })
+
+        describe("when no sheet has that id", () => {
+            it("reports that it does not have the sheet", () => {
+                expect(manager.hasAttributeSheet("does not exist")).toBe(false)
+            })
+        })
+
+        describe("when the manager has no attribute sheet collection", () => {
+            it("throws an error naming hasAttributeSheet", () => {
+                const managerWithoutAttributeSheets =
+                    new OutOfBattleSquaddieManager(squaddieCollection)
+
+                expect(() =>
+                    managerWithoutAttributeSheets.hasAttributeSheet(
+                        attributeSheet.id
+                    )
+                ).toThrow("[OutOfBattleSquaddieManager.hasAttributeSheet]")
+            })
+        })
+    })
+
     it("can add a squaddie", () => {
         manager.addOrUpdateSquaddie(squaddie)
         expect(manager.getRawOutOfBattleSquaddie(squaddie.id)).toEqual(squaddie)
