@@ -5,6 +5,8 @@ import {
 } from "../../../testUtils/campaign/campaignTestHarness.js"
 import { CampaignSquaddieService } from "../../../campaign/army/campaignSquaddie.js"
 import { FinalizeLoadingMissionRejectionReason } from "../finalizeLoadingMissionRejection.js"
+import { OutOfBattleSquaddieService } from "../../../squaddie/outOfBattle/outOfBattleSquaddie.js"
+import { SquaddieAffiliation } from "../../../affiliation/affiliation.js"
 
 const REM_CAMPAIGN_SQUADDIE_ID = CampaignTestHarnessIds.rem.campaignSquaddieId
 const REM_OUT_OF_BATTLE_SQUADDIE_ID =
@@ -12,7 +14,7 @@ const REM_OUT_OF_BATTLE_SQUADDIE_ID =
 const NOT_LOADED_OUT_OF_BATTLE_SQUADDIE_ID = "not-loaded-squaddie"
 const MISSING_ATTRIBUTE_SHEET_ID = "missing-attribute-sheet"
 
-const giveRemAMissingAttributeSheet = (
+const giveRemsArmyEntryAMissingAttributeSheet = (
     harness: CampaignTestHarness,
     outOfBattleSquaddieId: string
 ) => {
@@ -21,6 +23,18 @@ const giveRemAMissingAttributeSheet = (
             id: REM_CAMPAIGN_SQUADDIE_ID,
             outOfBattleSquaddieId,
             outOfBattleAttributeSheetId: MISSING_ATTRIBUTE_SHEET_ID,
+        })
+    )
+}
+
+const giveRemsLoadedSquaddieAMissingAttributeSheet = (
+    harness: CampaignTestHarness
+) => {
+    harness.getOutOfBattleSquaddieManager().addOrUpdateSquaddie(
+        OutOfBattleSquaddieService.new({
+            id: REM_OUT_OF_BATTLE_SQUADDIE_ID,
+            attributeSheetId: MISSING_ATTRIBUTE_SHEET_ID,
+            affiliation: SquaddieAffiliation.PLAYER,
         })
     )
 }
@@ -34,13 +48,13 @@ describe("MissionEngine.finalizeLoadingMission when a campaign squaddie's attrib
 
     describe("when a squaddie who can deploy has no loaded squaddie or attribute sheet", () => {
         beforeEach(() => {
-            giveRemAMissingAttributeSheet(
+            giveRemsArmyEntryAMissingAttributeSheet(
                 harness,
                 NOT_LOADED_OUT_OF_BATTLE_SQUADDIE_ID
             )
         })
 
-        it("rejects the mission, naming the squaddie and the attribute sheet", () => {
+        it("rejects the mission, naming the campaign squaddie and the army entry's attribute sheet, with no out-of-battle squaddie", () => {
             const result = harness.finalizeLoadingMission()
 
             expect(result).toEqual({
@@ -50,6 +64,7 @@ describe("MissionEngine.finalizeLoadingMission when a campaign squaddie's attrib
                     attributeSheetsNotFound: [
                         {
                             campaignSquaddieId: REM_CAMPAIGN_SQUADDIE_ID,
+                            outOfBattleSquaddieId: undefined,
                             attributeSheetId: MISSING_ATTRIBUTE_SHEET_ID,
                         },
                     ],
@@ -64,9 +79,34 @@ describe("MissionEngine.finalizeLoadingMission when a campaign squaddie's attrib
         })
     })
 
+    describe("when the campaign squaddie's loaded out-of-battle squaddie names an attribute sheet that is not loaded", () => {
+        beforeEach(() => {
+            giveRemsLoadedSquaddieAMissingAttributeSheet(harness)
+        })
+
+        it("rejects the mission, naming the campaign squaddie, the out-of-battle squaddie and the attribute sheet", () => {
+            const result = harness.finalizeLoadingMission()
+
+            expect(result).toEqual({
+                isValid: false,
+                rejection: {
+                    reason: FinalizeLoadingMissionRejectionReason.CAMPAIGN_SQUADDIE_ATTRIBUTE_SHEET_NOT_FOUND,
+                    attributeSheetsNotFound: [
+                        {
+                            campaignSquaddieId: REM_CAMPAIGN_SQUADDIE_ID,
+                            outOfBattleSquaddieId:
+                                REM_OUT_OF_BATTLE_SQUADDIE_ID,
+                            attributeSheetId: MISSING_ATTRIBUTE_SHEET_ID,
+                        },
+                    ],
+                },
+            })
+        })
+    })
+
     describe("when the campaign squaddie's attribute sheet is missing but its loaded out-of-battle squaddie has one", () => {
         it("accepts the mission, because the loaded squaddie's attribute sheet is used", () => {
-            giveRemAMissingAttributeSheet(
+            giveRemsArmyEntryAMissingAttributeSheet(
                 harness,
                 REM_OUT_OF_BATTLE_SQUADDIE_ID
             )
@@ -77,7 +117,7 @@ describe("MissionEngine.finalizeLoadingMission when a campaign squaddie's attrib
 
     describe("when the squaddie missing an attribute sheet is injured", () => {
         it("accepts the mission, because the injured squaddie cannot deploy", () => {
-            giveRemAMissingAttributeSheet(
+            giveRemsArmyEntryAMissingAttributeSheet(
                 harness,
                 NOT_LOADED_OUT_OF_BATTLE_SQUADDIE_ID
             )

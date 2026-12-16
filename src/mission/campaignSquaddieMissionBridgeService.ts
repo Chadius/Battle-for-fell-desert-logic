@@ -6,7 +6,10 @@ import {
 import type { CampaignSquaddieDeploymentManager } from "./campaignSquaddieDeploymentManager.js"
 import type { OutOfBattleSquaddieManager } from "../squaddie/outOfBattle/outOfBattleSquaddieManager.js"
 import type { CampaignSquaddie } from "../campaign/army/campaignSquaddie.js"
-import { OutOfBattleSquaddieService } from "../squaddie/outOfBattle/outOfBattleSquaddie.js"
+import {
+    type OutOfBattleSquaddie,
+    OutOfBattleSquaddieService,
+} from "../squaddie/outOfBattle/outOfBattleSquaddie.js"
 import type { InBattleSquaddieManager } from "../squaddie/inBattle/inBattleSquaddieManager.js"
 import type { CoordinateMapCollectionManager } from "../coordinateMap/coordinateMapManager.js"
 import type { OffsetCoordinate } from "../coordinateMap/offsetCoordinate.js"
@@ -15,9 +18,14 @@ import type { BattleSquaddieId } from "../squaddie/inBattle/battleSquaddieId.js"
 import type { DeployedCampaignSquaddie } from "./deployedCampaignSquaddie.js"
 import { CampaignSquaddieDeploymentValidationService } from "./campaignSquaddieDeploymentValidationService.js"
 
-export interface CampaignSquaddieAttributeSheetNotFound {
-    campaignSquaddieId: string
+export interface CampaignSquaddieAttributeSheetSource {
+    outOfBattleSquaddieId: string | undefined
     attributeSheetId: string
+}
+
+export interface CampaignSquaddieAttributeSheetNotFound
+    extends CampaignSquaddieAttributeSheetSource {
+    campaignSquaddieId: string
 }
 
 export const CampaignSquaddieMissionBridgeService = {
@@ -35,9 +43,11 @@ export const CampaignSquaddieMissionBridgeService = {
             )
             .map((campaignSquaddie) => ({
                 campaignSquaddieId: campaignSquaddie.id,
-                attributeSheetId: attributeSheetIdUsedByCampaignSquaddie(
-                    outOfBattleSquaddieManager,
-                    campaignSquaddie
+                ...attributeSheetSourceUsedByCampaignSquaddie(
+                    campaignSquaddie,
+                    outOfBattleSquaddieManager.getRawOutOfBattleSquaddie(
+                        campaignSquaddie.outOfBattleSquaddieId
+                    )
                 ),
             }))
             .filter(
@@ -96,13 +106,20 @@ export const CampaignSquaddieMissionBridgeService = {
     },
 }
 
-const attributeSheetIdUsedByCampaignSquaddie = (
-    outOfBattleSquaddieManager: OutOfBattleSquaddieManager,
-    campaignSquaddie: CampaignSquaddie
-): string =>
-    outOfBattleSquaddieManager.getRawOutOfBattleSquaddie(
-        campaignSquaddie.outOfBattleSquaddieId
-    )?.attributeSheetId ?? campaignSquaddie.outOfBattleAttributeSheetId
+const attributeSheetSourceUsedByCampaignSquaddie = (
+    campaignSquaddie: CampaignSquaddie,
+    loadedOutOfBattleSquaddie: OutOfBattleSquaddie | undefined
+): CampaignSquaddieAttributeSheetSource => {
+    if (loadedOutOfBattleSquaddie == undefined)
+        return {
+            outOfBattleSquaddieId: undefined,
+            attributeSheetId: campaignSquaddie.outOfBattleAttributeSheetId,
+        }
+    return {
+        outOfBattleSquaddieId: loadedOutOfBattleSquaddie.id,
+        attributeSheetId: loadedOutOfBattleSquaddie.attributeSheetId,
+    }
+}
 
 const ensureOutOfBattleSquaddieExists = (
     outOfBattleSquaddieManager: OutOfBattleSquaddieManager,

@@ -242,10 +242,12 @@ idea: `canUndoLastPlayerUndoableAction` and `undoLastPlayerUndoableAction` retur
 author. `{ isValid: false, rejection: { reason } }` means the files are fine but the campaign stops
 the mission from starting: `NO_PLAYER_SQUADDIE_CAN_DEPLOY` means every campaign squaddie is injured
 and the mission has no player squaddies of its own. `CAMPAIGN_SQUADDIE_ATTRIBUTE_SHEET_NOT_FOUND`
-carries `attributeSheetsNotFound`, one `{ campaignSquaddieId, attributeSheetId }` per uninjured
-campaign squaddie whose attribute sheet is not loaded. A campaign squaddie whose
-`outOfBattleSquaddieId` is loaded uses that squaddie's attribute sheet; otherwise it uses its own
-`outOfBattleAttributeSheetId`.
+carries `attributeSheetsNotFound`, one `{ campaignSquaddieId, outOfBattleSquaddieId, attributeSheetId }`
+per uninjured campaign squaddie whose attribute sheet is not loaded. A campaign squaddie whose
+`outOfBattleSquaddieId` is loaded uses that squaddie's attribute sheet, and the entry names that
+squaddie in `outOfBattleSquaddieId`; otherwise it uses its own `outOfBattleAttributeSheetId`, and
+`outOfBattleSquaddieId` is `undefined`. So a host can tell which file names the missing sheet: the
+out-of-battle squaddie's, or the army entry's.
 
 `deployCampaignSquaddie`, `undeployCampaignSquaddie` and `swapCampaignSquaddieDeployment` return a
 `CampaignSquaddieDeploymentResult`: `{ isValid: true }` or `{ isValid: false, rejection }`, where

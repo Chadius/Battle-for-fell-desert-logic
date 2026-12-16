@@ -131,6 +131,10 @@ export class CampaignTestHarness extends MissionEngine {
         return this.missionManager!.armyManager!
     }
 
+    getOutOfBattleSquaddieManager(): OutOfBattleSquaddieManager {
+        return this.missionManager!.outOfBattleSquaddieManager!
+    }
+
     injureCampaignSquaddie({
         campaignSquaddieId,
         injury,
