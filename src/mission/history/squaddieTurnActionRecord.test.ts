@@ -183,13 +183,6 @@ describe("SquaddieTurnActionRecordService", () => {
                             { row: 0, col: 0, moveType: "START", moveCost: 0 },
                             { row: 1, col: 0, moveType: "WALK", moveCost: 1 },
                         ],
-                        movementInstruction: [
-                            {
-                                start: { row: 0, col: 0 },
-                                end: { row: 1, col: 0 },
-                                moveType: "WALK",
-                            },
-                        ],
                     },
                 },
             }
@@ -199,18 +192,9 @@ describe("SquaddieTurnActionRecordService", () => {
                 results: [result],
             })
 
-            expect(entry.results[0].movement?.expectedPath.steps).toHaveLength(
-                2
-            )
-            expect(entry.results[0].movement?.expectedPath.steps[0]).toEqual({
-                row: 0,
-                col: 0,
-                moveType: "START",
-                moveCost: 0,
-            })
-            expect(
-                entry.results[0].movement?.expectedPath.movementInstruction
-            ).toHaveLength(1)
+            const clonedSteps = entry.results[0].movement?.expectedPath.steps
+            expect(clonedSteps).toEqual(result.movement?.expectedPath.steps)
+            expect(clonedSteps).not.toBe(result.movement?.expectedPath.steps)
         })
 
         it("throws error if action has no id", () => {

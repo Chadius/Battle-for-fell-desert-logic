@@ -61,26 +61,4 @@ describe("Creating Paths", () => {
             })
         )
     })
-
-    it("can get details on how to move along the path", () => {
-        expect(CoordinateMovePathService.getMovementInstructions(path)).toEqual(
-            [
-                {
-                    start: expect.objectContaining({ row: 2, col: 1 }),
-                    end: expect.objectContaining({ row: 2, col: 1 }),
-                    moveType: CoordinateMovePathMoveType.START,
-                },
-                {
-                    start: expect.objectContaining({ row: 2, col: 1 }),
-                    end: expect.objectContaining({ row: 2, col: 3 }),
-                    moveType: CoordinateMovePathMoveType.WALK,
-                },
-                {
-                    start: expect.objectContaining({ row: 2, col: 3 }),
-                    end: expect.objectContaining({ row: 2, col: 3 }),
-                    moveType: CoordinateMovePathMoveType.END,
-                },
-            ]
-        )
-    })
 })

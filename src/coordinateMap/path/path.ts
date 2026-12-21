@@ -20,13 +20,6 @@ export interface CoordinateMovePathStep extends OffsetCoordinate {
 
 export interface CoordinateMovePath {
     steps: CoordinateMovePathStep[]
-    movementInstruction?: CoordinateMovementInstruction[]
-}
-
-export type CoordinateMovementInstruction = {
-    start: OffsetCoordinate
-    end: OffsetCoordinate
-    moveType: TCoordinateMovePathMoveType
 }
 
 const coordinateMovePathStepSchema = z.object({
@@ -36,17 +29,8 @@ const coordinateMovePathStepSchema = z.object({
     moveCost: z.number(),
 })
 
-const coordinateMovementInstructionSchema = z.object({
-    start: z.object({ row: z.number(), col: z.number() }),
-    end: z.object({ row: z.number(), col: z.number() }),
-    moveType: z.enum(CoordinateMovePathMoveType),
-})
-
 export const coordinateMovePathSchema = z.object({
     steps: z.array(coordinateMovePathStepSchema),
-    movementInstruction: z
-        .array(coordinateMovementInstructionSchema)
-        .optional(),
 })
 
 export const CoordinateMovePathService = {
@@ -83,42 +67,6 @@ export const CoordinateMovePathService = {
     getEndCoordinate: (path: CoordinateMovePath): CoordinateMovePathStep => {
         throwIfPathIsUndefined(path, "getEndCoordinate")
         return path.steps.at(-1)!
-    },
-    getMovementInstructions: (
-        path: CoordinateMovePath
-    ): CoordinateMovementInstruction[] => {
-        throwIfPathIsUndefined(path, "getEndCoordinate")
-        if (path.movementInstruction) return path.movementInstruction
-
-        const instructions = [
-            {
-                start: path.steps[0],
-                end: path.steps[0],
-                moveType: path.steps[0].moveType,
-            },
-        ]
-
-        if (path.steps.length <= 1) return instructions
-
-        for (let i = 1; i < path.steps.length; i++) {
-            const step = path.steps[i]
-            const previousStep = path.steps[i - 1]
-            instructions.push({
-                start: previousStep,
-                end: step,
-                moveType: step.moveType,
-            })
-        }
-
-        instructions.push({
-            start: path.steps.at(-1)!,
-            end: path.steps.at(-1)!,
-            moveType: CoordinateMovePathMoveType.END,
-        })
-
-        path.movementInstruction = instructions
-
-        return instructions
     },
 }
 

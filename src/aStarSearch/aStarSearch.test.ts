@@ -3,8 +3,8 @@ import { CoordinateMapService } from "../coordinateMap/coordinateMap.js"
 import type { AStarGraph } from "./aStarGraph.js"
 import { AStarSearchService } from "./aStarSearch.js"
 import {
-    type CoordinateMovementInstruction,
     type CoordinateMovePath,
+    CoordinateMovePathMoveType,
     CoordinateMovePathService,
 } from "../coordinateMap/path/path.js"
 import { CoordinateMapAStarAdapter } from "../coordinateMap/coordinateMapAStarAdapter.js"
@@ -36,34 +36,23 @@ describe("A* Search", () => {
                 stopCondition: (c: OffsetCoordinate) =>
                     c.row == 2 && c.col == 2,
             })
-            expect(path).toBeDefined()
-            const instructions: CoordinateMovementInstruction[] =
-                CoordinateMovePathService.getMovementInstructions(path!)
-            expect(instructions).toHaveLength(4)
-            expect(instructions[0].start).toEqual(
+            expect(path!.steps).toEqual([
                 expect.objectContaining({
                     row: 2,
                     col: 0,
-                })
-            )
-            expect(instructions[1].start).toEqual(
-                expect.objectContaining({
-                    row: 2,
-                    col: 0,
-                })
-            )
-            expect(instructions[2].start).toEqual(
+                    moveType: CoordinateMovePathMoveType.START,
+                }),
                 expect.objectContaining({
                     row: 2,
                     col: 1,
-                })
-            )
-            expect(instructions[3].start).toEqual(
+                    moveType: CoordinateMovePathMoveType.WALK,
+                }),
                 expect.objectContaining({
                     row: 2,
                     col: 2,
-                })
-            )
+                    moveType: CoordinateMovePathMoveType.WALK,
+                }),
+            ])
             expect(CoordinateMovePathService.getTotalMoveCost(path!)).toEqual(2)
         })
     })

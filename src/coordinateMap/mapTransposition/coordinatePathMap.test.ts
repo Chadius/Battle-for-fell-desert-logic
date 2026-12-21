@@ -174,46 +174,19 @@ describe("Map Transposition", () => {
                 row: 0,
                 col: 3,
             })
-            expect(actualPath).toBeDefined()
-            expect(
-                CoordinateMovePathService.getNumberOfCoordinates(actualPath!)
-            ).toEqual(2)
             expect(
                 CoordinateMovePathService.getTotalMoveCost(actualPath!)
             ).toEqual(2)
-            expect(
-                CoordinateMovePathService.getStartCoordinate(actualPath!)
-            ).toEqual(
+            expect(actualPath!.steps).toEqual([
                 expect.objectContaining({
                     row: 0,
                     col: 2,
-                })
-            )
-            expect(
-                CoordinateMovePathService.getEndCoordinate(actualPath!)
-            ).toEqual(
-                expect.objectContaining({
-                    row: 0,
-                    col: 3,
-                })
-            )
-            expect(
-                CoordinateMovePathService.getMovementInstructions(actualPath!)
-            ).toEqual([
-                expect.objectContaining({
-                    start: expect.objectContaining({ row: 0, col: 2 }),
-                    end: expect.objectContaining({ row: 0, col: 2 }),
                     moveType: CoordinateMovePathMoveType.START,
                 }),
                 expect.objectContaining({
-                    start: expect.objectContaining({ row: 0, col: 2 }),
-                    end: expect.objectContaining({ row: 0, col: 3 }),
+                    row: 0,
+                    col: 3,
                     moveType: CoordinateMovePathMoveType.WALK,
-                }),
-                expect.objectContaining({
-                    start: expect.objectContaining({ row: 0, col: 3 }),
-                    end: expect.objectContaining({ row: 0, col: 3 }),
-                    moveType: CoordinateMovePathMoveType.END,
                 }),
             ])
         })

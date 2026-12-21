@@ -396,14 +396,6 @@ const cloneMovement = (
             steps: original.movement.expectedPath.steps.map((step) => ({
                 ...step,
             })),
-            movementInstruction:
-                original.movement.expectedPath.movementInstruction?.map(
-                    (instruction) => ({
-                        start: { ...instruction.start },
-                        end: { ...instruction.end },
-                        moveType: instruction.moveType,
-                    })
-                ),
         },
     }
     return cloned
@@ -511,14 +503,6 @@ const convertMovementToSerialized = (
             steps: result.movement.expectedPath.steps.map((step) => ({
                 ...step,
             })),
-            movementInstruction:
-                result.movement.expectedPath.movementInstruction?.map(
-                    (instruction) => ({
-                        start: { ...instruction.start },
-                        end: { ...instruction.end },
-                        moveType: instruction.moveType,
-                    })
-                ),
         },
     }
     return serializable
@@ -636,14 +620,6 @@ const convertMovementFromSerialized = (
             steps: serialized.movement.expectedPath.steps.map((step) => ({
                 ...step,
             })),
-            movementInstruction:
-                serialized.movement.expectedPath.movementInstruction?.map(
-                    (instruction) => ({
-                        start: { ...instruction.start },
-                        end: { ...instruction.end },
-                        moveType: instruction.moveType,
-                    })
-                ),
         },
     }
     return result
