@@ -225,6 +225,15 @@ export class MissionEngine {
             }
         }
 
+        if (this.isWaitingForHostToEndMission()) {
+            return {
+                isValid: false,
+                rejection: {
+                    reason: ReadyActionRejectionReason.MISSION_ENDING,
+                },
+            }
+        }
+
         if (this.isCampaignSquaddieDeploymentInProgress()) {
             return {
                 isValid: false,
@@ -410,13 +419,7 @@ export class MissionEngine {
 
         return this.missionManager!.calculateCompletedButNotRewardedMissionObjectives(
             this.missionObjectiveCriteriaContext()
-        ).filter((objective) =>
-            objective.rewards.some(
-                (reward) =>
-                    reward.type === MissionObjectiveRewardType.MISSION_ENDS ||
-                    reward.type === MissionObjectiveRewardType.MISSION_FAILURE
-            )
-        )
+        ).filter(MissionObjectiveService.endsMission)
     }
 
     getCompletedNonTerminalButNotRewardedObjectives(): MissionObjective[] {
@@ -426,16 +429,7 @@ export class MissionEngine {
 
         return this.missionManager!.calculateCompletedButNotRewardedMissionObjectives(
             this.missionObjectiveCriteriaContext()
-        ).filter(
-            (objective) =>
-                !objective.rewards.some(
-                    (reward) =>
-                        reward.type ===
-                            MissionObjectiveRewardType.MISSION_ENDS ||
-                        reward.type ===
-                            MissionObjectiveRewardType.MISSION_FAILURE
-                )
-        )
+        ).filter((objective) => !MissionObjectiveService.endsMission(objective))
     }
 
     getCompletedAndRewardedMissionObjectives(): MissionObjective[] {
@@ -983,21 +977,40 @@ export class MissionEngine {
             )
 
         for (const objective of objectivesWithoutReward) {
-            const handledAnyReward = objective.rewards.reduce(
-                (handledSoFar, reward) => {
-                    const handledMovie = this.triggerPlayMovieReward(reward)
-                    const handledChallengeModifier =
-                        this.triggerSetChallengeModifierReward(reward)
-                    return (
-                        handledSoFar || handledMovie || handledChallengeModifier
-                    )
-                },
-                false
-            )
-            if (handledAnyReward) {
-                this.missionManager.setMissionObjectiveAsRewarded(objective.id)
+            if (objective.hasTriggeredRewards) continue
+            if (this.triggerRewards(objective)) {
+                this.recordTriggeredRewards(objective)
             }
         }
+    }
+
+    private recordTriggeredRewards(objective: MissionObjective): void {
+        if (MissionObjectiveService.endsMission(objective)) {
+            this.missionManager!.setMissionObjectiveRewardsAsTriggered(
+                objective.id
+            )
+            return
+        }
+        this.missionManager!.setMissionObjectiveAsRewarded(objective.id)
+    }
+
+    private triggerRewards(objective: MissionObjective): boolean {
+        const triggeredRewards = objective.rewards.filter((reward) =>
+            this.triggerReward(reward)
+        )
+        return triggeredRewards.length > 0
+    }
+
+    private triggerReward(reward: MissionObjectiveReward): boolean {
+        return (
+            this.triggerPlayMovieReward(reward) ||
+            this.triggerSetChallengeModifierReward(reward)
+        )
+    }
+
+    private isWaitingForHostToEndMission(): boolean {
+        if (!this.missionManager?.missionState) return false
+        return this.getCompletedTerminalButNotRewardedObjectives().length > 0
     }
 
     private autoAdvanceThroughBookendAffiliationTurns(): void {
@@ -1009,6 +1022,7 @@ export class MissionEngine {
         for (let i = 0; i < MAX_PHASE_TRANSITIONS; i++) {
             if (this.isDone()) return
             if (this.isMoviePlaying()) return
+            if (this.isWaitingForHostToEndMission()) return
             if (this.mustWaitForCurrentAffiliationTurn()) return
 
             this.advanceOnePhaseAndTriggerRewards()

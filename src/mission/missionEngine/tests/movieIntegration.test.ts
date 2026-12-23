@@ -78,6 +78,7 @@ describe("MissionEngine movie integration", () => {
 
             beforeEach(() => {
                 harness = new MissionEngineTestHarness()
+                harness.removeMissionEndingObjectives()
                 harness.registerMovie(movie)
                 harness.addObjective(
                     MissionObjectiveService.new({
@@ -112,6 +113,7 @@ describe("MissionEngine movie integration", () => {
         const setUpHarnessWithPlayMovieWhenEnemiesAreDefeated =
             (): MissionEngineTestHarness => {
                 const harness = new MissionEngineTestHarness()
+                harness.removeMissionEndingObjectives()
                 harness.registerMovie(makeMovie("scene-1"))
                 harness.addObjective(
                     MissionObjectiveService.new({

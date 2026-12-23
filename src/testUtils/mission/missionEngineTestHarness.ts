@@ -659,6 +659,13 @@ export class MissionEngineTestHarness extends MissionEngine {
         this.missionManager!.missionState!.objectives.push(objective)
     }
 
+    removeMissionEndingObjectives(): void {
+        const missionState = this.missionManager!.missionState!
+        missionState.objectives = missionState.objectives.filter(
+            (objective) => !MissionObjectiveService.endsMission(objective)
+        )
+    }
+
     exhaustActionPoints(battleSquaddieId: BattleSquaddieId): void {
         const inBattleSquaddieManager =
             this.missionManager!.inBattleSquaddieManager!

@@ -11,6 +11,7 @@ import {
     type MissionObjectiveReward,
     missionObjectiveRewardSchema,
     MissionObjectiveRewardService,
+    MissionObjectiveRewardType,
     type SerializedMissionObjectiveReward,
 } from "./missionObjectiveReward.js"
 
@@ -18,6 +19,7 @@ export interface MissionObjective {
     id: string
     rewards: MissionObjectiveReward[]
     hasGivenReward: boolean
+    hasTriggeredRewards?: boolean
     criteria: MissionObjectiveCriteria[]
     hidden?: boolean
 }
@@ -27,6 +29,7 @@ export const missionObjectiveSchema = z.object({
     rewards: z.array(missionObjectiveRewardSchema),
     criteria: z.array(missionObjectiveCriteriaSchema),
     hasGivenReward: z.boolean(),
+    hasTriggeredRewards: z.boolean().optional(),
     hidden: z.boolean().optional(),
 })
 
@@ -38,12 +41,14 @@ export const MissionObjectiveService = {
         rewards,
         criteria,
         hasGivenReward = false,
+        hasTriggeredRewards,
         hidden,
     }: {
         id: string
         rewards: MissionObjectiveReward[]
         criteria: MissionObjectiveCriteria[]
         hasGivenReward?: boolean
+        hasTriggeredRewards?: boolean
         hidden?: boolean
     }): MissionObjective => {
         if (id == undefined || id === "") {
@@ -68,6 +73,7 @@ export const MissionObjectiveService = {
             id,
             rewards: [...rewards],
             hasGivenReward,
+            hasTriggeredRewards,
             criteria: [...criteria],
             hidden,
         }
@@ -87,6 +93,7 @@ export const MissionObjectiveService = {
                     MissionObjectiveCriteriaService.serialize(c)
             ),
             hasGivenReward: objective.hasGivenReward,
+            hasTriggeredRewards: objective.hasTriggeredRewards,
             hidden: objective.hidden,
         }
     },
@@ -96,6 +103,7 @@ export const MissionObjectiveService = {
         rewards: any[]
         criteria: any[]
         hasGivenReward?: boolean
+        hasTriggeredRewards?: boolean
         hidden?: boolean
     }): MissionObjective => {
         const deserializedRewards = data.rewards.map((reward) =>
@@ -111,6 +119,7 @@ export const MissionObjectiveService = {
             rewards: deserializedRewards,
             criteria: deserializedCriteria,
             hasGivenReward: data.hasGivenReward,
+            hasTriggeredRewards: data.hasTriggeredRewards,
             hidden: data.hidden,
         })
     },
@@ -140,6 +149,23 @@ export const MissionObjectiveService = {
             criteria: [...objective.criteria],
             hasGivenReward: true,
         }
+    },
+
+    markRewardsAsTriggered: (objective: MissionObjective): MissionObjective => {
+        return {
+            ...objective,
+            rewards: [...objective.rewards],
+            criteria: [...objective.criteria],
+            hasTriggeredRewards: true,
+        }
+    },
+
+    endsMission: (objective: MissionObjective): boolean => {
+        return objective.rewards.some(
+            (reward) =>
+                reward.type === MissionObjectiveRewardType.MISSION_ENDS ||
+                reward.type === MissionObjectiveRewardType.MISSION_FAILURE
+        )
     },
 
     getCompletedObjectivesWithoutReward: (

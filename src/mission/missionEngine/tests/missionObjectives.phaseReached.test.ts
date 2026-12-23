@@ -128,7 +128,10 @@ describe("PHASE_REACHED objectives", () => {
 
     it("still fires once turn/phase progression passes the target, even when the target phase itself is skipped", () => {
         const harness = harnessWithEnemyCommanderObjective({
-            beforeAdvance: (harness) => harness.defeatSlitherDemon(),
+            beforeAdvance: (harness) => {
+                harness.removeMissionEndingObjectives()
+                harness.defeatSlitherDemon()
+            },
         })
 
         harness.endSquaddieTurn(harness.getLiniSquaddieId())

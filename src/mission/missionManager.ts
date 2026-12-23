@@ -32,10 +32,7 @@ import { InBattleSquaddieCollectionService } from "../squaddie/inBattle/inBattle
 import type { CoordinateMapCollectionManager } from "../coordinateMap/coordinateMapManager.js"
 import { SquaddieActionManager } from "../squaddieAction/squaddieActionManager.js"
 import type { OutOfBattleSquaddieManager } from "../squaddie/outOfBattle/outOfBattleSquaddieManager.js"
-import {
-    MissionObjectiveRewardType,
-    type TMissionObjectiveRewardType,
-} from "./missionObjectiveReward.js"
+import { MissionObjectiveRewardType } from "./missionObjectiveReward.js"
 import type { MissionObjective } from "./missionObjective.js"
 import { MissionObjectiveService } from "./missionObjective.js"
 import type { MissionObjectiveCriteriaContext } from "./missionObjectiveCriteria.js"
@@ -157,26 +154,21 @@ export class MissionManager {
     hasMissionEnded(): boolean {
         this.throwIfStateIsUndefined(this.hasMissionEnded.name)
 
-        return this.hasGivenRewardOfAnyType(
-            MissionObjectiveRewardType.MISSION_ENDS,
-            MissionObjectiveRewardType.MISSION_FAILURE
+        return this.missionState!.objectives.some(
+            (objective) =>
+                objective.hasGivenReward &&
+                MissionObjectiveService.endsMission(objective)
         )
     }
 
     private hasMissionFailed(): boolean {
-        return this.hasGivenRewardOfAnyType(
-            MissionObjectiveRewardType.MISSION_FAILURE
-        )
-    }
-
-    private hasGivenRewardOfAnyType(
-        ...rewardTypes: TMissionObjectiveRewardType[]
-    ): boolean {
         return this.missionState!.objectives.some(
             (objective) =>
                 objective.hasGivenReward &&
-                objective.rewards.some((reward) =>
-                    rewardTypes.includes(reward.type)
+                objective.rewards.some(
+                    (reward) =>
+                        reward.type ===
+                        MissionObjectiveRewardType.MISSION_FAILURE
                 )
         )
     }
@@ -257,19 +249,33 @@ export class MissionManager {
 
     setMissionObjectiveAsRewarded(objectiveId: string): void {
         this.throwIfStateIsUndefined(this.setMissionObjectiveAsRewarded.name)
-
-        const updatedObjectives = this.missionState!.objectives.map(
-            (objective) => {
-                if (objective.id === objectiveId) {
-                    return MissionObjectiveService.markRewardAsGiven(objective)
-                }
-                return objective
-            }
+        this.updateMissionObjective(
+            objectiveId,
+            MissionObjectiveService.markRewardAsGiven
         )
+    }
 
+    setMissionObjectiveRewardsAsTriggered(objectiveId: string): void {
+        this.throwIfStateIsUndefined(
+            this.setMissionObjectiveRewardsAsTriggered.name
+        )
+        this.updateMissionObjective(
+            objectiveId,
+            MissionObjectiveService.markRewardsAsTriggered
+        )
+    }
+
+    private updateMissionObjective(
+        objectiveId: string,
+        updatedObjective: (objective: MissionObjective) => MissionObjective
+    ): void {
         this.missionState = {
             ...this.missionState!,
-            objectives: updatedObjectives,
+            objectives: this.missionState!.objectives.map((objective) =>
+                objective.id === objectiveId
+                    ? updatedObjective(objective)
+                    : objective
+            ),
         }
     }
 

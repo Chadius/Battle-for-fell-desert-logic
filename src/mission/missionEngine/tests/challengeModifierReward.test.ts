@@ -28,6 +28,7 @@ describe("SET_CHALLENGE_MODIFIER reward", () => {
 
         beforeEach(() => {
             harness = new MissionEngineTestHarness()
+            harness.removeMissionEndingObjectives()
             harness.addObjective(
                 MissionObjectiveService.new({
                     id: "turn-on-training-wheels",
@@ -76,6 +77,7 @@ describe("SET_CHALLENGE_MODIFIER reward", () => {
 
         beforeEach(() => {
             harness = new MissionEngineTestHarness()
+            harness.removeMissionEndingObjectives()
             harness.registerMovie(makeMovie("victory-movie", "victory-scene"))
             harness.addObjective(
                 MissionObjectiveService.new({
@@ -116,6 +118,7 @@ describe("SET_CHALLENGE_MODIFIER reward", () => {
     describe("when an objective's PLAY_MOVIE reward references a movie that was never registered", () => {
         it("is left unrewarded for the caller to resolve", () => {
             const harness = new MissionEngineTestHarness()
+            harness.removeMissionEndingObjectives()
             harness.addObjective(
                 MissionObjectiveService.new({
                     id: "unregistered-movie",

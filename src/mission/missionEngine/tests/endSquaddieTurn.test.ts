@@ -23,10 +23,7 @@ import { CoordinateMapCollectionService } from "../../../coordinateMap/coordinat
 import { CoordinateMapService } from "../../../coordinateMap/coordinateMap.js"
 import { SquaddieActionManager } from "../../../squaddieAction/squaddieActionManager.js"
 import { SquaddieActionCollectionService } from "../../../squaddieAction/squaddieActionCollection.js"
-import {
-    MissionEngineTestHarness,
-    MissionEngineTestHarnessIds,
-} from "../../../testUtils/mission/missionEngineTestHarness.js"
+import { MissionEngineTestHarness } from "../../../testUtils/mission/missionEngineTestHarness.js"
 import { TurnControllerType } from "../../turnController.js"
 import { SquaddieIdConverterService } from "../../../squaddie/idConverterService.js"
 import type { BattleSquaddieId } from "../../../squaddie/inBattle/battleSquaddieId.js"
@@ -80,55 +77,6 @@ describe("endSquaddieTurn", () => {
             expect(phase).not.toBe(MissionAffiliationTurn.ALLY_TURN_START)
             expect(phase).not.toBe(MissionAffiliationTurn.ALLY_TURN)
             expect(phase).toBe(MissionAffiliationTurn.ENEMY_TURN)
-        })
-    })
-
-    describe("evaluates objectives at the turn boundary", () => {
-        it("shows a completed objective as not yet rewarded when all enemies are defeated", () => {
-            const harness = new MissionEngineTestHarness()
-            advanceHarnessToPlayerTurn(harness)
-            const liniId = harness.getLiniSquaddieId()
-            const slitherDemonId = harness.getSlitherDemonSquaddieId()
-
-            harness.missionManager!.inBattleSquaddieManager!.dealDamageToSquaddie(
-                {
-                    battleSquaddieId: slitherDemonId,
-                    damage: { amount: 100, type: undefined },
-                }
-            )
-
-            harness.endSquaddieTurn(liniId)
-
-            const summary = harness.getInMissionSummary()
-            const defeatEnemiesObjective = summary.missionObjectives.find(
-                (o) =>
-                    o.id ===
-                    MissionEngineTestHarnessIds.objectives.defeatAllEnemies
-            )
-            expect(defeatEnemiesObjective!.isCompleted).toBe(true)
-            expect(defeatEnemiesObjective!.hasGivenReward).toBe(false)
-            expect(harness.isDone()).toBe(false)
-        })
-
-        it("isDone becomes true after the caller rewards the completed objective", () => {
-            const harness = new MissionEngineTestHarness()
-            advanceHarnessToPlayerTurn(harness)
-            const liniId = harness.getLiniSquaddieId()
-            const slitherDemonId = harness.getSlitherDemonSquaddieId()
-
-            harness.missionManager!.inBattleSquaddieManager!.dealDamageToSquaddie(
-                {
-                    battleSquaddieId: slitherDemonId,
-                    damage: { amount: 100, type: undefined },
-                }
-            )
-
-            harness.endSquaddieTurn(liniId)
-            harness.markMissionObjectiveAsRewarded(
-                MissionEngineTestHarnessIds.objectives.defeatAllEnemies
-            )
-
-            expect(harness.isDone()).toBe(true)
         })
     })
 

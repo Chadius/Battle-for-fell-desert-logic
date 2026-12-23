@@ -213,11 +213,29 @@ returns that squaddie, or `undefined`, so a host can explain the lock before the
 `readyAction` uses the same rule when it refuses. `endSquaddieTurn` goes through `readyAction`, so it
 follows the same rules and throws when one refuses.
 
+#### Ending the Mission
+
+Logic decides the outcome; the host decides when the mission is over, because the player has to see
+the ending first. An objective with a `MISSION_ENDS` or `MISSION_FAILURE` reward is therefore never
+marked as rewarded by the engine, even when it also has a reward the engine triggers, such as
+`PLAY_MOVIE`. While one is completed but not rewarded:
+
+- Its other rewards trigger once. `MissionObjective.hasTriggeredRewards` records that and is saved,
+  so an ending movie does not replay.
+- Phases stop advancing on their own, no AI action is readied, and `readyAction` refuses with
+  `MISSION_ENDING`. Movies still play and take commands.
+- `isDone()` is false.
+
+The host finds these objectives with `getCompletedTerminalButNotRewardedObjectives()`, waits for any
+movie to finish, shows its victory or defeat screen, then calls `markMissionObjectiveAsRewarded(id)`.
+Only then is `isDone()` true. `transitionToNextPhase()` is an explicit host command and is not
+stopped, so a host must not call it while the mission is ending.
+
 #### Rejections
 
 Logic never words a refusal; it returns a code and the host writes the text. `readyAction` returns
 `ReadyActionResult`: `{ isValid: true }` or `{ isValid: false, rejection }`. A `ReadyActionRejection`
-is either one of `ReadyActionRejectionReason` (movie playing, deployment in progress, not this
+is either one of `ReadyActionRejectionReason` (movie playing, mission ending, deployment in progress, not this
 squaddie's turn, AI controlled, another squaddie has a readied action, another squaddie is mid-turn)
 or a `SquaddieActionRejection` from validation. `SquaddieActionValidationService.isActionValid`
 returns that `rejection`, and every entry in `getSquaddieActionValidity`'s invalid list carries one.

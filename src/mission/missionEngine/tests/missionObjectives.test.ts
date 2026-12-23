@@ -10,6 +10,10 @@ import { MissionObjectiveRewardService } from "../../missionObjectiveReward.js"
 import { MissionObjectiveCriteriaService } from "../../missionObjectiveCriteria.js"
 import { MissionStateService } from "../../missionState.js"
 import { MissionManager } from "../../missionManager.js"
+import {
+    MissionEngineTestHarness,
+    MissionEngineTestHarnessIds,
+} from "../../../testUtils/mission/missionEngineTestHarness.js"
 
 describe("MissionObjectives", () => {
     describe("mission objective getters", () => {
@@ -471,6 +475,50 @@ describe("MissionObjectives", () => {
             expect(
                 missionEngine.getCompletedAndRewardedMissionObjectives()
             ).toHaveLength(1)
+        })
+    })
+
+    describe("evaluates objectives when all enemies are defeated", () => {
+        it("shows a completed objective as not yet rewarded when all enemies are defeated", () => {
+            const harness = new MissionEngineTestHarness()
+            harness.advanceToPlayerTurn()
+            const slitherDemonId = harness.getSlitherDemonSquaddieId()
+
+            harness.missionManager!.inBattleSquaddieManager!.dealDamageToSquaddie(
+                {
+                    battleSquaddieId: slitherDemonId,
+                    damage: { amount: 100, type: undefined },
+                }
+            )
+
+            const summary = harness.getInMissionSummary()
+            const defeatEnemiesObjective = summary.missionObjectives.find(
+                (o) =>
+                    o.id ===
+                    MissionEngineTestHarnessIds.objectives.defeatAllEnemies
+            )
+            expect(defeatEnemiesObjective!.isCompleted).toBe(true)
+            expect(defeatEnemiesObjective!.hasGivenReward).toBe(false)
+            expect(harness.isDone()).toBe(false)
+        })
+
+        it("isDone becomes true after the caller rewards the completed objective", () => {
+            const harness = new MissionEngineTestHarness()
+            harness.advanceToPlayerTurn()
+            const slitherDemonId = harness.getSlitherDemonSquaddieId()
+
+            harness.missionManager!.inBattleSquaddieManager!.dealDamageToSquaddie(
+                {
+                    battleSquaddieId: slitherDemonId,
+                    damage: { amount: 100, type: undefined },
+                }
+            )
+
+            harness.markMissionObjectiveAsRewarded(
+                MissionEngineTestHarnessIds.objectives.defeatAllEnemies
+            )
+
+            expect(harness.isDone()).toBe(true)
         })
     })
 })
