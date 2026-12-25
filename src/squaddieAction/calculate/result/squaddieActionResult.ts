@@ -1,16 +1,16 @@
 import { z } from "zod"
-import { AttributeScore } from "../../../proficiency/attributeScore.js"
 import type { AttributeScoreType } from "../../../proficiency/attributeScore.js"
-import {
-    squaddieConditionSchema,
-    SquaddieConditionType,
-} from "../../../proficiency/squaddieCondition.js"
+import { AttributeScore } from "../../../proficiency/attributeScore.js"
 import type {
     SquaddieCondition,
     TSquaddieConditionType,
 } from "../../../proficiency/squaddieCondition.js"
-import { coordinateMovePathSchema } from "../../../coordinateMap/path/path.js"
+import {
+    squaddieConditionSchema,
+    SquaddieConditionType,
+} from "../../../proficiency/squaddieCondition.js"
 import type { CoordinateMovePath } from "../../../coordinateMap/path/path.js"
+import { coordinateMovePathSchema } from "../../../coordinateMap/path/path.js"
 import {
     type BattleSquaddieId,
     battleSquaddieIdSchema,

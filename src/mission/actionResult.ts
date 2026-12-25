@@ -11,14 +11,14 @@ export interface ActionResult {
     targetResults: { [squaddieKey: string]: TargetResult }
 }
 
-export interface SerializedActionResults {
+export interface SerializedActionResult {
     actionId?: string
     actorRoll?: [number, number]
     actorSquaddieKey?: string
     targetResults: { [squaddieKey: string]: SerializedTargetResult }
 }
 
-export const ActionResultsService = {
+export const ActionResultService = {
     new: ({
         actionId,
         actorRoll,
@@ -37,7 +37,7 @@ export const ActionResultsService = {
             targetResults,
         }
     },
-    serialize: (actionResults: ActionResult): SerializedActionResults => {
+    serialize: (actionResults: ActionResult): SerializedActionResult => {
         const serializedTargetResults: {
             [squaddieKey: string]: SerializedTargetResult
         } = {}
@@ -57,7 +57,7 @@ export const ActionResultsService = {
         }
     },
 
-    deserialize: (serializable: SerializedActionResults): ActionResult => {
+    deserialize: (serializable: SerializedActionResult): ActionResult => {
         const targetResults: { [squaddieKey: string]: TargetResult } = {}
 
         for (const [key, serializedTargetResult] of Object.entries(
@@ -68,7 +68,7 @@ export const ActionResultsService = {
             )
         }
 
-        return ActionResultsService.new({
+        return ActionResultService.new({
             actionId: serializable.actionId,
             actorRoll: serializable.actorRoll,
             actorSquaddieKey: serializable.actorSquaddieKey,

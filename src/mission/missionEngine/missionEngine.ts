@@ -28,13 +28,13 @@ import {
 } from "../missionObjectiveReward.js"
 import {
     type FinalizeLoadingMissionRejection,
-    type FinalizeLoadingMissionResult,
     FinalizeLoadingMissionRejectionReason,
+    type FinalizeLoadingMissionResult,
 } from "./finalizeLoadingMissionRejection.js"
 import {
     type CampaignSquaddieDeploymentRejection,
-    type CampaignSquaddieDeploymentResult,
     CampaignSquaddieDeploymentRejectionReason,
+    type CampaignSquaddieDeploymentResult,
 } from "./campaignSquaddieDeploymentRejection.js"
 import {
     type LastActionUndoAvailability,
@@ -85,8 +85,8 @@ import {
 } from "../../squaddieAction/squaddieAction.js"
 import {
     type ActionResult,
-    ActionResultsService,
-    type SerializedActionResults,
+    ActionResultService,
+    type SerializedActionResult,
 } from "../actionResult.js"
 import type { TargetResult } from "../targetResult.js"
 import {
@@ -189,7 +189,7 @@ export interface SerializedMissionEngine {
     squaddieActions?: SerializedSquaddieAction[]
     readiedAction?: SerializedReadiedAction
     rollGeneratorQueue: number[]
-    actionResults?: SerializedActionResults
+    actionResults?: SerializedActionResult
     recentPhaseTransitions: TMissionAffiliationTurn[]
     recentTransitionResults: SerializedSquaddieActionResult[]
 }
@@ -202,7 +202,7 @@ export class MissionEngine {
     missionManager?: MissionManager
     readiedAction?: ReadiedAction
     rollGenerator: RollGenerator
-    actionResults?: ActionResult
+    private actionResults?: ActionResult
     private recentPhaseTransitions: TMissionAffiliationTurn[] = []
     private recentTransitionResults: SerializedSquaddieActionResult[] = []
     private activeMovieEngine?: MovieEngine
@@ -317,7 +317,7 @@ export class MissionEngine {
         this.missionManager!.loadInMissionSummary(inMissionSummary)
     }
 
-    useActionAndGetResults(): ActionResult {
+    useActionAndGetResults(): SerializedActionResult {
         this.throwIfMissionManagerIsUndefined(this.useActionAndGetResults.name)
         this.throwIfReadiedActionIsUndefined(this.useActionAndGetResults.name)
 
@@ -345,7 +345,12 @@ export class MissionEngine {
         this.checkAndTriggerObjectiveRewards()
         this.autoAdvanceThroughBookendAffiliationTurns()
 
-        return this.actionResults
+        if (this.actionResults == undefined) {
+            throw new Error(
+                "[MissionEngine.useActionAndGetResults]: this.actionResults is not defined"
+            )
+        }
+        return ActionResultService.serialize(this.actionResults)
     }
 
     private serializeTargetResults(
@@ -371,11 +376,11 @@ export class MissionEngine {
         return this.actionResults
     }
 
-    getSerializedActionResults(): SerializedActionResults | undefined {
+    getSerializedActionResults(): SerializedActionResult | undefined {
         if (this.actionResults == undefined) {
             return undefined
         }
-        return ActionResultsService.serialize(this.actionResults)
+        return ActionResultService.serialize(this.actionResults)
     }
 
     private missionObjectiveCriteriaContext(): MissionObjectiveCriteriaContext {
@@ -905,7 +910,9 @@ export class MissionEngine {
         )
     }
 
-    endSquaddieTurn(battleSquaddieId: BattleSquaddieId): ActionResult {
+    endSquaddieTurn(
+        battleSquaddieId: BattleSquaddieId
+    ): SerializedActionResult {
         this.throwIfMissionManagerIsUndefined(this.endSquaddieTurn.name)
         this.ensureDefaultEndTurnActionIsRegistered()
 
@@ -1701,7 +1708,7 @@ export class MissionEngine {
                 : undefined,
             rollGeneratorQueue: this.rollGenerator.getQueue(),
             actionResults: this.actionResults
-                ? ActionResultsService.serialize(this.actionResults)
+                ? ActionResultService.serialize(this.actionResults)
                 : undefined,
             recentPhaseTransitions: [...this.recentPhaseTransitions],
             recentTransitionResults: [...this.recentTransitionResults],
@@ -1747,8 +1754,8 @@ export class MissionEngine {
         }
 
         if (savedMissionEngineParts.actionResults != undefined) {
-            engine.actionResults = ActionResultsService.deserialize(
-                savedMissionEngineParts.actionResults as SerializedActionResults
+            engine.actionResults = ActionResultService.deserialize(
+                savedMissionEngineParts.actionResults as SerializedActionResult
             )
         }
 

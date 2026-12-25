@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest"
 import {
     type ActionResult,
-    ActionResultsService,
-    type SerializedActionResults,
+    ActionResultService,
+    type SerializedActionResult,
 } from "./actionResult.js"
 import { DegreeOfSuccess } from "../degreesOfSuccess/degreeOfSuccess.js"
 
@@ -51,7 +51,7 @@ describe("ActionResultService", () => {
                 },
             }
 
-            const serialized = ActionResultsService.serialize(actionResults)
+            const serialized = ActionResultService.serialize(actionResults)
 
             expect(serialized.actorRoll).toEqual([4, 5])
             expect(Object.keys(serialized.targetResults)).toHaveLength(2)
@@ -69,7 +69,7 @@ describe("ActionResultService", () => {
                 targetResults: {},
             }
 
-            const serialized = ActionResultsService.serialize(actionResults)
+            const serialized = ActionResultService.serialize(actionResults)
 
             expect(serialized.actorRoll).toEqual([1, 1])
             expect(Object.keys(serialized.targetResults)).toHaveLength(0)
@@ -78,7 +78,7 @@ describe("ActionResultService", () => {
 
     describe("deserialize", () => {
         it("deserializes SerializedActionResults", () => {
-            const serializable: SerializedActionResults = {
+            const serializable: SerializedActionResult = {
                 actorRoll: [3, 3],
                 targetResults: {
                     "enemy-1": {
@@ -102,7 +102,7 @@ describe("ActionResultService", () => {
                 },
             }
 
-            const deserialized = ActionResultsService.deserialize(serializable)
+            const deserialized = ActionResultService.deserialize(serializable)
 
             expect(deserialized.actorRoll).toEqual([3, 3])
             expect(deserialized.targetResults["enemy-1"]).toBeDefined()
@@ -120,8 +120,8 @@ describe("ActionResultService", () => {
                 targetResults: {},
             }
 
-            const serialized = ActionResultsService.serialize(original)
-            const deserialized = ActionResultsService.deserialize(serialized)
+            const serialized = ActionResultService.serialize(original)
+            const deserialized = ActionResultService.deserialize(serialized)
 
             expect(deserialized.actionId).toBe("scimitar")
         })
@@ -162,8 +162,8 @@ describe("ActionResultService", () => {
                 },
             }
 
-            const serialized = ActionResultsService.serialize(original)
-            const deserialized = ActionResultsService.deserialize(serialized)
+            const serialized = ActionResultService.serialize(original)
+            const deserialized = ActionResultService.deserialize(serialized)
 
             expect(deserialized.actorRoll).toEqual(original.actorRoll)
             expect(Object.keys(deserialized.targetResults)).toEqual(
@@ -202,10 +202,10 @@ describe("ActionResultService", () => {
                 },
             }
 
-            const serialized = ActionResultsService.serialize(original)
+            const serialized = ActionResultService.serialize(original)
             const jsonString = JSON.stringify(serialized)
-            const parsed = JSON.parse(jsonString) as SerializedActionResults
-            const deserialized = ActionResultsService.deserialize(parsed)
+            const parsed = JSON.parse(jsonString) as SerializedActionResult
+            const deserialized = ActionResultService.deserialize(parsed)
 
             expect(deserialized.actorRoll).toEqual(original.actorRoll)
             expect(
