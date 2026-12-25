@@ -6,7 +6,7 @@ import {
 } from "../../../testUtils/mission/missionEngineTestHarness.js"
 import { SquaddieIdConverterService } from "../../../squaddie/idConverterService.js"
 import { DegreeOfSuccess } from "../../../degreesOfSuccess/degreeOfSuccess.js"
-import type { ActionResult } from "../../actionResult.js"
+import type { SerializedActionResult } from "../../actionResult.js"
 
 function advanceHarnessToPlayerTurn(harness: MissionEngineTestHarness): void {
     harness.transitionToNextPhase()
@@ -14,7 +14,7 @@ function advanceHarnessToPlayerTurn(harness: MissionEngineTestHarness): void {
 }
 
 function useSolarSphereAndGetResult(rollQueue: number[]): {
-    actionResult: ActionResult
+    actionResult: SerializedActionResult
     demonKey: string
 } {
     const harness = new MissionEngineTestHarness(new RollGenerator(rollQueue))

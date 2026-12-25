@@ -7,13 +7,13 @@ import { RollGenerator } from "../../../squaddieAction/calculate/roll/rollGenera
 import { DegreeOfSuccess } from "../../../degreesOfSuccess/degreeOfSuccess.js"
 import type { BattleSquaddieId } from "../../../squaddie/inBattle/battleSquaddieId.js"
 import { SquaddieIdConverterService } from "../../../squaddie/idConverterService.js"
-import type { ActionResult } from "../../actionResult.js"
+import type { SerializedActionResult } from "../../actionResult.js"
 import { ChallengeModifierType } from "../../../squaddieAction/calculate/challengeModifier/challengeModifierSetting.js"
 
 const GUARANTEED_MISS: [number, number] = [1, 1]
 
 function getDemonTargetResult(
-    results: ActionResult,
+    results: SerializedActionResult,
     demonId: BattleSquaddieId
 ) {
     return results.targetResults[

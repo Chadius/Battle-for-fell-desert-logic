@@ -4,11 +4,11 @@ import {
     MissionEngineTestHarnessIds,
 } from "../../../testUtils/mission/missionEngineTestHarness.js"
 import { SquaddieActionService } from "../../../squaddieAction/squaddieAction.js"
-import type { ActionResult } from "../../actionResult.js"
+import type { SerializedActionResult } from "../../actionResult.js"
 
 describe("MissionEngine — ActionResult names the action it came from", () => {
     describe("when a squaddie uses a readied action", () => {
-        let actionResult: ActionResult
+        let actionResult: SerializedActionResult
 
         beforeEach(() => {
             const harness = new MissionEngineTestHarness()
@@ -32,7 +32,7 @@ describe("MissionEngine — ActionResult names the action it came from", () => {
     })
 
     describe("when a squaddie ends their turn", () => {
-        let actionResult: ActionResult
+        let actionResult: SerializedActionResult
 
         beforeEach(() => {
             const harness = new MissionEngineTestHarness()
