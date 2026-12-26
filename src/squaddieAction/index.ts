@@ -1,6 +1,6 @@
 export * from "./actionRange.js"
 export * from "./actionTargetScope.js"
-export * from "./apply/applySquaddieChangeService"
+export * from "./apply/applySquaddieChangeService.js"
 export * from "./calculate/aoe/aoeTargetResolutionService.js"
 export * from "./calculate/challengeModifier/challengeModifierSetting.js"
 export * from "./calculate/challengeModifier/trainingWheelsService.js"

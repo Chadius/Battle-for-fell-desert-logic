@@ -46,7 +46,7 @@ import {
     type SquaddieChange,
     SquaddieChangeService,
 } from "../squaddieAction/calculate/result/squaddieChange.js"
-import { ApplySquaddieChangeService } from "../squaddieAction/apply/applySquaddieChangeService"
+import { ApplySquaddieChangeService } from "../squaddieAction/apply/applySquaddieChangeService.js"
 import {
     type MissionHistory,
     MissionHistoryService,
