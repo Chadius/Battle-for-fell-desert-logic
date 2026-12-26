@@ -18,7 +18,7 @@ import {
     type TProficiencyLevel,
     type TProficiencyType,
 } from "../../proficiency/proficiencyLevel.js"
-import type { DamageResult } from "../../squaddieAction/calculate/result/squaddieActionResult.js"
+import type { DamageResult } from "../../squaddieAction/calculate/result/squaddieChange.js"
 import type { SquaddieItem } from "../../squaddieItem/squaddieItem.js"
 import type { SquaddieActionEffect } from "../../squaddieAction/squaddieActionEffect.js"
 import {

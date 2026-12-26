@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { SquaddieActionResultCalculator } from "./squaddieActionResultCalculator.js"
-import {
-    type SquaddieActionResult,
-    SquaddieActionResultService,
-} from "./squaddieActionResult.js"
+import { type SquaddieChange, SquaddieChangeService } from "./squaddieChange.js"
 
 const squaddieIds = {
     inBattleSquaddieId: 1,
@@ -50,8 +47,8 @@ describe("Reversing multiple attack penalty results", () => {
     })
 })
 
-describe("SquaddieActionResultService keeps action tracking results", () => {
-    const original: SquaddieActionResult = {
+describe("SquaddieChangeService keeps action tracking results", () => {
+    const original: SquaddieChange = {
         battleSquaddieId: squaddieIds,
         cooldown: { actionId: "surge", turnsRemaining: 2 },
         actionUse: { actionId: "surge" },
@@ -63,17 +60,15 @@ describe("SquaddieActionResultService keeps action tracking results", () => {
 
     describe("when cloned", () => {
         it("keeps every action tracking field", () => {
-            expect(SquaddieActionResultService.clone(original)).toEqual(
-                original
-            )
+            expect(SquaddieChangeService.clone(original)).toEqual(original)
         })
     })
 
     describe("when serialized and deserialized", () => {
         it("keeps every action tracking field", () => {
             expect(
-                SquaddieActionResultService.deserialize(
-                    SquaddieActionResultService.serialize(original)
+                SquaddieChangeService.deserialize(
+                    SquaddieChangeService.serialize(original)
                 )
             ).toEqual(original)
         })

@@ -177,9 +177,7 @@ describe("Training Wheels challenge modifier", () => {
                 new RollGenerator(GUARANTEED_MISS)
             )
             expect(
-                getTargetResult(results).squaddieActionResults.some(
-                    (r) => r.damage
-                )
+                getTargetResult(results).squaddieChanges.some((r) => r.damage)
             ).toBe(false)
         })
 
@@ -192,8 +190,7 @@ describe("Training Wheels challenge modifier", () => {
             const targetResult = getTargetResult(results)
             expect(targetResult.degreeOfSuccess).toBe(DegreeOfSuccess.CRITICAL)
             expect(
-                targetResult.squaddieActionResults.find((r) => r.damage)?.damage
-                    ?.raw
+                targetResult.squaddieChanges.find((r) => r.damage)?.damage?.raw
             ).toBe(4)
         })
     })
@@ -212,9 +209,7 @@ describe("Training Wheels challenge modifier", () => {
                 trainingWheelsEnabled
             )
             expect(
-                getTargetResult(results).squaddieActionResults.some(
-                    (r) => r.damage
-                )
+                getTargetResult(results).squaddieChanges.some((r) => r.damage)
             ).toBe(false)
         })
     })
@@ -232,9 +227,7 @@ describe("Training Wheels challenge modifier", () => {
                 new RollGenerator(GUARANTEED_HIT)
             )
             expect(
-                getTargetResult(results).squaddieActionResults.some(
-                    (r) => r.damage
-                )
+                getTargetResult(results).squaddieChanges.some((r) => r.damage)
             ).toBe(true)
         })
 
@@ -246,9 +239,9 @@ describe("Training Wheels challenge modifier", () => {
 
             const targetResult = getTargetResult(results)
             expect(targetResult.degreeOfSuccess).toBe(DegreeOfSuccess.BOTCH)
-            expect(
-                targetResult.squaddieActionResults.some((r) => r.damage)
-            ).toBe(false)
+            expect(targetResult.squaddieChanges.some((r) => r.damage)).toBe(
+                false
+            )
         })
     })
 })

@@ -519,7 +519,7 @@ describe("MissionEngine", () => {
                 deterministicRollGenerator
             )
 
-            expect(missionEngine.getActionResults()).toBeUndefined()
+            expect(missionEngine.getResolvedAction()).toBeUndefined()
 
             missionEngine.readyAction({
                 actor: actorSquaddieId,
@@ -528,13 +528,13 @@ describe("MissionEngine", () => {
             })
 
             const results = missionEngine.useActionAndGetResults()
-            const storedResults = missionEngine.getActionResults()
+            const storedResults = missionEngine.getResolvedAction()
 
             expect(storedResults).toEqual(results)
             expect(storedResults?.actorRoll).toEqual([3, 3])
         })
 
-        it("getSerializedActionResults returns undefined when no action has been used", () => {
+        it("getSerializedResolvedAction returns undefined when no action has been used", () => {
             const missionState = MissionStateService.new({
                 id: "mission-1",
                 mapId: "test_map",
@@ -552,10 +552,10 @@ describe("MissionEngine", () => {
                 deterministicRollGenerator
             )
 
-            expect(missionEngine.getSerializedActionResults()).toBeUndefined()
+            expect(missionEngine.getSerializedResolvedAction()).toBeUndefined()
         })
 
-        it("getSerializedActionResults returns serialized results after action is used", () => {
+        it("getSerializedResolvedAction returns serialized results after action is used", () => {
             const missionState = MissionStateService.new({
                 id: "mission-1",
                 mapId: "test_map",
@@ -581,7 +581,8 @@ describe("MissionEngine", () => {
 
             missionEngine.useActionAndGetResults()
 
-            const serializedResults = missionEngine.getSerializedActionResults()
+            const serializedResults =
+                missionEngine.getSerializedResolvedAction()
 
             expect(serializedResults).toBeDefined()
             expect(serializedResults?.actorRoll).toEqual([3, 3])
@@ -591,7 +592,7 @@ describe("MissionEngine", () => {
             ).toBeGreaterThan(0)
         })
 
-        it("getSerializedActionResults can be converted to JSON and back", () => {
+        it("getSerializedResolvedAction can be converted to JSON and back", () => {
             const missionState = MissionStateService.new({
                 id: "mission-1",
                 mapId: "test_map",
@@ -617,7 +618,8 @@ describe("MissionEngine", () => {
 
             missionEngine.useActionAndGetResults()
 
-            const serializedResults = missionEngine.getSerializedActionResults()
+            const serializedResults =
+                missionEngine.getSerializedResolvedAction()
             const jsonString = JSON.stringify(serializedResults)
             const parsed = JSON.parse(jsonString)
 

@@ -6,7 +6,7 @@ import {
 } from "../../../testUtils/mission/missionEngineTestHarness.js"
 import { SquaddieIdConverterService } from "../../../squaddie/idConverterService.js"
 import { DegreeOfSuccess } from "../../../degreesOfSuccess/degreeOfSuccess.js"
-import type { SerializedActionResult } from "../../actionResult.js"
+import type { SerializedResolvedAction } from "../../resolvedAction.js"
 
 function advanceHarnessToPlayerTurn(harness: MissionEngineTestHarness): void {
     harness.transitionToNextPhase()
@@ -14,7 +14,7 @@ function advanceHarnessToPlayerTurn(harness: MissionEngineTestHarness): void {
 }
 
 function useSolarSphereAndGetResult(rollQueue: number[]): {
-    actionResult: SerializedActionResult
+    resolvedAction: SerializedResolvedAction
     demonKey: string
 } {
     const harness = new MissionEngineTestHarness(new RollGenerator(rollQueue))
@@ -42,25 +42,25 @@ function useSolarSphereAndGetResult(rollQueue: number[]): {
         action: { id: MissionEngineTestHarnessIds.lini.solarSphereActionId },
     })
 
-    return { actionResult: harness.useActionAndGetResults(), demonKey }
+    return { resolvedAction: harness.useActionAndGetResults(), demonKey }
 }
 
 describe("Solar Sphere — TARGETS_ROLL_TO_RESIST", () => {
     describe("actorRoll is undefined because targets roll independently", () => {
-        it("actorRoll is undefined on the returned ActionResult", () => {
-            const { actionResult } = useSolarSphereAndGetResult([5, 4])
+        it("actorRoll is undefined on the returned ResolvedAction", () => {
+            const { resolvedAction } = useSolarSphereAndGetResult([5, 4])
 
-            expect(actionResult.actorRoll).toBeUndefined()
+            expect(resolvedAction.actorRoll).toBeUndefined()
         })
     })
 
     describe("each target carries the roll it made", () => {
         it("targetRoll on the target result matches the supplied roll", () => {
-            const { actionResult, demonKey } = useSolarSphereAndGetResult([
+            const { resolvedAction, demonKey } = useSolarSphereAndGetResult([
                 5, 4,
             ])
 
-            expect(actionResult.targetResults[demonKey].targetRoll).toEqual([
+            expect(resolvedAction.targetResults[demonKey].targetRoll).toEqual([
                 5, 4,
             ])
         })
@@ -68,21 +68,21 @@ describe("Solar Sphere — TARGETS_ROLL_TO_RESIST", () => {
 
     describe("degree of success matches the target roll result", () => {
         it("SUCCESS when the target roll is high enough (5, 4 → degreeValue 0)", () => {
-            const { actionResult, demonKey } = useSolarSphereAndGetResult([
+            const { resolvedAction, demonKey } = useSolarSphereAndGetResult([
                 5, 4,
             ])
 
-            expect(actionResult.targetResults[demonKey].degreeOfSuccess).toBe(
+            expect(resolvedAction.targetResults[demonKey].degreeOfSuccess).toBe(
                 DegreeOfSuccess.SUCCESS
             )
         })
 
         it("FAILURE when the target roll is too low (3, 3 → degreeValue -3)", () => {
-            const { actionResult, demonKey } = useSolarSphereAndGetResult([
+            const { resolvedAction, demonKey } = useSolarSphereAndGetResult([
                 3, 3,
             ])
 
-            expect(actionResult.targetResults[demonKey].degreeOfSuccess).toBe(
+            expect(resolvedAction.targetResults[demonKey].degreeOfSuccess).toBe(
                 DegreeOfSuccess.FAILURE
             )
         })

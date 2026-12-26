@@ -6,7 +6,7 @@ import { SquaddieActionService } from "../../squaddieAction/squaddieAction.js"
 describe("SquaddieTurnActionRecord keeps its mission statistics change", () => {
     const record = SquaddieTurnActionRecordService.new({
         action: SquaddieActionService.defaultEndTurn(),
-        results: [
+        squaddieChanges: [
             {
                 battleSquaddieId: {
                     inBattleSquaddieId: 0,

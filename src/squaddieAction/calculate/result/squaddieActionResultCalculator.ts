@@ -7,10 +7,11 @@ import {
 import type { InBattleSquaddieManager } from "../../../squaddie/inBattle/inBattleSquaddieManager.js"
 import type { SquaddieActionManager } from "../../squaddieActionManager.js"
 import {
-    type SerializedSquaddieActionResult,
-    type SquaddieActionResult,
-    SquaddieActionResultService,
-} from "./squaddieActionResult.js"
+    type SerializedSquaddieChange,
+    type SquaddieChange,
+    SquaddieChangeService,
+} from "./squaddieChange.js"
+import type { TargetResult } from "./targetResult.js"
 import type { SquaddieAction } from "../../squaddieAction.js"
 import {
     HowToDetermineDegreeOfSuccess,
@@ -85,15 +86,15 @@ export interface ForecastedActionResult {
     battleSquaddieId: BattleSquaddieId
     degreeOfSuccess: TDegreeOfSuccess
     chanceOutOf36: number
-    squaddieActionResults: SquaddieActionResult[]
+    squaddieChanges: SquaddieChange[]
     modifierBreakdown?: ActionModifierBreakdown
 }
 
 export type SerializedForecastedActionResult = Omit<
     ForecastedActionResult,
-    "squaddieActionResults"
+    "squaddieChanges"
 > & {
-    squaddieActionResults: SerializedSquaddieActionResult[]
+    squaddieChanges: SerializedSquaddieChange[]
 }
 
 export const SquaddieActionResultCalculator = {
@@ -122,7 +123,7 @@ export const SquaddieActionResultCalculator = {
             mapId: string
         }
         includeActorEffects?: boolean
-    }): SquaddieActionResult[] => {
+    }): SquaddieChange[] => {
         const actorSquaddie =
             managers.inBattleSquaddieManager.getSquaddie(actor)
 
@@ -132,7 +133,7 @@ export const SquaddieActionResultCalculator = {
             squaddieAction.effectOnActor
         )
 
-        const actorResults: SquaddieActionResult[] = includeActorEffects
+        const actorSquaddieChanges: SquaddieChange[] = includeActorEffects
             ? [
                   ...calculateEffectOnSquaddie({
                       effect: squaddieAction.effectOnActor[
@@ -182,7 +183,7 @@ export const SquaddieActionResultCalculator = {
                 ),
         })
 
-        const targetResults = calculateAllTargetEffects({
+        const targetSquaddieChanges = calculateAllTargetEffects({
             targets,
             squaddieAction,
             degreeOfSuccess,
@@ -194,7 +195,7 @@ export const SquaddieActionResultCalculator = {
             coordinateMap,
         })
 
-        return [...actorResults, ...targetResults]
+        return [...actorSquaddieChanges, ...targetSquaddieChanges]
     },
     calculateDegreeOfSuccessForTargets: ({
         actorRoll,
@@ -258,14 +259,7 @@ export const SquaddieActionResultCalculator = {
         challengeModifierSetting?: ChallengeModifierSetting
     }): {
         actorRoll?: [number, number]
-        targetResults: Map<
-            string,
-            {
-                degreeOfSuccess: TDegreeOfSuccess
-                squaddieActionResults: SquaddieActionResult[]
-                targetRoll?: [number, number]
-            }
-        >
+        targetResults: Map<string, TargetResult>
     } => {
         const squaddieAction = managers.squaddieActionManager.get(action.id)
 
@@ -308,10 +302,10 @@ export const SquaddieActionResultCalculator = {
         })
     },
 
-    reverseResult: (original: SquaddieActionResult): SquaddieActionResult => {
+    reverseResult: (original: SquaddieChange): SquaddieChange => {
         validateResultForReversal(original)
 
-        let reversed: SquaddieActionResult = {
+        let reversed: SquaddieChange = {
             battleSquaddieId: { ...original.battleSquaddieId },
         }
 
@@ -362,7 +356,7 @@ export const SquaddieActionResultCalculator = {
             const { battleSquaddieId, degreeOfSuccess } =
                 SquaddieActionForecastCalculator.parseForecastKey(forecastKey)
 
-            const squaddieActionResults =
+            const squaddieChanges =
                 SquaddieActionResultCalculator.calculateResult({
                     actor,
                     targets: [battleSquaddieId],
@@ -395,7 +389,7 @@ export const SquaddieActionResultCalculator = {
                 battleSquaddieId,
                 degreeOfSuccess,
                 chanceOutOf36,
-                squaddieActionResults,
+                squaddieChanges,
                 modifierBreakdown,
             })
         }
@@ -410,8 +404,8 @@ export const SquaddieActionResultCalculator = {
             battleSquaddieId: { ...result.battleSquaddieId },
             degreeOfSuccess: result.degreeOfSuccess,
             chanceOutOf36: result.chanceOutOf36,
-            squaddieActionResults: result.squaddieActionResults.map(
-                SquaddieActionResultService.serialize
+            squaddieChanges: result.squaddieChanges.map(
+                SquaddieChangeService.serialize
             ),
             modifierBreakdown:
                 result.modifierBreakdown == undefined
@@ -424,13 +418,12 @@ export const SquaddieActionResultCalculator = {
         results: SerializedForecastedActionResult[]
     ): ForecastedActionResult[] => {
         return results.map((result) => {
-            const deserializedSquaddieActionResults =
-                result.squaddieActionResults.map(
-                    SquaddieActionResultService.deserialize
-                )
+            const deserializedSquaddieChanges = result.squaddieChanges.map(
+                SquaddieChangeService.deserialize
+            )
             return {
                 ...result,
-                squaddieActionResults: deserializedSquaddieActionResults,
+                squaddieChanges: deserializedSquaddieChanges,
             }
         })
     },
@@ -448,7 +441,7 @@ const calculateActionPointChange = ({
         attributeSheet: OutOfBattleSquaddieAttributeSheet
     }
     inBattleSquaddieManager: InBattleSquaddieManager
-}): SquaddieActionResult[] => {
+}): SquaddieChange[] => {
     if (actionPoints == undefined) return []
 
     return [
@@ -473,7 +466,7 @@ const calculateCooldownResult = ({
     battleSquaddieId: BattleSquaddieId
     actionId: string
     cooldownTurns: number | undefined
-}): SquaddieActionResult[] => {
+}): SquaddieChange[] => {
     if (cooldownTurns == undefined) return []
     return [
         {
@@ -493,7 +486,7 @@ const calculateActionUseResult = ({
     actionId: string
     usesPerTurn: number | undefined
     usesPerMission: number | undefined
-}): SquaddieActionResult[] => {
+}): SquaddieChange[] => {
     if (usesPerTurn == undefined && usesPerMission == undefined) return []
     return [
         {
@@ -509,7 +502,7 @@ const calculateMultipleAttackPenaltyResult = ({
 }: {
     battleSquaddieId: BattleSquaddieId
     contribution: number
-}): SquaddieActionResult[] => {
+}): SquaddieChange[] => {
     if (contribution <= 0) return []
     return [
         {
@@ -550,11 +543,11 @@ const calculateEffectOnSquaddie = ({
     }
     overrideCoordinateMap?: CoordinateMap
     sneakAttackBonus?: number
-}): SquaddieActionResult[] => {
+}): SquaddieChange[] => {
     if (effect == undefined) return []
 
-    let results: SquaddieActionResult[] = []
-    results.push(
+    const squaddieChanges: SquaddieChange[] = []
+    squaddieChanges.push(
         ...calculateActionPointChange({
             inBattleSquaddieManager: managers.inBattleSquaddieManager,
             actionPoints: effect?.actionPoints,
@@ -603,7 +596,7 @@ const calculateEffectOnSquaddie = ({
         })
     )
 
-    return results
+    return squaddieChanges
 }
 
 const calculateDamageResults = ({
@@ -620,7 +613,7 @@ const calculateDamageResults = ({
     }
     inBattleSquaddieManager: InBattleSquaddieManager
     sneakAttackBonus?: number
-}): SquaddieActionResult[] => {
+}): SquaddieChange[] => {
     if (damage == undefined) return []
 
     const damageAttributeScoreType =
@@ -668,7 +661,7 @@ const calculateHealingResults = ({
         attributeSheet: OutOfBattleSquaddieAttributeSheet
     }
     inBattleSquaddieManager: InBattleSquaddieManager
-}): SquaddieActionResult[] => {
+}): SquaddieChange[] => {
     if (healing == undefined) return []
 
     const previewedHealing = inBattleSquaddieManager.previewHealingToSquaddie({
@@ -701,7 +694,7 @@ const calculateActionPointsRestorationResults = ({
         attributeSheet: OutOfBattleSquaddieAttributeSheet
     }
     inBattleSquaddieManager: InBattleSquaddieManager
-}): SquaddieActionResult[] => {
+}): SquaddieChange[] => {
     if (actionPointsRestore == undefined) return []
 
     const previewedRestoration =
@@ -736,7 +729,7 @@ const calculateConditionAddResults = ({
         attributeSheet: OutOfBattleSquaddieAttributeSheet
     }
     inBattleSquaddieManager: InBattleSquaddieManager
-}): SquaddieActionResult[] => {
+}): SquaddieChange[] => {
     if (conditions == undefined) return []
 
     const info = inBattleSquaddieManager.previewAddConditionsToSquaddie({
@@ -770,7 +763,7 @@ const calculateConditionDispelResults = ({
         attributeSheet: OutOfBattleSquaddieAttributeSheet
     }
     inBattleSquaddieManager: InBattleSquaddieManager
-}): SquaddieActionResult[] => {
+}): SquaddieChange[] => {
     if (conditions == undefined) return []
 
     const dispelledConditionsResult =
@@ -809,7 +802,7 @@ const calculateConditionTreatResults = ({
         attributeSheet: OutOfBattleSquaddieAttributeSheet
     }
     inBattleSquaddieManager: InBattleSquaddieManager
-}): SquaddieActionResult[] => {
+}): SquaddieChange[] => {
     if (conditions == undefined) return []
 
     const treatConditionsResult =
@@ -857,7 +850,7 @@ const calculateMovementResults = ({
     }
     actorInBattleSquaddie: InBattleSquaddie
     overrideCoordinateMap?: CoordinateMap
-}): SquaddieActionResult[] => {
+}): SquaddieChange[] => {
     if (movement == undefined) return []
     if (
         map == undefined ||
@@ -925,7 +918,7 @@ const calculateActorChosenMovementResults = ({
     traversalOverrides?: Partial<
         Omit<SquaddieMovementInfo, "movementPointsPerAction">
     >
-}): SquaddieActionResult[] => {
+}): SquaddieChange[] => {
     if (decisions?.targetDestination == undefined) return []
 
     const routeInfo = CoordinateMapService.calculateRoute({
@@ -1085,7 +1078,7 @@ const calculateTeleportToActorChosenResults = ({
         outOfBattleSquaddie: OutOfBattleSquaddie
     }
     decisions: SquaddieActionDecisions | undefined
-}): SquaddieActionResult[] => {
+}): SquaddieChange[] => {
     if (decisions?.targetDestination == undefined) return []
 
     const { row, col } = decisions.targetDestination
@@ -1119,7 +1112,7 @@ const calculateForcedTowardActorResults = ({
     actorInBattleSquaddie: InBattleSquaddie
     coordinateMap: CoordinateMap
     forcedDistance: number
-}): SquaddieActionResult[] => {
+}): SquaddieChange[] => {
     const targetCoordinate = CoordinateMapService.getSquaddieCoordinate({
         map: coordinateMap,
         battleSquaddieId: targetBattleSquaddieId,
@@ -1219,14 +1212,14 @@ const resolveActorEffectiveDegree = (
     return degree
 }
 
-const validateResultForReversal = (original: SquaddieActionResult): void => {
+const validateResultForReversal = (original: SquaddieChange): void => {
     validateResultForReversalDamageHealing(original)
     validateResultForReversalConditionEffects(original)
     validateResultForReversalConditionsAdded(original)
 }
 
 const validateResultForReversalDamageHealing = (
-    original: SquaddieActionResult
+    original: SquaddieChange
 ): void => {
     if (original.damage && original.healing) {
         throw new Error(
@@ -1236,7 +1229,7 @@ const validateResultForReversalDamageHealing = (
 }
 
 const validateResultForReversalConditionEffects = (
-    original: SquaddieActionResult
+    original: SquaddieChange
 ): void => {
     const conditionEffectCount = [
         original.conditionsAdded ? 1 : 0,
@@ -1252,7 +1245,7 @@ const validateResultForReversalConditionEffects = (
 }
 
 const validateResultForReversalConditionsAdded = (
-    original: SquaddieActionResult
+    original: SquaddieChange
 ): void => {
     if (!(original.conditionsAdded && original.conditionsAdded.length > 0)) {
         return
@@ -1294,9 +1287,9 @@ const extractConditionsFromMap = (
 }
 
 const reverseCooldown = (
-    original: SquaddieActionResult,
-    reversed: SquaddieActionResult
-): SquaddieActionResult => {
+    original: SquaddieChange,
+    reversed: SquaddieChange
+): SquaddieChange => {
     if (original.cooldown == undefined) return reversed
 
     reversed.cooldownCleared = { actionId: original.cooldown.actionId }
@@ -1304,9 +1297,9 @@ const reverseCooldown = (
 }
 
 const reverseActionUse = (
-    original: SquaddieActionResult,
-    reversed: SquaddieActionResult
-): SquaddieActionResult => {
+    original: SquaddieChange,
+    reversed: SquaddieChange
+): SquaddieChange => {
     if (original.actionUse == undefined) return reversed
 
     reversed.actionUseRefunded = { actionId: original.actionUse.actionId }
@@ -1314,9 +1307,9 @@ const reverseActionUse = (
 }
 
 const reverseMultipleAttackPenalty = (
-    original: SquaddieActionResult,
-    reversed: SquaddieActionResult
-): SquaddieActionResult => {
+    original: SquaddieChange,
+    reversed: SquaddieChange
+): SquaddieChange => {
     if (original.multipleAttackPenalty == undefined) return reversed
 
     reversed.multipleAttackPenaltyRefunded = {
@@ -1326,9 +1319,9 @@ const reverseMultipleAttackPenalty = (
 }
 
 const reverseActionPoints = (
-    original: SquaddieActionResult,
-    reversed: SquaddieActionResult
-): SquaddieActionResult => {
+    original: SquaddieChange,
+    reversed: SquaddieChange
+): SquaddieChange => {
     if (original.actionPoints == undefined) return reversed
 
     reversed.actionPoints = {
@@ -1345,9 +1338,9 @@ const reverseActionPoints = (
 }
 
 const reverseDamage = (
-    original: SquaddieActionResult,
-    reversed: SquaddieActionResult
-): SquaddieActionResult => {
+    original: SquaddieChange,
+    reversed: SquaddieChange
+): SquaddieChange => {
     if (original.damage == undefined) return reversed
 
     reversed.healing = {
@@ -1359,9 +1352,9 @@ const reverseDamage = (
 }
 
 const reverseHealing = (
-    original: SquaddieActionResult,
-    reversed: SquaddieActionResult
-): SquaddieActionResult => {
+    original: SquaddieChange,
+    reversed: SquaddieChange
+): SquaddieChange => {
     if (original.healing == undefined) return reversed
 
     reversed.damage = {
@@ -1376,9 +1369,9 @@ const reverseHealing = (
 }
 
 const reverseConditionsAdded = (
-    original: SquaddieActionResult,
-    reversed: SquaddieActionResult
-): SquaddieActionResult => {
+    original: SquaddieChange,
+    reversed: SquaddieChange
+): SquaddieChange => {
     if ((original.conditionsAdded ?? []).length == 0) return reversed
 
     const hinderingConditions: SquaddieCondition[] = []
@@ -1422,9 +1415,9 @@ const reverseConditionsAdded = (
 }
 
 const reverseDispel = (
-    original: SquaddieActionResult,
-    reversed: SquaddieActionResult
-): SquaddieActionResult => {
+    original: SquaddieChange,
+    reversed: SquaddieChange
+): SquaddieChange => {
     if (
         original.dispel?.dispelledConditions == undefined ||
         original.dispel.dispelledConditions.size == 0
@@ -1439,9 +1432,9 @@ const reverseDispel = (
 }
 
 const reverseTreat = (
-    original: SquaddieActionResult,
-    reversed: SquaddieActionResult
-): SquaddieActionResult => {
+    original: SquaddieChange,
+    reversed: SquaddieChange
+): SquaddieChange => {
     if (
         original.treat?.treatedConditions == undefined ||
         original.treat.treatedConditions.size == 0
@@ -1456,9 +1449,9 @@ const reverseTreat = (
 }
 
 const reverseMovement = (
-    original: SquaddieActionResult,
-    reversed: SquaddieActionResult
-): SquaddieActionResult => {
+    original: SquaddieChange,
+    reversed: SquaddieChange
+): SquaddieChange => {
     if (original.movement?.expectedPath == undefined) return reversed
     const start = CoordinateMovePathService.getStartCoordinate(
         original.movement.expectedPath
@@ -1623,13 +1616,7 @@ const calculateActionResultsWithoutRolls = ({
         mapId: string
     }
 }) => {
-    const targetResults = new Map<
-        string,
-        {
-            degreeOfSuccess: TDegreeOfSuccess
-            squaddieActionResults: SquaddieActionResult[]
-        }
-    >()
+    const targetResults = new Map<string, TargetResult>()
 
     let isFirstTarget = true
     for (const target of targets) {
@@ -1638,7 +1625,7 @@ const calculateActionResultsWithoutRolls = ({
             outOfBattleSquaddieId: target.outOfBattleSquaddieId,
         })
 
-        const results = SquaddieActionResultCalculator.calculateResult({
+        const squaddieChanges = SquaddieActionResultCalculator.calculateResult({
             degreeOfSuccess: DegreeOfSuccess.SUCCESS,
             managers,
             actor,
@@ -1651,7 +1638,7 @@ const calculateActionResultsWithoutRolls = ({
 
         targetResults.set(targetKey, {
             degreeOfSuccess: DegreeOfSuccess.SUCCESS,
-            squaddieActionResults: results,
+            squaddieChanges,
         })
     }
 
@@ -1692,14 +1679,7 @@ const calculateWithTargetRolls = ({
     const actorAffiliation =
         managers.inBattleSquaddieManager.getSquaddieAffiliation(actor)
 
-    const targetResults = new Map<
-        string,
-        {
-            degreeOfSuccess: TDegreeOfSuccess
-            squaddieActionResults: SquaddieActionResult[]
-            targetRoll?: [number, number]
-        }
-    >()
+    const targetResults = new Map<string, TargetResult>()
 
     let isFirstTarget = true
     for (const target of targets) {
@@ -1741,7 +1721,7 @@ const calculateWithTargetRolls = ({
             outOfBattleSquaddieId: target.outOfBattleSquaddieId,
         })
 
-        const results = SquaddieActionResultCalculator.calculateResult({
+        const squaddieChanges = SquaddieActionResultCalculator.calculateResult({
             degreeOfSuccess: degree,
             managers,
             actor,
@@ -1754,7 +1734,7 @@ const calculateWithTargetRolls = ({
 
         targetResults.set(targetKey, {
             degreeOfSuccess: degree,
-            squaddieActionResults: results,
+            squaddieChanges,
             targetRoll,
         })
     }
@@ -1903,13 +1883,7 @@ const calculateWithActorRoll = ({
             supportedDegreesOfSuccess: squaddieAction.degreesOfSuccess,
         })
 
-    const targetResults = new Map<
-        string,
-        {
-            degreeOfSuccess: TDegreeOfSuccess
-            squaddieActionResults: SquaddieActionResult[]
-        }
-    >()
+    const targetResults = new Map<string, TargetResult>()
 
     const actorAffiliation =
         managers.inBattleSquaddieManager.getSquaddieAffiliation(actor)
@@ -1935,7 +1909,7 @@ const calculateWithActorRoll = ({
                     ),
             }) ?? naturalDegreeOfSuccess
 
-        const results = SquaddieActionResultCalculator.calculateResult({
+        const squaddieChanges = SquaddieActionResultCalculator.calculateResult({
             degreeOfSuccess,
             managers,
             actor,
@@ -1948,7 +1922,7 @@ const calculateWithActorRoll = ({
 
         targetResults.set(targetKey, {
             degreeOfSuccess,
-            squaddieActionResults: results,
+            squaddieChanges,
         })
     }
 
@@ -1959,16 +1933,16 @@ const calculateWithActorRoll = ({
 }
 const applyMovementToWorkingMap = (
     workingCoordinateMap: CoordinateMap,
-    results: SquaddieActionResult[]
+    squaddieChanges: SquaddieChange[]
 ): CoordinateMap => {
     let updatedMap = workingCoordinateMap
-    for (const result of results) {
-        const steps = result.movement?.expectedPath?.steps
+    for (const squaddieChange of squaddieChanges) {
+        const steps = squaddieChange.movement?.expectedPath?.steps
         if (steps && steps.length > 0) {
             const lastStep = steps.at(-1)!
             updatedMap = CoordinateMapService.addSquaddie({
                 map: updatedMap,
-                battleSquaddieId: result.battleSquaddieId,
+                battleSquaddieId: squaddieChange.battleSquaddieId,
                 coordinate: { row: lastStep.row, col: lastStep.col },
             })
         }
@@ -2003,7 +1977,7 @@ const calculateAllTargetEffects = ({
         attributeSheet: OutOfBattleSquaddieAttributeSheet
     }
     coordinateMap: CoordinateMap | undefined
-}): SquaddieActionResult[] => {
+}): SquaddieChange[] => {
     if (squaddieAction.effectOnTarget?.[degreeOfSuccess] == undefined) return []
 
     const actorCoordinate = coordinateMap
@@ -2028,7 +2002,7 @@ const calculateAllTargetEffects = ({
               )
             : targets
 
-    const results: SquaddieActionResult[] = []
+    const squaddieChanges: SquaddieChange[] = []
     let workingCoordinateMap: CoordinateMap | undefined = coordinateMap
 
     for (const target of sortedTargets) {
@@ -2065,7 +2039,7 @@ const calculateAllTargetEffects = ({
                     : undefined,
         })
 
-        const targetResults = calculateEffectOnSquaddie({
+        const targetSquaddieChanges = calculateEffectOnSquaddie({
             effect: squaddieAction.effectOnTarget[degreeOfSuccess],
             decisions: perTargetDecisions,
             map,
@@ -2076,17 +2050,17 @@ const calculateAllTargetEffects = ({
             sneakAttackBonus,
         })
 
-        results.push(...targetResults)
+        squaddieChanges.push(...targetSquaddieChanges)
 
         if (workingCoordinateMap) {
             workingCoordinateMap = applyMovementToWorkingMap(
                 workingCoordinateMap,
-                targetResults
+                targetSquaddieChanges
             )
         }
     }
 
-    return results
+    return squaddieChanges
 }
 
 const battleSquaddieIdOf = (target: {

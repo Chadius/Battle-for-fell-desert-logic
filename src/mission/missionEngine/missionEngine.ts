@@ -55,12 +55,10 @@ import {
     SquaddieActionResultCalculator,
 } from "../../squaddieAction/calculate/result/squaddieActionResultCalculator.js"
 import { RollGenerator } from "../../squaddieAction/calculate/roll/rollGenerator.js"
-import type { TDegreeOfSuccess } from "../../degreesOfSuccess/degreeOfSuccess.js"
 import {
-    type SerializedSquaddieActionResult,
-    type SquaddieActionResult,
-    SquaddieActionResultService,
-} from "../../squaddieAction/calculate/result/squaddieActionResult.js"
+    type SerializedSquaddieChange,
+    SquaddieChangeService,
+} from "../../squaddieAction/calculate/result/squaddieChange.js"
 import type { MissionObjective } from "../missionObjective.js"
 import { MissionObjectiveService } from "../missionObjective.js"
 import type { MissionObjectiveCriteriaContext } from "../missionObjectiveCriteria.js"
@@ -84,11 +82,10 @@ import {
     SquaddieActionService,
 } from "../../squaddieAction/squaddieAction.js"
 import {
-    type ActionResult,
-    ActionResultService,
-    type SerializedActionResult,
-} from "../actionResult.js"
-import type { TargetResult } from "../targetResult.js"
+    type ResolvedAction,
+    ResolvedActionService,
+    type SerializedResolvedAction,
+} from "../resolvedAction.js"
 import {
     type ReadiedAction,
     ReadiedActionService,
@@ -189,9 +186,9 @@ export interface SerializedMissionEngine {
     squaddieActions?: SerializedSquaddieAction[]
     readiedAction?: SerializedReadiedAction
     rollGeneratorQueue: number[]
-    actionResults?: SerializedActionResult
+    resolvedAction?: SerializedResolvedAction
     recentPhaseTransitions: TMissionAffiliationTurn[]
-    recentTransitionResults: SerializedSquaddieActionResult[]
+    recentTransitionResults: SerializedSquaddieChange[]
 }
 
 export type MissionEngineSafeDeserializeResult =
@@ -202,9 +199,9 @@ export class MissionEngine {
     missionManager?: MissionManager
     readiedAction?: ReadiedAction
     rollGenerator: RollGenerator
-    private actionResults?: ActionResult
+    private resolvedAction?: ResolvedAction
     private recentPhaseTransitions: TMissionAffiliationTurn[] = []
-    private recentTransitionResults: SerializedSquaddieActionResult[] = []
+    private recentTransitionResults: SerializedSquaddieChange[] = []
     private activeMovieEngine?: MovieEngine
     private recentMovieEvents: TMissionMovieEvent[] = []
     private readonly queuedMovies: Movie[] = []
@@ -317,7 +314,7 @@ export class MissionEngine {
         this.missionManager!.loadInMissionSummary(inMissionSummary)
     }
 
-    useActionAndGetResults(): SerializedActionResult {
+    useActionAndGetResults(): SerializedResolvedAction {
         this.throwIfMissionManagerIsUndefined(this.useActionAndGetResults.name)
         this.throwIfReadiedActionIsUndefined(this.useActionAndGetResults.name)
 
@@ -330,62 +327,36 @@ export class MissionEngine {
             rollGenerator: this.rollGenerator,
         })
 
-        const targetResults: { [squaddieKey: string]: TargetResult } = {}
-        this.serializeTargetResults(managerResults, targetResults)
-
-        this.actionResults = {
+        const resolvedAction: ResolvedAction = {
             actionId: this.readiedAction!.action.id,
             actorRoll: managerResults.actorRoll,
-            actorSquaddieKey: actorSquaddieKey,
-            targetResults,
+            actorSquaddieKey,
+            targetResults: Object.fromEntries(managerResults.targetResults),
         }
+        this.resolvedAction = resolvedAction
 
         this.readiedAction = undefined
 
         this.checkAndTriggerObjectiveRewards()
         this.autoAdvanceThroughBookendAffiliationTurns()
 
-        if (this.actionResults == undefined) {
-            throw new Error(
-                "[MissionEngine.useActionAndGetResults]: this.actionResults is not defined"
-            )
-        }
-        return ActionResultService.serialize(this.actionResults)
+        return ResolvedActionService.serialize(resolvedAction)
     }
 
-    private serializeTargetResults(
-        managerResults: {
-            actorRoll?: [number, number]
-            targetResults: Map<
-                string,
-                {
-                    degreeOfSuccess: TDegreeOfSuccess
-                    squaddieActionResults: SquaddieActionResult[]
-                    targetRoll?: [number, number]
-                }
-            >
-        },
-        targetResults: { [p: string]: TargetResult }
-    ) {
-        managerResults.targetResults.forEach((value, key) => {
-            targetResults[key] = value
-        })
+    getResolvedAction(): ResolvedAction | undefined {
+        return this.resolvedAction
     }
 
-    getActionResults(): ActionResult | undefined {
-        return this.actionResults
-    }
-
-    getSerializedActionResults(): SerializedActionResult | undefined {
-        if (this.actionResults == undefined) {
+    getSerializedResolvedAction(): SerializedResolvedAction | undefined {
+        if (this.resolvedAction == undefined) {
             return undefined
         }
-        return ActionResultService.serialize(this.actionResults)
+        return ResolvedActionService.serialize(this.resolvedAction)
     }
 
     private missionObjectiveCriteriaContext(): MissionObjectiveCriteriaContext {
         return {
-            actionResult: this.actionResults,
+            resolvedAction: this.resolvedAction,
             missionTurn: this.missionManager?.missionState?.turn,
             army: this.missionManager?.armyManager?.army,
         }
@@ -826,9 +797,9 @@ export class MissionEngine {
             this.getSquaddieInfo(actor).currentActionPoints
 
         return this.missionManager!.previewActionResults(this.readiedAction!)
-            .map(({ squaddieActionResults }) =>
-                SquaddieActionResultService.calculateActionPointChangeForSquaddie(
-                    squaddieActionResults,
+            .map(({ squaddieChanges }) =>
+                SquaddieChangeService.calculateActionPointChangeForSquaddie(
+                    squaddieChanges,
                     actor
                 )
             )
@@ -872,11 +843,11 @@ export class MissionEngine {
         }
 
         const { actionToUndo } = lastActionUndoAvailability
-        const reversingResults = actionToUndo.results.map((result) =>
-            SquaddieActionResultCalculator.reverseResult(result)
+        const reversingSquaddieChanges = actionToUndo.squaddieChanges.map(
+            (result) => SquaddieActionResultCalculator.reverseResult(result)
         )
 
-        this.missionManager!.undoLastAction({ reversingResults })
+        this.missionManager!.undoLastAction({ reversingSquaddieChanges })
 
         return { success: true, removedAction: actionToUndo }
     }
@@ -888,8 +859,8 @@ export class MissionEngine {
             {
                 squaddieTurnActionRecord,
                 squaddieAffiliations: this.squaddieAffiliationsForSquaddies(
-                    SquaddieActionResultService.battleSquaddieIds(
-                        squaddieTurnActionRecord.results
+                    SquaddieChangeService.battleSquaddieIds(
+                        squaddieTurnActionRecord.squaddieChanges
                     )
                 ),
                 squaddieAction: this.missionManager!.squaddieActionManager?.get(
@@ -912,7 +883,7 @@ export class MissionEngine {
 
     endSquaddieTurn(
         battleSquaddieId: BattleSquaddieId
-    ): SerializedActionResult {
+    ): SerializedResolvedAction {
         this.throwIfMissionManagerIsUndefined(this.endSquaddieTurn.name)
         this.ensureDefaultEndTurnActionIsRegistered()
 
@@ -1047,7 +1018,7 @@ export class MissionEngine {
     private advanceOnePhaseAndTriggerRewards(): void {
         const phaseResults = this.missionManager!.transitionToNextPhase()
         this.recentTransitionResults.push(
-            ...phaseResults.map(SquaddieActionResultService.serialize)
+            ...phaseResults.map(SquaddieChangeService.serialize)
         )
         this.recentPhaseTransitions.push(this.getCurrentAffiliationTurn())
 
@@ -1161,11 +1132,11 @@ export class MissionEngine {
         return false
     }
 
-    getRecentTransitionResults(): SerializedSquaddieActionResult[] {
+    getRecentTransitionResults(): SerializedSquaddieChange[] {
         return [...this.recentTransitionResults]
     }
 
-    transitionToNextPhase(): SerializedSquaddieActionResult[] {
+    transitionToNextPhase(): SerializedSquaddieChange[] {
         this.throwIfMissionManagerIsUndefined(this.transitionToNextPhase.name)
 
         this.recentPhaseTransitions = []
@@ -1707,8 +1678,8 @@ export class MissionEngine {
                 ? ReadiedActionService.serialize(this.readiedAction)
                 : undefined,
             rollGeneratorQueue: this.rollGenerator.getQueue(),
-            actionResults: this.actionResults
-                ? ActionResultService.serialize(this.actionResults)
+            resolvedAction: this.resolvedAction
+                ? ResolvedActionService.serialize(this.resolvedAction)
                 : undefined,
             recentPhaseTransitions: [...this.recentPhaseTransitions],
             recentTransitionResults: [...this.recentTransitionResults],
@@ -1753,16 +1724,16 @@ export class MissionEngine {
             )
         }
 
-        if (savedMissionEngineParts.actionResults != undefined) {
-            engine.actionResults = ActionResultService.deserialize(
-                savedMissionEngineParts.actionResults as SerializedActionResult
+        if (savedMissionEngineParts.resolvedAction != undefined) {
+            engine.resolvedAction = ResolvedActionService.deserialize(
+                savedMissionEngineParts.resolvedAction as SerializedResolvedAction
             )
         }
 
         engine.recentPhaseTransitions =
             savedMissionEngineParts.recentPhaseTransitions as TMissionAffiliationTurn[]
         engine.recentTransitionResults =
-            savedMissionEngineParts.recentTransitionResults as SerializedSquaddieActionResult[]
+            savedMissionEngineParts.recentTransitionResults as SerializedSquaddieChange[]
 
         return engine
     }

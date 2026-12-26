@@ -4,13 +4,16 @@ import { MissionObjectiveService } from "./missionObjective.js"
 import { MissionObjectiveRewardService } from "./missionObjectiveReward.js"
 import { MissionObjectiveCriteriaService } from "./missionObjectiveCriteria.js"
 import { SquaddieAffiliation } from "../affiliation/affiliation.js"
-import { MissionTurnService, MissionAffiliationTurn } from "./missionTurn.js"
-import { MissionHistoryService } from "./history/missionHistory.js"
+import { MissionAffiliationTurn, MissionTurnService } from "./missionTurn.js"
+import {
+    type MissionHistory,
+    MissionHistoryService,
+} from "./history/missionHistory.js"
 import { MissionDeploymentService } from "./missionDeployment.js"
 import { MissionStatisticsService } from "./missionStatistics.js"
 import {
-    CampaignSquaddieDeploymentCoordinateCollectionService,
     type CampaignSquaddieDeploymentCoordinateCollection,
+    CampaignSquaddieDeploymentCoordinateCollectionService,
 } from "./campaignSquaddieDeploymentCoordinateCollection.js"
 import { CampaignSquaddieDeploymentCoordinateService } from "./campaignSquaddieDeploymentCoordinate.js"
 
@@ -597,37 +600,38 @@ describe("MissionState", () => {
         })
 
         it("round-trips a MissionState with history", () => {
-            const history = MissionHistoryService.createFromJSON({
-                turns: [
-                    {
-                        turnNumber: 1,
-                        missionAffiliationTurn: "PLAYER_TURN",
-                        squaddieTurnRecords: [
-                            {
-                                actingBattleSquaddieId: "lini+++1",
-                                actions: [
-                                    {
-                                        action: {
-                                            id: "scimitar",
-                                            name: "Scimitar",
-                                        },
-                                        results: [
-                                            {
-                                                battleSquaddieId: {
-                                                    inBattleSquaddieId: 1,
-                                                    outOfBattleSquaddieId:
-                                                        "lini",
-                                                },
-                                                actionPoints: { spent: 1 },
+            const history: MissionHistory =
+                MissionHistoryService.createFromJSON({
+                    turns: [
+                        {
+                            turnNumber: 1,
+                            missionAffiliationTurn: "PLAYER_TURN",
+                            squaddieTurnRecords: [
+                                {
+                                    actingBattleSquaddieId: "lini+++1",
+                                    actions: [
+                                        {
+                                            action: {
+                                                id: "scimitar",
+                                                name: "Scimitar",
                                             },
-                                        ],
-                                    },
-                                ],
-                            },
-                        ],
-                    },
-                ],
-            })
+                                            squaddieChanges: [
+                                                {
+                                                    battleSquaddieId: {
+                                                        inBattleSquaddieId: 1,
+                                                        outOfBattleSquaddieId:
+                                                            "lini",
+                                                    },
+                                                    actionPoints: { spent: 1 },
+                                                },
+                                            ],
+                                        },
+                                    ],
+                                },
+                            ],
+                        },
+                    ],
+                })
             const state = MissionStateService.new({
                 id: "mission-1",
                 mapId: "map-1",

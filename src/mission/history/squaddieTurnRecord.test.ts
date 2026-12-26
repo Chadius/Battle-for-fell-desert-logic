@@ -8,7 +8,7 @@ import {
     SquaddieTurnActionRecordService,
 } from "./squaddieTurnActionRecord.js"
 import type { SquaddieAction } from "../../squaddieAction/squaddieAction.js"
-import type { SquaddieActionResult } from "../../squaddieAction/calculate/result/squaddieActionResult.js"
+import type { SquaddieChange } from "../../squaddieAction/calculate/result/squaddieChange.js"
 
 describe("SquaddieTurnRecordService", () => {
     describe("new", () => {
@@ -29,25 +29,25 @@ describe("SquaddieTurnRecordService", () => {
         it("creates a record with squaddie ID and initial actions", () => {
             const action1 = SquaddieTurnActionRecordService.new({
                 action: { id: "action1" } as SquaddieAction,
-                results: [
+                squaddieChanges: [
                     {
                         battleSquaddieId: {
                             inBattleSquaddieId: 1,
                             outOfBattleSquaddieId: "squaddie1",
                         },
-                    } as SquaddieActionResult,
+                    } as SquaddieChange,
                 ],
             })
 
             const action2 = SquaddieTurnActionRecordService.new({
                 action: { id: "action2" } as SquaddieAction,
-                results: [
+                squaddieChanges: [
                     {
                         battleSquaddieId: {
                             inBattleSquaddieId: 1,
                             outOfBattleSquaddieId: "squaddie1",
                         },
-                    } as SquaddieActionResult,
+                    } as SquaddieChange,
                 ],
             })
 
@@ -110,7 +110,7 @@ describe("SquaddieTurnRecordService", () => {
                 actions: [
                     {
                         action: { id: "action1", name: "Attack" },
-                        results: [
+                        squaddieChanges: [
                             {
                                 battleSquaddieId: {
                                     inBattleSquaddieId: 1,
@@ -154,13 +154,13 @@ describe("SquaddieTurnRecordService", () => {
 
             newAction = SquaddieTurnActionRecordService.new({
                 action: { id: "action1" } as SquaddieAction,
-                results: [
+                squaddieChanges: [
                     {
                         battleSquaddieId: {
                             inBattleSquaddieId: 1,
                             outOfBattleSquaddieId: "squaddie1",
                         },
-                    } as SquaddieActionResult,
+                    } as SquaddieChange,
                 ],
             })
         })
@@ -178,13 +178,13 @@ describe("SquaddieTurnRecordService", () => {
         it("adds action to existing actions list", () => {
             const action1 = SquaddieTurnActionRecordService.new({
                 action: { id: "action1" } as SquaddieAction,
-                results: [
+                squaddieChanges: [
                     {
                         battleSquaddieId: {
                             inBattleSquaddieId: 1,
                             outOfBattleSquaddieId: "squaddie1",
                         },
-                    } as SquaddieActionResult,
+                    } as SquaddieChange,
                 ],
             })
 
@@ -198,13 +198,13 @@ describe("SquaddieTurnRecordService", () => {
 
             const action2 = SquaddieTurnActionRecordService.new({
                 action: { id: "action2" } as SquaddieAction,
-                results: [
+                squaddieChanges: [
                     {
                         battleSquaddieId: {
                             inBattleSquaddieId: 1,
                             outOfBattleSquaddieId: "squaddie1",
                         },
-                    } as SquaddieActionResult,
+                    } as SquaddieChange,
                 ],
             })
 
@@ -245,25 +245,25 @@ describe("SquaddieTurnRecordService", () => {
         beforeEach(() => {
             const action1 = SquaddieTurnActionRecordService.new({
                 action: { id: "action1" } as SquaddieAction,
-                results: [
+                squaddieChanges: [
                     {
                         battleSquaddieId: {
                             inBattleSquaddieId: 1,
                             outOfBattleSquaddieId: "squaddie1",
                         },
-                    } as SquaddieActionResult,
+                    } as SquaddieChange,
                 ],
             })
 
             const action2 = SquaddieTurnActionRecordService.new({
                 action: { id: "action2" } as SquaddieAction,
-                results: [
+                squaddieChanges: [
                     {
                         battleSquaddieId: {
                             inBattleSquaddieId: 1,
                             outOfBattleSquaddieId: "squaddie1",
                         },
-                    } as SquaddieActionResult,
+                    } as SquaddieChange,
                 ],
             })
 
@@ -320,7 +320,7 @@ describe("SquaddieTurnRecordService", () => {
         it("serializes and deserializes entry with actions", () => {
             const action1 = SquaddieTurnActionRecordService.new({
                 action: { id: "action1" } as SquaddieAction,
-                results: [
+                squaddieChanges: [
                     {
                         battleSquaddieId: {
                             inBattleSquaddieId: 1,
@@ -332,20 +332,20 @@ describe("SquaddieTurnRecordService", () => {
                             absorbed: 2,
                             willKo: false,
                         },
-                    } as SquaddieActionResult,
+                    } as SquaddieChange,
                 ],
             })
 
             const action2 = SquaddieTurnActionRecordService.new({
                 action: { id: "action2" } as SquaddieAction,
-                results: [
+                squaddieChanges: [
                     {
                         battleSquaddieId: {
                             inBattleSquaddieId: 1,
                             outOfBattleSquaddieId: "squaddie1",
                         },
                         healing: { net: 5, raw: 5 },
-                    } as SquaddieActionResult,
+                    } as SquaddieChange,
                 ],
             })
 
@@ -365,9 +365,13 @@ describe("SquaddieTurnRecordService", () => {
             expect(deserialized.actingBattleSquaddieId).toBe("squaddie1+++1")
             expect(deserialized.actions).toHaveLength(2)
             expect(deserialized.actions[0].action.id).toBe("action1")
-            expect(deserialized.actions[0].results[0].damage?.net).toBe(10)
+            expect(deserialized.actions[0].squaddieChanges[0].damage?.net).toBe(
+                10
+            )
             expect(deserialized.actions[1].action.id).toBe("action2")
-            expect(deserialized.actions[1].results[0].healing?.net).toBe(5)
+            expect(
+                deserialized.actions[1].squaddieChanges[0].healing?.net
+            ).toBe(5)
         })
     })
 })

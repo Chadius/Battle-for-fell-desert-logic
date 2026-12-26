@@ -1,15 +1,12 @@
 import { describe, expect, it } from "vitest"
-import {
-    type SquaddieActionResult,
-    SquaddieActionResultService,
-} from "./squaddieActionResult.js"
+import { type SquaddieChange, SquaddieChangeService } from "./squaddieChange.js"
 
-describe("SquaddieActionResultService.calculateActionPointChangeForSquaddie", () => {
+describe("SquaddieChangeService.calculateActionPointChangeForSquaddie", () => {
     const actor = { inBattleSquaddieId: 0, outOfBattleSquaddieId: "actor" }
     const ally = { inBattleSquaddieId: 1, outOfBattleSquaddieId: "ally" }
 
     describe("when the squaddie spends action points in several results, like an action cost plus a move", () => {
-        const results: SquaddieActionResult[] = [
+        const results: SquaddieChange[] = [
             { battleSquaddieId: actor, actionPoints: { spent: 1 } },
             {
                 battleSquaddieId: actor,
@@ -20,7 +17,7 @@ describe("SquaddieActionResultService.calculateActionPointChangeForSquaddie", ()
 
         it("loses the total spent", () => {
             expect(
-                SquaddieActionResultService.calculateActionPointChangeForSquaddie(
+                SquaddieChangeService.calculateActionPointChangeForSquaddie(
                     results,
                     actor
                 )
@@ -29,7 +26,7 @@ describe("SquaddieActionResultService.calculateActionPointChangeForSquaddie", ()
     })
 
     describe("when the squaddie spends action points and has some restored", () => {
-        const results: SquaddieActionResult[] = [
+        const results: SquaddieChange[] = [
             { battleSquaddieId: actor, actionPoints: { spent: 1 } },
             {
                 battleSquaddieId: actor,
@@ -39,7 +36,7 @@ describe("SquaddieActionResultService.calculateActionPointChangeForSquaddie", ()
 
         it("gains the net restored minus the spent", () => {
             expect(
-                SquaddieActionResultService.calculateActionPointChangeForSquaddie(
+                SquaddieChangeService.calculateActionPointChangeForSquaddie(
                     results,
                     actor
                 )
@@ -48,7 +45,7 @@ describe("SquaddieActionResultService.calculateActionPointChangeForSquaddie", ()
     })
 
     describe("when another squaddie spends or regains action points", () => {
-        const results: SquaddieActionResult[] = [
+        const results: SquaddieChange[] = [
             { battleSquaddieId: actor, actionPoints: { spent: 1 } },
             {
                 battleSquaddieId: ally,
@@ -58,7 +55,7 @@ describe("SquaddieActionResultService.calculateActionPointChangeForSquaddie", ()
 
         it("does not count them toward this squaddie", () => {
             expect(
-                SquaddieActionResultService.calculateActionPointChangeForSquaddie(
+                SquaddieChangeService.calculateActionPointChangeForSquaddie(
                     results,
                     actor
                 )

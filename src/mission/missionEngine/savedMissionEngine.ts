@@ -26,7 +26,7 @@ export interface SavedMissionEngineParts {
     squaddieActionManager: SquaddieActionManager | undefined
     readiedAction: unknown
     rollGeneratorQueue: number[]
-    actionResults: unknown
+    resolvedAction: unknown
     recentPhaseTransitions: string[]
     recentTransitionResults: unknown[]
 }
@@ -42,7 +42,7 @@ const savedMissionEngineSchema = z.object({
     squaddieActions: z.array(z.unknown()).optional(),
     readiedAction: z.unknown().optional(),
     rollGeneratorQueue: z.array(z.number()).default([]),
-    actionResults: z.unknown().optional(),
+    resolvedAction: z.unknown().optional(),
     recentPhaseTransitions: z.array(z.string()).default([]),
     recentTransitionResults: z.array(z.unknown()).default([]),
 })
@@ -117,7 +117,7 @@ const deserializeSavedMissionEngineParts = (
             squaddieActionManager: savedSquaddieActionManager.value,
             readiedAction: savedMissionEngine.readiedAction,
             rollGeneratorQueue: savedMissionEngine.rollGeneratorQueue,
-            actionResults: savedMissionEngine.actionResults,
+            resolvedAction: savedMissionEngine.resolvedAction,
             recentPhaseTransitions: savedMissionEngine.recentPhaseTransitions,
             recentTransitionResults: savedMissionEngine.recentTransitionResults,
         },

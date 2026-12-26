@@ -1,15 +1,12 @@
 import { describe, expect, it } from "vitest"
-import {
-    type SquaddieActionResult,
-    SquaddieActionResultService,
-} from "./squaddieActionResult.js"
+import { type SquaddieChange, SquaddieChangeService } from "./squaddieChange.js"
 
-describe("SquaddieActionResultService.battleSquaddieIds", () => {
+describe("SquaddieChangeService.battleSquaddieIds", () => {
     const mover = { inBattleSquaddieId: 0, outOfBattleSquaddieId: "mover" }
     const target = { inBattleSquaddieId: 1, outOfBattleSquaddieId: "target" }
 
     describe("when a squaddie has several results, like a move spending AP and moving them", () => {
-        const results: SquaddieActionResult[] = [
+        const results: SquaddieChange[] = [
             { battleSquaddieId: mover, actionPoints: { spent: 1 } },
             {
                 battleSquaddieId: mover,
@@ -18,22 +15,23 @@ describe("SquaddieActionResultService.battleSquaddieIds", () => {
         ]
 
         it("lists that squaddie once", () => {
-            expect(
-                SquaddieActionResultService.battleSquaddieIds(results)
-            ).toEqual([mover])
+            expect(SquaddieChangeService.battleSquaddieIds(results)).toEqual([
+                mover,
+            ])
         })
     })
 
     describe("when the results cover different squaddies", () => {
-        const results: SquaddieActionResult[] = [
+        const results: SquaddieChange[] = [
             { battleSquaddieId: mover, actionPoints: { spent: 1 } },
             { battleSquaddieId: target, healing: { net: 2, raw: 2 } },
         ]
 
         it("lists each squaddie", () => {
-            expect(
-                SquaddieActionResultService.battleSquaddieIds(results)
-            ).toEqual([mover, target])
+            expect(SquaddieChangeService.battleSquaddieIds(results)).toEqual([
+                mover,
+                target,
+            ])
         })
     })
 })

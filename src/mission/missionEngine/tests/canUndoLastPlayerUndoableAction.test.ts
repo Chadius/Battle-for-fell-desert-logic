@@ -117,7 +117,7 @@ describe("MissionEngine.canUndoLastPlayerUndoableAction", () => {
         SquaddieTurnActionRecordService.new({
             action: squaddieActionWithId("move"),
             actor: playerSquaddieId,
-            results: [
+            squaddieChanges: [
                 {
                     battleSquaddieId: playerSquaddieId,
                     movement: {
@@ -147,7 +147,7 @@ describe("MissionEngine.canUndoLastPlayerUndoableAction", () => {
     ): SquaddieTurnActionRecord =>
         SquaddieTurnActionRecordService.new({
             action: squaddieActionWithId("attack"),
-            results: [
+            squaddieChanges: [
                 {
                     battleSquaddieId: playerSquaddieId,
                     actionPoints: { spent: 1 },

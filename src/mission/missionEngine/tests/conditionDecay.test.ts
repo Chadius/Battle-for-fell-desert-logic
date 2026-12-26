@@ -8,8 +8,11 @@ import {
     SquaddieConditionType,
     type TSquaddieConditionDecaysAt,
 } from "../../../proficiency/squaddieCondition.js"
-import type { SerializedSquaddieActionResult } from "../../../squaddieAction/calculate/result/squaddieActionResult.js"
-import type { BattleSquaddieId } from "../../../squaddie/inBattle/battleSquaddieId.js"
+import type { SerializedSquaddieChange } from "../../../squaddieAction/calculate/result/squaddieChange.js"
+import {
+    type BattleSquaddieId,
+    BattleSquaddieIdService,
+} from "../../../squaddie/inBattle/battleSquaddieId.js"
 
 function advanceHarnessToPlayerTurn(harness: MissionEngineTestHarness): void {
     harness.transitionToNextPhase()
@@ -114,8 +117,8 @@ describe("conditionDecay", () => {
         })
     })
 
-    describe("transitionToNextPhase returns expired conditions in dispel results", () => {
-        it("includes the expired ARMOR condition in the SerializedSquaddieActionResult when transitioning out of PLAYER_TURN_END", () => {
+    describe("when a condition expires as the player turn ends", () => {
+        it("reports the expired condition as dispelled in the recent transition results", () => {
             advanceHarnessToPlayerTurn(harness)
 
             addArmorCondition(
@@ -126,12 +129,19 @@ describe("conditionDecay", () => {
 
             harness.endSquaddieTurn(liniId)
 
-            const summary = harness.getInMissionSummary()
-            expect(summary.recentPhaseTransitions).toContain(
-                MissionAffiliationTurn.PLAYER_TURN_END
-            )
-
-            expect(getArmorAmount(liniId)).toBe(0)
+            const liniChange = harness
+                .getRecentTransitionResults()
+                .find(({ battleSquaddieId }) =>
+                    BattleSquaddieIdService.isSameSquaddie(
+                        battleSquaddieId,
+                        liniId
+                    )
+                )
+            expect(
+                liniChange?.dispel?.dispelledConditions?.[
+                    SquaddieConditionType.ARMOR
+                ]
+            ).toHaveLength(1)
         })
     })
 
@@ -189,7 +199,7 @@ describe("conditionDecay", () => {
 
             harness.transitionToNextPhase()
 
-            const recentResults: SerializedSquaddieActionResult[] =
+            const recentResults: SerializedSquaddieChange[] =
                 harness.getRecentTransitionResults()
             expect(recentResults.length).toBeGreaterThan(0)
 

@@ -89,25 +89,25 @@ Max roll (6, 6) upgrades the degree; min roll (1, 1) downgrades — same logic a
 ## Phase 2 — Store Per-Target Rolls in Result Structures (DONE)
 
 **Goal:** `TargetResult` needs to carry the die roll that *that specific target* made, because
-each target rolls independently (unlike actor rolls where a single `actorRoll` on `ActionResult`
+each target rolls independently (unlike actor rolls where a single `actorRoll` on `ResolvedAction`
 covers all targets).
 
 ### Files
 
-**`src/mission/targetResult.ts`**
+**`src/squaddieAction/calculate/result/targetResult.ts`**
 
 - Add `targetRoll?: [number, number]` to the `TargetResult` interface.
 - Add `targetRoll?: [number, number]` to `SerializedTargetResult`.
 - Update `TargetResultService.new()`, `serialize()`, and `deserialize()` to carry the field
   through.
 
-**`src/mission/actionResult.ts`** — no changes needed. The existing `actorRoll` field
+**`src/mission/resolvedAction.ts`** — no changes needed. The existing `actorRoll` field
 remains for actor-rolls actions. For target-rolls actions, `actorRoll` will be `undefined`
 and rolls will live on each `TargetResult`.
 
 ### Tests
 
-**`src/mission/targetResult.test.ts`**
+**`src/squaddieAction/calculate/result/targetResult.test.ts`**
 
 - `targetRoll` is preserved through `new → serialize → deserialize` round-trip.
 - `targetRoll` is optional and defaults to `undefined`.
@@ -133,7 +133,7 @@ then give each target their own 2d6 roll and degree of success.
 - In the top-level `calculate()` function, detect `action.targetsRollToResist === true`.
 - When true, call a new private `calculateWithTargetRolls()` helper:
     1. Compute `targetNumber` once via `calculateActorTargetNumber`.
-    2. Set `actorRoll: undefined` on the returned `ActionResult`.
+    2. Set `actorRoll: undefined` on the returned `ResolvedAction`.
     3. For each target independently:
         - Generate a fresh 2d6 roll (`RollGeneratorService.roll2d6()`).
         - Compute `targetDefenseBonus` via the existing `calculateTargetDefensiveBonus`.
@@ -217,7 +217,7 @@ miss chance.
 - End-to-end test: ready the Solar Sphere action, supply controlled rolls for each target,
   call `useActionAndGetResults()`, verify the correct degree appears on each target's
   `TargetResult`.
-- Verify `actorRoll` is `undefined` on the returned `ActionResult`.
+- Verify `actorRoll` is `undefined` on the returned `ResolvedAction`.
 - Verify each target's `targetRoll` is stored and matches the supplied roll.
 
 ---
@@ -232,7 +232,7 @@ miss chance.
 - **`AoeTargetResolutionService`** — unchanged.
 - **`MissionEngine` / `MissionManager`** — the public API (`readyAction`, `useActionAndGetResults`)
   is unchanged; result structure is compatible.
-- **`MissionHistory` / undo** — `ActionResult` is already stored per action; undo reads
+- **`MissionHistory` / undo** — `ResolvedAction` is already stored per action; undo reads
   back the stored result, so no structural changes needed.
 
 ---

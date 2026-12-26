@@ -23,28 +23,28 @@ import { ActionRange } from "../../actionRange.js"
 import { CoordinateGeneratorShape } from "../../../coordinateMap/shape.js"
 import { DegreeOfSuccess } from "../../../degreesOfSuccess/degreeOfSuccess.js"
 import { SquaddieActionCollectionService } from "../../squaddieActionCollection.js"
-import { ApplyResultService } from "../../apply/applyResultService.js"
+import { ApplySquaddieChangeService } from "../../apply/applySquaddieChangeService"
 import {
     SquaddieConditionService,
     SquaddieConditionSource,
     SquaddieConditionType,
 } from "../../../proficiency/squaddieCondition.js"
 import { SquaddieActionResultCalculator } from "../../calculate/result/squaddieActionResultCalculator.js"
-import type { SquaddieActionResult } from "../../calculate/result/squaddieActionResult.js"
+import type { SquaddieChange } from "../../calculate/result/squaddieChange.js"
 import { SquaddieAffiliation } from "../../../affiliation/affiliation.js"
 import { OutOfBattleSquaddieTestSetup } from "../../../testUtils/outOfBattleSquaddieTestSetup.js"
 import { OutOfBattleSquaddieManager } from "../../../squaddie/outOfBattle/outOfBattleSquaddieManager.js"
 
 const findResultWithDamage = (
-    results: SquaddieActionResult[]
-): SquaddieActionResult | undefined =>
-    results.find((result) => result.damage != undefined)
+    squaddieChanges: SquaddieChange[]
+): SquaddieChange | undefined =>
+    squaddieChanges.find((result) => result.damage != undefined)
 
 describe("Squaddie Actions against foes", () => {
     let longswordAction: SquaddieAction
     let lethalLongswordAction: SquaddieAction
-    let longswordResults: SquaddieActionResult[]
-    let lethalLongswordResults: SquaddieActionResult[]
+    let longswordResults: SquaddieChange[]
+    let lethalLongswordResults: SquaddieChange[]
     let actionManager: SquaddieActionManager
 
     let soldierAttributeSheet: OutOfBattleSquaddieAttributeSheet
@@ -290,9 +290,9 @@ describe("Squaddie Actions against foes", () => {
     })
 
     it("can apply the damage to the target", () => {
-        ApplyResultService.applyResultsToSquaddies({
+        ApplySquaddieChangeService.applyChangesToSquaddies({
             inBattleSquaddieManager,
-            results: longswordResults,
+            squaddieChanges: longswordResults,
         })
 
         expect(
@@ -364,9 +364,9 @@ describe("Squaddie Actions against foes", () => {
             })
         )
 
-        ApplyResultService.applyResultsToSquaddies({
+        ApplySquaddieChangeService.applyChangesToSquaddies({
             inBattleSquaddieManager,
-            results: longswordPartiallyAbsorbedResults,
+            squaddieChanges: longswordPartiallyAbsorbedResults,
         })
 
         expect(
@@ -491,9 +491,9 @@ describe("Squaddie Actions against foes", () => {
             }),
         ])
 
-        ApplyResultService.applyResultsToSquaddies({
+        ApplySquaddieChangeService.applyChangesToSquaddies({
             inBattleSquaddieManager,
-            results,
+            squaddieChanges: results,
         })
 
         const conditions = inBattleSquaddieManager.getSquaddieConditions({

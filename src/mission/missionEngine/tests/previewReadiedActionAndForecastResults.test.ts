@@ -16,7 +16,11 @@ import { CoordinateMapCollectionService } from "../../../coordinateMap/coordinat
 import { MissionEngine } from "../missionEngine.js"
 import { MissionStateService } from "../../missionState.js"
 import { MissionManager } from "../../missionManager.js"
-import type { BattleSquaddieId } from "../../../squaddie/inBattle/battleSquaddieId.js"
+import {
+    type BattleSquaddieId,
+    BattleSquaddieIdService,
+} from "../../../squaddie/inBattle/battleSquaddieId.js"
+import { DegreeOfSuccess } from "../../../degreesOfSuccess/degreeOfSuccess.js"
 
 describe("previewReadiedActionAndForecastResults", () => {
     let inBattleSquaddieManager: InBattleSquaddieManager
@@ -162,7 +166,7 @@ describe("previewReadiedActionAndForecastResults", () => {
         ).toThrow("readiedAction is undefined")
     })
 
-    it("returns forecasted results from MissionManager", () => {
+    it("forecasts the odds and damage of a hit on the target", () => {
         const missionState = MissionStateService.new({
             id: "mission-1",
             mapId: "test_map",
@@ -185,11 +189,19 @@ describe("previewReadiedActionAndForecastResults", () => {
 
         const results = missionEngine.previewReadiedActionAndForecastResults()
 
-        expect(results.length).toBeGreaterThan(0)
-        expect(results[0].battleSquaddieId).toBeDefined()
-        expect(results[0].degreeOfSuccess).toBeDefined()
-        expect(results[0].chanceOutOf36).toBeGreaterThan(0)
-        expect(results[0].squaddieActionResults).toBeDefined()
+        const hitOnTarget = results.find(
+            ({ battleSquaddieId, degreeOfSuccess }) =>
+                BattleSquaddieIdService.isSameSquaddie(
+                    battleSquaddieId,
+                    targetSquaddieId
+                ) && degreeOfSuccess === DegreeOfSuccess.SUCCESS
+        )
+        const damageToTarget = hitOnTarget?.squaddieChanges.find(
+            ({ damage }) => damage != undefined
+        )
+        expect(hitOnTarget?.chanceOutOf36).toBe(36)
+        expect(damageToTarget?.battleSquaddieId).toEqual(targetSquaddieId)
+        expect(damageToTarget?.damage?.net).toBe(2)
     })
 
     it("does not consume the readiedAction", () => {

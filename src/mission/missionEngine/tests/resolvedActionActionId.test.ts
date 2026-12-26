@@ -4,11 +4,11 @@ import {
     MissionEngineTestHarnessIds,
 } from "../../../testUtils/mission/missionEngineTestHarness.js"
 import { SquaddieActionService } from "../../../squaddieAction/squaddieAction.js"
-import type { SerializedActionResult } from "../../actionResult.js"
+import type { SerializedResolvedAction } from "../../resolvedAction.js"
 
-describe("MissionEngine — ActionResult names the action it came from", () => {
+describe("MissionEngine — ResolvedAction names the action it came from", () => {
     describe("when a squaddie uses a readied action", () => {
-        let actionResult: SerializedActionResult
+        let resolvedAction: SerializedResolvedAction
 
         beforeEach(() => {
             const harness = new MissionEngineTestHarness()
@@ -21,27 +21,29 @@ describe("MissionEngine — ActionResult names the action it came from", () => {
                     id: MissionEngineTestHarnessIds.lini.scimitarActionId,
                 },
             })
-            actionResult = harness.useActionAndGetResults()
+            resolvedAction = harness.useActionAndGetResults()
         })
 
         it("records the readied action's id", () => {
-            expect(actionResult.actionId).toBe(
+            expect(resolvedAction.actionId).toBe(
                 MissionEngineTestHarnessIds.lini.scimitarActionId
             )
         })
     })
 
     describe("when a squaddie ends their turn", () => {
-        let actionResult: SerializedActionResult
+        let resolvedAction: SerializedResolvedAction
 
         beforeEach(() => {
             const harness = new MissionEngineTestHarness()
             harness.advanceToPlayerTurn()
-            actionResult = harness.endSquaddieTurn(harness.getLiniSquaddieId())
+            resolvedAction = harness.endSquaddieTurn(
+                harness.getLiniSquaddieId()
+            )
         })
 
         it("records the end-turn action's id", () => {
-            expect(actionResult.actionId).toBe(
+            expect(resolvedAction.actionId).toBe(
                 SquaddieActionService.defaultEndTurn().id
             )
         })

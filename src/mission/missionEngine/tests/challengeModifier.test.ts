@@ -7,13 +7,13 @@ import { RollGenerator } from "../../../squaddieAction/calculate/roll/rollGenera
 import { DegreeOfSuccess } from "../../../degreesOfSuccess/degreeOfSuccess.js"
 import type { BattleSquaddieId } from "../../../squaddie/inBattle/battleSquaddieId.js"
 import { SquaddieIdConverterService } from "../../../squaddie/idConverterService.js"
-import type { SerializedActionResult } from "../../actionResult.js"
+import type { SerializedResolvedAction } from "../../resolvedAction.js"
 import { ChallengeModifierType } from "../../../squaddieAction/calculate/challengeModifier/challengeModifierSetting.js"
 
 const GUARANTEED_MISS: [number, number] = [1, 1]
 
 function getDemonTargetResult(
-    results: SerializedActionResult,
+    results: SerializedResolvedAction,
     demonId: BattleSquaddieId
 ) {
     return results.targetResults[
@@ -90,10 +90,9 @@ describe("Training Wheels challenge modifier — engine wiring", () => {
             const results = harness.useActionAndGetResults()
 
             expect(
-                getDemonTargetResult(
-                    results,
-                    demonId
-                ).squaddieActionResults.some((r) => r.damage)
+                getDemonTargetResult(results, demonId).squaddieChanges.some(
+                    (r) => r.damage
+                )
             ).toBe(false)
         })
 

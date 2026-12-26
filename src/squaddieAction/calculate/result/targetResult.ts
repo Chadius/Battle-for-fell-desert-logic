@@ -1,43 +1,44 @@
-import type { TDegreeOfSuccess } from "../degreesOfSuccess/degreeOfSuccess.js"
+import type { TDegreeOfSuccess } from "../../../degreesOfSuccess/degreeOfSuccess.js"
 import {
-    type SerializedSquaddieActionResult,
-    type SquaddieActionResult,
-    SquaddieActionResultService,
-} from "../squaddieAction/calculate/result/squaddieActionResult.js"
+    type SerializedSquaddieChange,
+    type SquaddieChange,
+    SquaddieChangeService,
+} from "./squaddieChange.js"
 
 export interface TargetResult {
     degreeOfSuccess: TDegreeOfSuccess
-    squaddieActionResults: SquaddieActionResult[]
+    squaddieChanges: SquaddieChange[]
     targetRoll?: [number, number]
 }
 
 export interface SerializedTargetResult {
     degreeOfSuccess: TDegreeOfSuccess
-    squaddieActionResults: SerializedSquaddieActionResult[]
+    squaddieChanges: SerializedSquaddieChange[]
     targetRoll?: [number, number]
 }
 
 export const TargetResultService = {
     new: ({
         degreeOfSuccess,
-        squaddieActionResults,
+        squaddieChanges,
         targetRoll,
     }: {
         degreeOfSuccess: TDegreeOfSuccess
-        squaddieActionResults: SquaddieActionResult[]
+        squaddieChanges: SquaddieChange[]
         targetRoll?: [number, number]
     }): TargetResult => {
         return {
             degreeOfSuccess,
-            squaddieActionResults,
+            squaddieChanges,
             targetRoll,
         }
     },
     serialize: (targetResult: TargetResult): SerializedTargetResult => {
         return {
             degreeOfSuccess: targetResult.degreeOfSuccess,
-            squaddieActionResults: targetResult.squaddieActionResults.map(
-                (result) => SquaddieActionResultService.serialize(result)
+            squaddieChanges: targetResult.squaddieChanges.map(
+                (squaddieChange) =>
+                    SquaddieChangeService.serialize(squaddieChange)
             ),
             targetRoll: targetResult.targetRoll,
         }
@@ -46,8 +47,9 @@ export const TargetResultService = {
     deserialize: (serializable: SerializedTargetResult): TargetResult => {
         return {
             degreeOfSuccess: serializable.degreeOfSuccess,
-            squaddieActionResults: serializable.squaddieActionResults.map(
-                (result) => SquaddieActionResultService.deserialize(result)
+            squaddieChanges: serializable.squaddieChanges.map(
+                (squaddieChange) =>
+                    SquaddieChangeService.deserialize(squaddieChange)
             ),
             targetRoll: serializable.targetRoll,
         }

@@ -772,7 +772,7 @@ describe("MissionManager", () => {
             const moveAction = squaddieActionManager.get("move")
             missionManager.recordAction({
                 action: moveAction,
-                results: [
+                squaddieChanges: [
                     {
                         battleSquaddieId: player1SquaddieId,
                         actionPoints: { spent: 1 },
@@ -802,7 +802,7 @@ describe("MissionManager", () => {
             const moveAction = squaddieActionManager.get("move")
             missionManager.recordAction({
                 action: moveAction,
-                results: [
+                squaddieChanges: [
                     {
                         battleSquaddieId: player1SquaddieId,
                         actionPoints: { spent: 3 },
@@ -832,7 +832,7 @@ describe("MissionManager", () => {
             const moveAction = squaddieActionManager.get("move")
             missionManager.recordAction({
                 action: moveAction,
-                results: [
+                squaddieChanges: [
                     {
                         battleSquaddieId: player1SquaddieId,
                         actionPoints: { spent: 1 },
@@ -846,7 +846,7 @@ describe("MissionManager", () => {
 
             missionManager.recordAction({
                 action: moveAction,
-                results: [
+                squaddieChanges: [
                     {
                         battleSquaddieId: player2SquaddieId,
                         actionPoints: { spent: 3 },
@@ -880,7 +880,7 @@ describe("MissionManager", () => {
             const moveAction = squaddieActionManager.get("move")
             missionManager.recordAction({
                 action: moveAction,
-                results: [
+                squaddieChanges: [
                     {
                         battleSquaddieId: player1SquaddieId,
                         actionPoints: { spent: 1 },

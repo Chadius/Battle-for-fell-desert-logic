@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest"
 import { SquaddieActionResultCalculator } from "./squaddieActionResultCalculator.js"
-import type { SquaddieActionResult } from "./squaddieActionResult.js"
+import type { SquaddieChange } from "./squaddieChange.js"
 import {
     type SquaddieCondition,
     SquaddieConditionDecaysAt,
@@ -13,7 +13,7 @@ import {
     CoordinateMovePathMoveType,
     CoordinateMovePathService,
 } from "../../../coordinateMap/path/path.js"
-import { ApplyResultService } from "../../apply/applyResultService.js"
+import { ApplySquaddieChangeService } from "../../apply/applySquaddieChangeService"
 import { InBattleSquaddieManager } from "../../../squaddie/inBattle/inBattleSquaddieManager.js"
 import { InBattleSquaddieCollectionService } from "../../../squaddie/inBattle/inBattleSquaddieCollection.js"
 import type { OutOfBattleSquaddieManager } from "../../../squaddie/outOfBattle/outOfBattleSquaddieManager.js"
@@ -25,10 +25,10 @@ import { CoordinateMapCollectionService } from "../../../coordinateMap/coordinat
 import { CoordinateMapService } from "../../../coordinateMap/coordinateMap.js"
 import { OutOfBattleSquaddieTestSetup } from "../../../testUtils/outOfBattleSquaddieTestSetup.js"
 
-describe("Reversing SquaddieActionResults", () => {
+describe("Reversing SquaddieChanges", () => {
     describe("validation", () => {
         it("throws error if result has both damage and healing", () => {
-            const result: SquaddieActionResult = {
+            const squaddieChange: SquaddieChange = {
                 battleSquaddieId: {
                     inBattleSquaddieId: 1,
                     outOfBattleSquaddieId: "squaddie-1",
@@ -47,14 +47,14 @@ describe("Reversing SquaddieActionResults", () => {
             }
 
             expect(() =>
-                SquaddieActionResultCalculator.reverseResult(result)
+                SquaddieActionResultCalculator.reverseResult(squaddieChange)
             ).toThrow(
                 "[SquaddieActionResultCalculator.reverseResult]: Result cannot have both damage and healing"
             )
         })
 
         it("throws error if result has multiple condition effects", () => {
-            const result: SquaddieActionResult = {
+            const squaddieChange: SquaddieChange = {
                 battleSquaddieId: {
                     inBattleSquaddieId: 1,
                     outOfBattleSquaddieId: "squaddie-1",
@@ -80,14 +80,14 @@ describe("Reversing SquaddieActionResults", () => {
             }
 
             expect(() =>
-                SquaddieActionResultCalculator.reverseResult(result)
+                SquaddieActionResultCalculator.reverseResult(squaddieChange)
             ).toThrow(
                 "[SquaddieActionResultCalculator.reverseResult]: Result cannot have multiple condition effects"
             )
         })
 
         it("throws error if conditionsAdded contains both hindering and helpful conditions", () => {
-            const result: SquaddieActionResult = {
+            const squaddieChange: SquaddieChange = {
                 battleSquaddieId: {
                     inBattleSquaddieId: 1,
                     outOfBattleSquaddieId: "squaddie-1",
@@ -115,7 +115,7 @@ describe("Reversing SquaddieActionResults", () => {
             }
 
             expect(() =>
-                SquaddieActionResultCalculator.reverseResult(result)
+                SquaddieActionResultCalculator.reverseResult(squaddieChange)
             ).toThrow(
                 "[SquaddieActionResultCalculator.reverseResult]: conditionsAdded cannot contain both hindering and helpful conditions"
             )
@@ -124,7 +124,7 @@ describe("Reversing SquaddieActionResults", () => {
 
     describe("action points", () => {
         it("reverses spent action points to restoration", () => {
-            const result: SquaddieActionResult = {
+            const squaddieChange: SquaddieChange = {
                 battleSquaddieId: {
                     inBattleSquaddieId: 1,
                     outOfBattleSquaddieId: "squaddie-1",
@@ -135,7 +135,7 @@ describe("Reversing SquaddieActionResults", () => {
             }
 
             const reversed =
-                SquaddieActionResultCalculator.reverseResult(result)
+                SquaddieActionResultCalculator.reverseResult(squaddieChange)
 
             expect(reversed.actionPoints).toEqual({
                 spent: 0,
@@ -147,7 +147,7 @@ describe("Reversing SquaddieActionResults", () => {
         })
 
         it("reverses restored action points to spending", () => {
-            const result: SquaddieActionResult = {
+            const squaddieChange: SquaddieChange = {
                 battleSquaddieId: {
                     inBattleSquaddieId: 1,
                     outOfBattleSquaddieId: "squaddie-1",
@@ -162,7 +162,7 @@ describe("Reversing SquaddieActionResults", () => {
             }
 
             const reversed =
-                SquaddieActionResultCalculator.reverseResult(result)
+                SquaddieActionResultCalculator.reverseResult(squaddieChange)
 
             expect(reversed.actionPoints).toEqual({
                 spent: 3,
@@ -171,7 +171,7 @@ describe("Reversing SquaddieActionResults", () => {
         })
 
         it("handles both spent and restored action points", () => {
-            const result: SquaddieActionResult = {
+            const squaddieChange: SquaddieChange = {
                 battleSquaddieId: {
                     inBattleSquaddieId: 1,
                     outOfBattleSquaddieId: "squaddie-1",
@@ -186,7 +186,7 @@ describe("Reversing SquaddieActionResults", () => {
             }
 
             const reversed =
-                SquaddieActionResultCalculator.reverseResult(result)
+                SquaddieActionResultCalculator.reverseResult(squaddieChange)
 
             expect(reversed.actionPoints).toEqual({
                 spent: 2,
@@ -200,7 +200,7 @@ describe("Reversing SquaddieActionResults", () => {
 
     describe("damage and healing", () => {
         it("reverses damage to healing", () => {
-            const result: SquaddieActionResult = {
+            const squaddieChange: SquaddieChange = {
                 battleSquaddieId: {
                     inBattleSquaddieId: 1,
                     outOfBattleSquaddieId: "squaddie-1",
@@ -215,7 +215,7 @@ describe("Reversing SquaddieActionResults", () => {
             }
 
             const reversed =
-                SquaddieActionResultCalculator.reverseResult(result)
+                SquaddieActionResultCalculator.reverseResult(squaddieChange)
 
             expect(reversed.healing).toEqual({
                 net: 5,
@@ -225,7 +225,7 @@ describe("Reversing SquaddieActionResults", () => {
         })
 
         it("reverses healing to damage", () => {
-            const result: SquaddieActionResult = {
+            const squaddieChange: SquaddieChange = {
                 battleSquaddieId: {
                     inBattleSquaddieId: 1,
                     outOfBattleSquaddieId: "squaddie-1",
@@ -237,7 +237,7 @@ describe("Reversing SquaddieActionResults", () => {
             }
 
             const reversed =
-                SquaddieActionResultCalculator.reverseResult(result)
+                SquaddieActionResultCalculator.reverseResult(squaddieChange)
 
             expect(reversed.damage).toEqual({
                 net: 4,
@@ -252,7 +252,7 @@ describe("Reversing SquaddieActionResults", () => {
 
     describe("conditions", () => {
         it("reverses hindering conditionsAdded to treat", () => {
-            const result: SquaddieActionResult = {
+            const squaddieChange: SquaddieChange = {
                 battleSquaddieId: {
                     inBattleSquaddieId: 1,
                     outOfBattleSquaddieId: "squaddie-1",
@@ -271,7 +271,7 @@ describe("Reversing SquaddieActionResults", () => {
             }
 
             const reversed =
-                SquaddieActionResultCalculator.reverseResult(result)
+                SquaddieActionResultCalculator.reverseResult(squaddieChange)
 
             expect(reversed.treat).toEqual({
                 conditionTypes: {
@@ -285,7 +285,7 @@ describe("Reversing SquaddieActionResults", () => {
         })
 
         it("reverses helpful conditionsAdded to dispel", () => {
-            const result: SquaddieActionResult = {
+            const squaddieChange: SquaddieChange = {
                 battleSquaddieId: {
                     inBattleSquaddieId: 1,
                     outOfBattleSquaddieId: "squaddie-1",
@@ -313,7 +313,7 @@ describe("Reversing SquaddieActionResults", () => {
             }
 
             const reversed =
-                SquaddieActionResultCalculator.reverseResult(result)
+                SquaddieActionResultCalculator.reverseResult(squaddieChange)
 
             expect(reversed.dispel?.conditionTypes.types).toContain(
                 SquaddieConditionType.ARMOR
@@ -344,7 +344,7 @@ describe("Reversing SquaddieActionResults", () => {
                 }),
             ])
 
-            const result: SquaddieActionResult = {
+            const squaddieChange: SquaddieChange = {
                 battleSquaddieId: {
                     inBattleSquaddieId: 1,
                     outOfBattleSquaddieId: "squaddie-1",
@@ -360,7 +360,7 @@ describe("Reversing SquaddieActionResults", () => {
             }
 
             const reversed =
-                SquaddieActionResultCalculator.reverseResult(result)
+                SquaddieActionResultCalculator.reverseResult(squaddieChange)
 
             expect(reversed.conditionsAdded).toHaveLength(1)
             expect(reversed.conditionsAdded?.[0]).toMatchObject({
@@ -393,7 +393,7 @@ describe("Reversing SquaddieActionResults", () => {
                 }),
             ])
 
-            const result: SquaddieActionResult = {
+            const squaddieChange: SquaddieChange = {
                 battleSquaddieId: {
                     inBattleSquaddieId: 1,
                     outOfBattleSquaddieId: "squaddie-1",
@@ -409,7 +409,7 @@ describe("Reversing SquaddieActionResults", () => {
             }
 
             const reversed =
-                SquaddieActionResultCalculator.reverseResult(result)
+                SquaddieActionResultCalculator.reverseResult(squaddieChange)
 
             expect(reversed.conditionsAdded).toHaveLength(1)
             expect(reversed.conditionsAdded?.[0]).toMatchObject({
@@ -462,7 +462,7 @@ describe("Reversing SquaddieActionResults", () => {
                 }),
             ])
 
-            const result: SquaddieActionResult = {
+            const squaddieChange: SquaddieChange = {
                 battleSquaddieId: {
                     inBattleSquaddieId: 1,
                     outOfBattleSquaddieId: "squaddie-1",
@@ -481,7 +481,7 @@ describe("Reversing SquaddieActionResults", () => {
             }
 
             const reversed =
-                SquaddieActionResultCalculator.reverseResult(result)
+                SquaddieActionResultCalculator.reverseResult(squaddieChange)
 
             expect(reversed.conditionsAdded).toHaveLength(3)
             expect(reversed.conditionsAdded).toContainEqual(
@@ -542,7 +542,7 @@ describe("Reversing SquaddieActionResults", () => {
                 ],
             })
 
-            const result: SquaddieActionResult = {
+            const squaddieChange: SquaddieChange = {
                 battleSquaddieId: {
                     inBattleSquaddieId: 1,
                     outOfBattleSquaddieId: "squaddie-1",
@@ -553,7 +553,7 @@ describe("Reversing SquaddieActionResults", () => {
             }
 
             const reversed =
-                SquaddieActionResultCalculator.reverseResult(result)
+                SquaddieActionResultCalculator.reverseResult(squaddieChange)
 
             const reversedPath = reversed.movement?.expectedPath
             expect(reversedPath).toBeDefined()
@@ -601,7 +601,7 @@ describe("Reversing SquaddieActionResults", () => {
                 ],
             })
 
-            const result: SquaddieActionResult = {
+            const squaddieChange: SquaddieChange = {
                 battleSquaddieId: {
                     inBattleSquaddieId: 1,
                     outOfBattleSquaddieId: "squaddie-1",
@@ -612,7 +612,7 @@ describe("Reversing SquaddieActionResults", () => {
             }
 
             const reversed =
-                SquaddieActionResultCalculator.reverseResult(result)
+                SquaddieActionResultCalculator.reverseResult(squaddieChange)
 
             const reversedPath = reversed.movement?.expectedPath
             expect(reversedPath).toBeDefined()
@@ -634,7 +634,7 @@ describe("Reversing SquaddieActionResults", () => {
 
     describe("combined effects", () => {
         it("reverses result with damage and action points", () => {
-            const result: SquaddieActionResult = {
+            const squaddieChange: SquaddieChange = {
                 battleSquaddieId: {
                     inBattleSquaddieId: 1,
                     outOfBattleSquaddieId: "squaddie-1",
@@ -652,7 +652,7 @@ describe("Reversing SquaddieActionResults", () => {
             }
 
             const reversed =
-                SquaddieActionResultCalculator.reverseResult(result)
+                SquaddieActionResultCalculator.reverseResult(squaddieChange)
 
             expect(reversed.healing).toEqual({
                 net: 3,
@@ -668,7 +668,7 @@ describe("Reversing SquaddieActionResults", () => {
         })
 
         it("reverses result with healing and helpful conditions", () => {
-            const result: SquaddieActionResult = {
+            const squaddieChange: SquaddieChange = {
                 battleSquaddieId: {
                     inBattleSquaddieId: 1,
                     outOfBattleSquaddieId: "squaddie-1",
@@ -691,7 +691,7 @@ describe("Reversing SquaddieActionResults", () => {
             }
 
             const reversed =
-                SquaddieActionResultCalculator.reverseResult(result)
+                SquaddieActionResultCalculator.reverseResult(squaddieChange)
 
             expect(reversed.damage).toEqual({
                 net: 5,
@@ -723,7 +723,7 @@ describe("Reversing SquaddieActionResults", () => {
                 ],
             })
 
-            const result: SquaddieActionResult = {
+            const squaddieChange: SquaddieChange = {
                 battleSquaddieId: {
                     inBattleSquaddieId: 1,
                     outOfBattleSquaddieId: "squaddie-1",
@@ -755,7 +755,7 @@ describe("Reversing SquaddieActionResults", () => {
             }
 
             const reversed =
-                SquaddieActionResultCalculator.reverseResult(result)
+                SquaddieActionResultCalculator.reverseResult(squaddieChange)
 
             expect(reversed.healing).toBeDefined()
             expect(reversed.actionPoints?.restore).toBeDefined()
@@ -781,7 +781,7 @@ describe("Reversing SquaddieActionResults", () => {
 
     describe("idempotence", () => {
         it("reversing a reversed result returns equivalent to original", () => {
-            const original: SquaddieActionResult = {
+            const original: SquaddieChange = {
                 battleSquaddieId: {
                     inBattleSquaddieId: 1,
                     outOfBattleSquaddieId: "squaddie-1",
@@ -892,16 +892,16 @@ describe("Reversing SquaddieActionResults", () => {
                     outOfBattleSquaddieId,
                 })
 
-            const result: SquaddieActionResult = {
+            const squaddieChange: SquaddieChange = {
                 battleSquaddieId: { inBattleSquaddieId, outOfBattleSquaddieId },
                 actionPoints: {
                     spent: 2,
                 },
             }
 
-            ApplyResultService.applyResultsToSquaddies({
+            ApplySquaddieChangeService.applyChangesToSquaddies({
                 inBattleSquaddieManager,
-                results: [result],
+                squaddieChanges: [squaddieChange],
             })
 
             const afterApply = inBattleSquaddieManager.getActionPoints({
@@ -911,10 +911,10 @@ describe("Reversing SquaddieActionResults", () => {
             expect(afterApply.current).toBe(originalActionPoints.current - 2)
 
             const reversed =
-                SquaddieActionResultCalculator.reverseResult(result)
-            ApplyResultService.applyResultsToSquaddies({
+                SquaddieActionResultCalculator.reverseResult(squaddieChange)
+            ApplySquaddieChangeService.applyChangesToSquaddies({
                 inBattleSquaddieManager,
-                results: [reversed],
+                squaddieChanges: [reversed],
             })
 
             const finalActionPoints = inBattleSquaddieManager.getActionPoints({
@@ -930,7 +930,7 @@ describe("Reversing SquaddieActionResults", () => {
                 outOfBattleSquaddieId,
             }).current
 
-            const result: SquaddieActionResult = {
+            const squaddieChange: SquaddieChange = {
                 battleSquaddieId: { inBattleSquaddieId, outOfBattleSquaddieId },
                 damage: {
                     net: 3,
@@ -941,9 +941,9 @@ describe("Reversing SquaddieActionResults", () => {
                 },
             }
 
-            ApplyResultService.applyResultsToSquaddies({
+            ApplySquaddieChangeService.applyChangesToSquaddies({
                 inBattleSquaddieManager,
-                results: [result],
+                squaddieChanges: [squaddieChange],
             })
 
             const afterApply = inBattleSquaddieManager.getHitPoints({
@@ -953,10 +953,10 @@ describe("Reversing SquaddieActionResults", () => {
             expect(afterApply).toBe(originalHealth - 3)
 
             const reversed =
-                SquaddieActionResultCalculator.reverseResult(result)
-            ApplyResultService.applyResultsToSquaddies({
+                SquaddieActionResultCalculator.reverseResult(squaddieChange)
+            ApplySquaddieChangeService.applyChangesToSquaddies({
                 inBattleSquaddieManager,
-                results: [reversed],
+                squaddieChanges: [reversed],
             })
 
             const finalHealth = inBattleSquaddieManager.getHitPoints({
@@ -973,7 +973,7 @@ describe("Reversing SquaddieActionResults", () => {
                     outOfBattleSquaddieId,
                 }) || []
 
-            const result: SquaddieActionResult = {
+            const squaddieChange: SquaddieChange = {
                 battleSquaddieId: { inBattleSquaddieId, outOfBattleSquaddieId },
                 conditionsAdded: [
                     SquaddieConditionService.new({
@@ -988,9 +988,9 @@ describe("Reversing SquaddieActionResults", () => {
                 ],
             }
 
-            ApplyResultService.applyResultsToSquaddies({
+            ApplySquaddieChangeService.applyChangesToSquaddies({
                 inBattleSquaddieManager,
-                results: [result],
+                squaddieChanges: [squaddieChange],
             })
 
             const afterApply =
@@ -1001,10 +1001,10 @@ describe("Reversing SquaddieActionResults", () => {
             expect(afterApply.size).toBe(originalConditions.size + 1)
 
             const reversed =
-                SquaddieActionResultCalculator.reverseResult(result)
-            ApplyResultService.applyResultsToSquaddies({
+                SquaddieActionResultCalculator.reverseResult(squaddieChange)
+            ApplySquaddieChangeService.applyChangesToSquaddies({
                 inBattleSquaddieManager,
-                results: [reversed],
+                squaddieChanges: [reversed],
             })
 
             const finalConditions =
@@ -1041,16 +1041,16 @@ describe("Reversing SquaddieActionResults", () => {
                 ],
             })
 
-            const result: SquaddieActionResult = {
+            const squaddieChange: SquaddieChange = {
                 battleSquaddieId: { inBattleSquaddieId, outOfBattleSquaddieId },
                 movement: {
                     expectedPath: movementPath,
                 },
             }
 
-            ApplyResultService.applyResultsToSquaddies({
+            ApplySquaddieChangeService.applyChangesToSquaddies({
                 inBattleSquaddieManager,
-                results: [result],
+                squaddieChanges: [squaddieChange],
                 map: {
                     mapId: "test-map",
                     manager: mapManager,
@@ -1068,10 +1068,10 @@ describe("Reversing SquaddieActionResults", () => {
             expect(afterApply!.col).toBe(7)
 
             const reversed =
-                SquaddieActionResultCalculator.reverseResult(result)
-            ApplyResultService.applyResultsToSquaddies({
+                SquaddieActionResultCalculator.reverseResult(squaddieChange)
+            ApplySquaddieChangeService.applyChangesToSquaddies({
                 inBattleSquaddieManager,
-                results: [reversed],
+                squaddieChanges: [reversed],
                 map: {
                     mapId: "test-map",
                     manager: mapManager,
@@ -1129,7 +1129,7 @@ describe("Reversing SquaddieActionResults", () => {
                 ],
             })
 
-            const result: SquaddieActionResult = {
+            const squaddieChange: SquaddieChange = {
                 battleSquaddieId: { inBattleSquaddieId, outOfBattleSquaddieId },
                 damage: {
                     net: 3,
@@ -1157,9 +1157,9 @@ describe("Reversing SquaddieActionResults", () => {
                 },
             }
 
-            ApplyResultService.applyResultsToSquaddies({
+            ApplySquaddieChangeService.applyChangesToSquaddies({
                 inBattleSquaddieManager,
-                results: [result],
+                squaddieChanges: [squaddieChange],
                 map: {
                     mapId: "test-map",
                     manager: mapManager,
@@ -1193,11 +1193,11 @@ describe("Reversing SquaddieActionResults", () => {
             expect(afterApplyPosition!.row).not.toBe(originalPosition!.row)
 
             const reversed =
-                SquaddieActionResultCalculator.reverseResult(result)
+                SquaddieActionResultCalculator.reverseResult(squaddieChange)
 
-            ApplyResultService.applyResultsToSquaddies({
+            ApplySquaddieChangeService.applyChangesToSquaddies({
                 inBattleSquaddieManager,
-                results: [reversed],
+                squaddieChanges: [reversed],
                 map: {
                     mapId: "test-map",
                     manager: mapManager,

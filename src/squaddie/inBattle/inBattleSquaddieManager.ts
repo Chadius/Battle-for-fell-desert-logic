@@ -21,7 +21,7 @@ import {
 } from "../../proficiency/proficiencyLevel.js"
 import type { SquaddieItemManager } from "../../squaddieItem/squaddieItemManager.js"
 import type { SquaddieItem } from "../../squaddieItem/squaddieItem.js"
-import type { DamageResult } from "../../squaddieAction/calculate/result/squaddieActionResult.js"
+import type { DamageResult } from "../../squaddieAction/calculate/result/squaddieChange.js"
 import {
     SquaddieAffiliation,
     type TSquaddieAffiliation,

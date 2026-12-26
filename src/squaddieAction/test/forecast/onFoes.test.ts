@@ -829,13 +829,13 @@ describe("SquaddieActionForecastCalculator - Actions on Foes", () => {
             const successResult = results.find(
                 (r) => r.degreeOfSuccess === DegreeOfSuccess.SUCCESS
             )
-            const targetActionResult =
-                successResult?.squaddieActionResults.find((r) =>
+            const targetActionResult = successResult?.squaddieChanges.find(
+                (r) =>
                     BattleSquaddieIdService.isSameSquaddie(
                         r.battleSquaddieId,
                         targetId
                     )
-                )
+            )
             expect(targetActionResult?.damage).toEqual(
                 expect.objectContaining({ net: 1, absorbed: 1 })
             )
@@ -872,13 +872,13 @@ describe("SquaddieActionForecastCalculator - Actions on Foes", () => {
             const successResult = results.find(
                 (r) => r.degreeOfSuccess === DegreeOfSuccess.SUCCESS
             )
-            const targetActionResult =
-                successResult?.squaddieActionResults.find((r) =>
+            const targetActionResult = successResult?.squaddieChanges.find(
+                (r) =>
                     BattleSquaddieIdService.isSameSquaddie(
                         r.battleSquaddieId,
                         targetId
                     )
-                )
+            )
             expect(targetActionResult?.damage).toEqual(
                 expect.objectContaining({ net: 0, absorbed: 2 })
             )
@@ -984,13 +984,13 @@ describe("SquaddieActionForecastCalculator - Actions on Foes", () => {
             const successResult = results.find(
                 (r) => r.degreeOfSuccess === DegreeOfSuccess.SUCCESS
             )
-            const targetActionResult =
-                successResult?.squaddieActionResults.find((r) =>
+            const targetActionResult = successResult?.squaddieChanges.find(
+                (r) =>
                     BattleSquaddieIdService.isSameSquaddie(
                         r.battleSquaddieId,
                         targetId
                     )
-                )
+            )
             expect(targetActionResult?.damage).toEqual(
                 expect.objectContaining({ net: 1, absorbed: 3 })
             )
@@ -1036,13 +1036,13 @@ describe("SquaddieActionForecastCalculator - Actions on Foes", () => {
             const successResult = results.find(
                 (r) => r.degreeOfSuccess === DegreeOfSuccess.SUCCESS
             )
-            const targetActionResult =
-                successResult?.squaddieActionResults.find((r) =>
+            const targetActionResult = successResult?.squaddieChanges.find(
+                (r) =>
                     BattleSquaddieIdService.isSameSquaddie(
                         r.battleSquaddieId,
                         targetId
                     )
-                )
+            )
             expect(targetActionResult?.damage).toEqual(
                 expect.objectContaining({ net: 0, absorbed: 4 })
             )

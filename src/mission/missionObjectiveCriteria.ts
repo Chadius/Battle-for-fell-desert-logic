@@ -8,8 +8,8 @@ import {
     battleSquaddieIdSchema,
 } from "../squaddie/inBattle/battleSquaddieId.js"
 import { SquaddieConditionService } from "../proficiency/squaddieCondition.js"
-import type { SquaddieActionResult } from "../squaddieAction/calculate/result/squaddieActionResult.js"
-import type { ActionResult } from "./actionResult.js"
+import type { SquaddieChange } from "../squaddieAction/calculate/result/squaddieChange.js"
+import type { ResolvedAction } from "./resolvedAction.js"
 import {
     type MissionTurn,
     MissionTurnService,
@@ -107,7 +107,7 @@ export type SerializedMissionObjectiveCriteria = z.infer<
 >
 
 export interface MissionObjectiveCriteriaContext {
-    actionResult?: ActionResult
+    resolvedAction?: ResolvedAction
     missionTurn?: MissionTurn
     army?: Army
 }
@@ -372,12 +372,12 @@ export const MissionObjectiveCriteriaService = {
             case MissionObjectiveCriteriaType.SPECIFIC_SQUADDIES_INJURED:
                 return isSpecificSquaddiesInjuredSatisfied(
                     criteria,
-                    context?.actionResult
+                    context?.resolvedAction
                 )
             case MissionObjectiveCriteriaType.SPECIFIC_SQUADDIES_DEFEATED:
                 return isSpecificSquaddiesDefeatedSatisfied(
                     criteria,
-                    context?.actionResult
+                    context?.resolvedAction
                 )
             case MissionObjectiveCriteriaType.PHASE_REACHED:
                 return isPhaseReachedSatisfied(criteria, context?.missionTurn)
@@ -513,14 +513,16 @@ const isAllSquaddiesDefeatedSatisfied = (
     )
 }
 
-const squaddieWasInjuredByResult = (result: SquaddieActionResult): boolean => {
+const squaddieWasInjuredByChange = (
+    squaddieChange: SquaddieChange
+): boolean => {
     const tookHPDamage =
-        result.damage != undefined &&
-        result.damage.net > 0 &&
-        !result.damage.willKo
+        squaddieChange.damage != undefined &&
+        squaddieChange.damage.net > 0 &&
+        !squaddieChange.damage.willKo
 
-    const receivedHurtfulCondition = result.conditionsAdded?.some((condition) =>
-        SquaddieConditionService.isHindering(condition)
+    const receivedHurtfulCondition = squaddieChange.conditionsAdded?.some(
+        (condition) => SquaddieConditionService.isHindering(condition)
     )
 
     return tookHPDamage || (receivedHurtfulCondition ?? false)
@@ -531,47 +533,52 @@ const anyTargetResultSatisfiesCriteria = (
         battleSquaddieIds?: Set<string>
         outOfBattleSquaddieIds?: Set<string>
     },
-    actionResult: ActionResult | undefined,
-    predicate: (result: SquaddieActionResult) => boolean
+    resolvedAction: ResolvedAction | undefined,
+    predicate: (squaddieChange: SquaddieChange) => boolean
 ): boolean => {
-    if (actionResult == undefined) return false
-    const actorSquaddieKey = actionResult.actorSquaddieKey
-    for (const targetResult of Object.values(actionResult.targetResults)) {
-        for (const result of targetResult.squaddieActionResults) {
+    if (resolvedAction == undefined) return false
+    const actorSquaddieKey = resolvedAction.actorSquaddieKey
+    for (const targetResult of Object.values(resolvedAction.targetResults)) {
+        for (const squaddieChange of targetResult.squaddieChanges) {
             const squaddieKey = SquaddieIdConverterService.squaddieIdToKey(
-                result.battleSquaddieId
+                squaddieChange.battleSquaddieId
             )
             if (squaddieKey === actorSquaddieKey) continue
-            if (!squaddieMatchesIdSelection(result.battleSquaddieId, criteria))
+            if (
+                !squaddieMatchesIdSelection(
+                    squaddieChange.battleSquaddieId,
+                    criteria
+                )
+            )
                 continue
-            if (predicate(result)) return true
+            if (predicate(squaddieChange)) return true
         }
     }
     return false
 }
 
-const squaddieWasKOedByResult = (result: SquaddieActionResult): boolean => {
-    return result.damage?.willKo === true
+const squaddieWasKOedByChange = (squaddieChange: SquaddieChange): boolean => {
+    return squaddieChange.damage?.willKo === true
 }
 
 const isSpecificSquaddiesInjuredSatisfied = (
     criteria: SpecificSquaddiesInjuredCriteria,
-    actionResult?: ActionResult
+    resolvedAction?: ResolvedAction
 ): boolean =>
     anyTargetResultSatisfiesCriteria(
         criteria,
-        actionResult,
-        squaddieWasInjuredByResult
+        resolvedAction,
+        squaddieWasInjuredByChange
     )
 
 const isSpecificSquaddiesDefeatedSatisfied = (
     criteria: SpecificSquaddiesDefeatedCriteria,
-    actionResult?: ActionResult
+    resolvedAction?: ResolvedAction
 ): boolean =>
     anyTargetResultSatisfiesCriteria(
         criteria,
-        actionResult,
-        squaddieWasKOedByResult
+        resolvedAction,
+        squaddieWasKOedByChange
     )
 
 const isPhaseReachedSatisfied = (

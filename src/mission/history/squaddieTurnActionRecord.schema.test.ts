@@ -9,7 +9,7 @@ describe("squaddieTurnActionRecordSchema", () => {
         outOfBattleSquaddieId: string
     ): SerializedSquaddieTurnActionRecord => ({
         action: { id: "action" },
-        results: [
+        squaddieChanges: [
             {
                 battleSquaddieId: {
                     inBattleSquaddieId: 0,
@@ -45,7 +45,7 @@ describe("squaddieTurnActionRecordSchema", () => {
         it("rejects the record", () => {
             const recordInOldResultShape = {
                 ...serializedRecordWithActor("soldier"),
-                results: [
+                squaddieChanges: [
                     {
                         inBattleSquaddieId: 0,
                         outOfBattleSquaddieId: "soldier",

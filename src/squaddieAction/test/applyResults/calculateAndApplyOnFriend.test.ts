@@ -29,8 +29,8 @@ import {
     SquaddieConditionSource,
     SquaddieConditionType,
 } from "../../../proficiency/squaddieCondition.js"
-import { ApplyResultService } from "../../apply/applyResultService.js"
-import type { SquaddieActionResult } from "../../calculate/result/squaddieActionResult.js"
+import { ApplySquaddieChangeService } from "../../apply/applySquaddieChangeService"
+import type { SquaddieChange } from "../../calculate/result/squaddieChange.js"
 import { SquaddieActionResultCalculator } from "../../calculate/result/squaddieActionResultCalculator.js"
 import { SquaddieAffiliation } from "../../../affiliation/affiliation.js"
 import { OutOfBattleSquaddieTestSetup } from "../../../testUtils/outOfBattleSquaddieTestSetup.js"
@@ -55,7 +55,7 @@ describe("Squaddie Actions on a friend", () => {
     let inBattleSquaddieManager: InBattleSquaddieManager
     let inBattleSquaddieCollection: InBattleSquaddieCollection
 
-    const calculateHealingTargetResults = (): SquaddieActionResult[] => {
+    const calculateHealingTargetResults = (): SquaddieChange[] => {
         return SquaddieActionResultCalculator.calculateResult({
             degreeOfSuccess: DegreeOfSuccess.SUCCESS,
             managers: {
@@ -265,9 +265,9 @@ describe("Squaddie Actions on a friend", () => {
             },
         })
 
-        ApplyResultService.applyResultsToSquaddies({
+        ApplySquaddieChangeService.applyChangesToSquaddies({
             inBattleSquaddieManager,
-            results: calculateHealingTargetResults(),
+            squaddieChanges: calculateHealingTargetResults(),
         })
 
         expect(
@@ -322,9 +322,9 @@ describe("Squaddie Actions on a friend", () => {
                     source: SquaddieConditionSource.PHYSICAL,
                 })
             )
-            ApplyResultService.applyResultsToSquaddies({
+            ApplySquaddieChangeService.applyChangesToSquaddies({
                 inBattleSquaddieManager,
-                results: initialMagicalBarrierResult,
+                squaddieChanges: initialMagicalBarrierResult,
             })
 
             const reapplyMagicalBarrierResult =
@@ -474,9 +474,9 @@ describe("Squaddie Actions on a friend", () => {
             }),
         ])
 
-        ApplyResultService.applyResultsToSquaddies({
+        ApplySquaddieChangeService.applyChangesToSquaddies({
             inBattleSquaddieManager,
-            results,
+            squaddieChanges: results,
         })
 
         const conditions = inBattleSquaddieManager.getSquaddieConditions({

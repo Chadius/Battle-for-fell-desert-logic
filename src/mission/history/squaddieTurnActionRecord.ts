@@ -2,11 +2,11 @@ import { z } from "zod"
 import type { EnumLike } from "../../enum.js"
 import type { SquaddieAction } from "../../squaddieAction/squaddieAction.js"
 import {
-    type SerializedSquaddieActionResult,
-    type SquaddieActionResult,
-    squaddieActionResultSchema,
-    SquaddieActionResultService,
-} from "../../squaddieAction/calculate/result/squaddieActionResult.js"
+    type SerializedSquaddieChange,
+    type SquaddieChange,
+    squaddieChangeSchema,
+    SquaddieChangeService,
+} from "../../squaddieAction/calculate/result/squaddieChange.js"
 import {
     SquaddieAffiliation,
     SquaddieAffiliationService,
@@ -16,8 +16,8 @@ import { DegreeOfSuccess } from "../../degreesOfSuccess/degreeOfSuccess.js"
 import { SquaddieIdConverterService } from "../../squaddie/idConverterService.js"
 import {
     type BattleSquaddieId,
-    BattleSquaddieIdService,
     battleSquaddieIdSchema,
+    BattleSquaddieIdService,
 } from "../../squaddie/inBattle/battleSquaddieId.js"
 import {
     type MissionStatistics,
@@ -28,7 +28,7 @@ export interface SquaddieTurnActionRecord {
     action: {
         id: string
     }
-    results: SquaddieActionResult[]
+    squaddieChanges: SquaddieChange[]
     actor?: BattleSquaddieId
     sequenceNumber?: number
     missionStatisticsChange?: MissionStatistics
@@ -36,14 +36,14 @@ export interface SquaddieTurnActionRecord {
 
 export type SerializedSquaddieTurnActionRecord = Omit<
     SquaddieTurnActionRecord,
-    "results"
+    "squaddieChanges"
 > & {
-    results: SerializedSquaddieActionResult[]
+    squaddieChanges: SerializedSquaddieChange[]
 }
 
 export const squaddieTurnActionRecordSchema = z.object({
     action: z.object({ id: z.string() }),
-    results: z.array(squaddieActionResultSchema),
+    squaddieChanges: z.array(squaddieChangeSchema),
     actor: battleSquaddieIdSchema.optional(),
     sequenceNumber: z.number().optional(),
     missionStatisticsChange: missionStatisticsSchema.optional(),
@@ -89,31 +89,31 @@ export interface UndoBlockedReasonForActionInput {
 export const SquaddieTurnActionRecordService = {
     new: ({
         action,
-        results,
+        squaddieChanges,
         actor,
         sequenceNumber,
         missionStatisticsChange,
     }: {
         action: SquaddieAction
-        results: SquaddieActionResult[]
+        squaddieChanges: SquaddieChange[]
         actor?: BattleSquaddieId
         sequenceNumber?: number
         missionStatisticsChange?: MissionStatistics
     }): SquaddieTurnActionRecord => {
         throwIfActionDataIsInvalid(action, "new")
 
-        if (!results || results.length === 0) {
+        if (!squaddieChanges || squaddieChanges.length === 0) {
             throw new Error(
-                "[SquaddieTurnActionRecordService.new]: results must have at least one entry"
+                "[SquaddieTurnActionRecordService.new]: SquaddieChanges must have at least one entry"
             )
         }
 
-        results.forEach((result) => {
+        squaddieChanges.forEach((result) => {
             throwIfResultIsInvalid(result, "new")
         })
         return newSquaddieTurnActionRecordService(
             action,
-            results.map((r) => SquaddieActionResultService.clone(r)),
+            squaddieChanges.map((r) => SquaddieChangeService.clone(r)),
             actor,
             sequenceNumber,
             missionStatisticsChange
@@ -123,7 +123,7 @@ export const SquaddieTurnActionRecordService = {
     clone: (original: SquaddieTurnActionRecord): SquaddieTurnActionRecord => {
         return newSquaddieTurnActionRecordService(
             original.action,
-            original.results,
+            original.squaddieChanges,
             original.actor,
             original.sequenceNumber,
             original.missionStatisticsChange
@@ -132,27 +132,27 @@ export const SquaddieTurnActionRecordService = {
 
     createFromJSON: (data: {
         action: { id: string }
-        results: SerializedSquaddieActionResult[]
+        squaddieChanges: SerializedSquaddieChange[]
         actor?: BattleSquaddieId
         sequenceNumber?: number
         missionStatisticsChange?: MissionStatistics
     }): SquaddieTurnActionRecord => {
         throwIfActionDataIsInvalid(data.action, "createFromJSON")
 
-        if (!data.results || data.results.length === 0) {
+        if (!data.squaddieChanges || data.squaddieChanges.length === 0) {
             throw new Error(
-                "[SquaddieTurnActionRecordService.createFromJSON]: results must have at least one entry"
+                "[SquaddieTurnActionRecordService.createFromJSON]: squaddieChanges must have at least one entry"
             )
         }
 
-        data.results.forEach((result) => {
+        data.squaddieChanges.forEach((result) => {
             throwIfResultIsInvalid(result, "createFromJSON")
         })
 
         return {
             action: { ...data.action },
-            results: data.results.map((result) =>
-                SquaddieActionResultService.deserialize(result)
+            squaddieChanges: data.squaddieChanges.map((result) =>
+                SquaddieChangeService.deserialize(result)
             ),
             actor: data.actor ? { ...data.actor } : undefined,
             sequenceNumber: data.sequenceNumber,
@@ -167,10 +167,10 @@ export const SquaddieTurnActionRecordService = {
         return entry.action.id
     },
 
-    getResults: (entry: SquaddieTurnActionRecord): SquaddieActionResult[] => {
+    getResults: (entry: SquaddieTurnActionRecord): SquaddieChange[] => {
         throwIfEntryIsUndefined(entry, "getResults")
-        return entry.results.map((result) =>
-            SquaddieActionResultService.clone(result)
+        return entry.squaddieChanges.map((result) =>
+            SquaddieChangeService.clone(result)
         )
     },
 
@@ -179,8 +179,8 @@ export const SquaddieTurnActionRecordService = {
     ): SerializedSquaddieTurnActionRecord => {
         return {
             action: { ...squaddieTurnActionRecord.action },
-            results: squaddieTurnActionRecord.results.map((result) =>
-                SquaddieActionResultService.serialize(result)
+            squaddieChanges: squaddieTurnActionRecord.squaddieChanges.map(
+                (result) => SquaddieChangeService.serialize(result)
             ),
             actor: squaddieTurnActionRecord.actor
                 ? { ...squaddieTurnActionRecord.actor }
@@ -197,15 +197,15 @@ export const SquaddieTurnActionRecordService = {
         squaddieAffiliations,
         squaddieAction,
     }: UndoBlockedReasonForActionRecordInput): TSquaddieTurnActionRecordUndoBlockedReason | null => {
-        const actorResult = squaddieTurnActionRecord.results[0]
+        const actorResult = squaddieTurnActionRecord.squaddieChanges[0]
         if (actorResult == undefined)
             return SquaddieTurnActionRecordUndoBlockedReason.NO_RECORDED_RESULTS
 
         return SquaddieTurnActionRecordService.calculateUndoBlockedReasonForAction(
             {
                 actor: actorResult.battleSquaddieId,
-                targets: SquaddieActionResultService.battleSquaddieIds(
-                    squaddieTurnActionRecord.results
+                targets: SquaddieChangeService.battleSquaddieIds(
+                    squaddieTurnActionRecord.squaddieChanges
                 ),
                 squaddieAffiliations,
                 squaddieAction,
@@ -299,12 +299,12 @@ const throwIfActionDataIsInvalid = (
 }
 
 const throwIfResultIsInvalid = (
-    result: SquaddieActionResult | SerializedSquaddieActionResult,
+    squaddieChange: SquaddieChange | SerializedSquaddieChange,
     callName: string
 ) => {
     if (
-        result?.battleSquaddieId?.inBattleSquaddieId == undefined ||
-        result?.battleSquaddieId?.outOfBattleSquaddieId == undefined
+        squaddieChange?.battleSquaddieId?.inBattleSquaddieId == undefined ||
+        squaddieChange?.battleSquaddieId?.outOfBattleSquaddieId == undefined
     )
         throw new Error(
             `[SquaddieTurnActionRecordService.${callName}]: result must have a battleSquaddieId`
@@ -313,7 +313,7 @@ const throwIfResultIsInvalid = (
 
 const newSquaddieTurnActionRecordService = (
     action: { id: string },
-    results: SquaddieActionResult[],
+    results: SquaddieChange[],
     actor: BattleSquaddieId | undefined,
     sequenceNumber: number | undefined,
     missionStatisticsChange: MissionStatistics | undefined
@@ -322,7 +322,7 @@ const newSquaddieTurnActionRecordService = (
         action: {
             id: action.id,
         },
-        results: [...results],
+        squaddieChanges: [...results],
         actor: actor ? { ...actor } : undefined,
         sequenceNumber,
         missionStatisticsChange: copyMissionStatisticsChange(

@@ -138,7 +138,7 @@ describe("undoLastPlayerUndoableAction", () => {
 
         const actionRecord = SquaddieTurnActionRecordService.new({
             action: { id: "move" } as SquaddieAction,
-            results: [
+            squaddieChanges: [
                 {
                     battleSquaddieId: playerSquaddieId,
                     movement: { expectedPath: movementPath },
@@ -212,7 +212,7 @@ describe("undoLastPlayerUndoableAction", () => {
 
         const attackRecord = SquaddieTurnActionRecordService.new({
             action: { id: "attack" } as SquaddieAction,
-            results: [
+            squaddieChanges: [
                 {
                     battleSquaddieId: playerSquaddieId,
                     actionPoints: { spent: 1 },
@@ -247,7 +247,7 @@ describe("undoLastPlayerUndoableAction", () => {
         })
         const moveRecord = SquaddieTurnActionRecordService.new({
             action: { id: "move" } as SquaddieAction,
-            results: [
+            squaddieChanges: [
                 {
                     battleSquaddieId: playerSquaddieId,
                     movement: { expectedPath: movementPath },
@@ -329,7 +329,7 @@ describe("undoLastPlayerUndoableAction", () => {
             action: {
                 id: "attack-move",
             } as SquaddieAction,
-            results: [
+            squaddieChanges: [
                 {
                     battleSquaddieId: playerSquaddieId,
                     movement: { expectedPath: movementPath },

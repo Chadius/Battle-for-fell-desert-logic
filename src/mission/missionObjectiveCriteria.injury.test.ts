@@ -4,8 +4,8 @@ import {
     MissionObjectiveCriteriaType,
 } from "./missionObjectiveCriteria.js"
 import { SquaddieIdConverterService } from "../squaddie/idConverterService.js"
-import type { ActionResult } from "./actionResult.js"
-import type { SquaddieActionResult } from "../squaddieAction/calculate/result/squaddieActionResult.js"
+import type { ResolvedAction } from "./resolvedAction.js"
+import type { SquaddieChange } from "../squaddieAction/calculate/result/squaddieChange.js"
 import { DegreeOfSuccess } from "../degreesOfSuccess/degreeOfSuccess.js"
 import {
     SquaddieConditionDecaysAt,
@@ -262,19 +262,20 @@ describe("SpecificSquaddiesInjuredCriteria", () => {
             outOfBattleSquaddieId: "lini",
         })
 
-        const makeActionResult = (
-            squaddieActionResults: SquaddieActionResult[]
-        ): ActionResult => ({
-            actorSquaddieKey: actorSquaddieKey,
+        const makeResolvedAction = (
+            squaddieChanges: SquaddieChange[]
+        ): ResolvedAction => ({
+            actionId: "attack",
+            actorSquaddieKey,
             targetResults: {
                 [targetKey]: {
                     degreeOfSuccess: DegreeOfSuccess.SUCCESS,
-                    squaddieActionResults,
+                    squaddieChanges,
                 },
             },
         })
 
-        it("returns false when no actionResult provided", () => {
+        it("returns false when no resolvedAction provided", () => {
             const criteria =
                 MissionObjectiveCriteriaService.newSpecificSquaddiesInjuredCriteria(
                     {
@@ -287,7 +288,7 @@ describe("SpecificSquaddiesInjuredCriteria", () => {
             ).toBe(false)
         })
 
-        it("returns false when actionResult has no matching injury", () => {
+        it("returns false when resolvedAction has no matching injury", () => {
             const criteria =
                 MissionObjectiveCriteriaService.newSpecificSquaddiesInjuredCriteria(
                     {
@@ -295,7 +296,7 @@ describe("SpecificSquaddiesInjuredCriteria", () => {
                     }
                 )
 
-            const actionResult = makeActionResult([
+            const resolvedAction = makeResolvedAction([
                 {
                     battleSquaddieId: {
                         inBattleSquaddieId: 1,
@@ -307,7 +308,7 @@ describe("SpecificSquaddiesInjuredCriteria", () => {
 
             expect(
                 MissionObjectiveCriteriaService.isSatisfied(criteria, manager, {
-                    actionResult,
+                    resolvedAction,
                 })
             ).toBe(false)
         })
@@ -320,7 +321,7 @@ describe("SpecificSquaddiesInjuredCriteria", () => {
                     }
                 )
 
-            const actionResult = makeActionResult([
+            const resolvedAction = makeResolvedAction([
                 {
                     battleSquaddieId: {
                         inBattleSquaddieId: 1,
@@ -338,7 +339,7 @@ describe("SpecificSquaddiesInjuredCriteria", () => {
 
             expect(
                 MissionObjectiveCriteriaService.isSatisfied(criteria, manager, {
-                    actionResult,
+                    resolvedAction,
                 })
             ).toBe(true)
         })
@@ -351,7 +352,7 @@ describe("SpecificSquaddiesInjuredCriteria", () => {
                     }
                 )
 
-            const actionResult = makeActionResult([
+            const resolvedAction = makeResolvedAction([
                 {
                     battleSquaddieId: {
                         inBattleSquaddieId: 1,
@@ -369,7 +370,7 @@ describe("SpecificSquaddiesInjuredCriteria", () => {
 
             expect(
                 MissionObjectiveCriteriaService.isSatisfied(criteria, manager, {
-                    actionResult,
+                    resolvedAction,
                 })
             ).toBe(false)
         })
@@ -382,7 +383,7 @@ describe("SpecificSquaddiesInjuredCriteria", () => {
                     }
                 )
 
-            const actionResult = makeActionResult([
+            const resolvedAction = makeResolvedAction([
                 {
                     battleSquaddieId: {
                         inBattleSquaddieId: 1,
@@ -411,7 +412,7 @@ describe("SpecificSquaddiesInjuredCriteria", () => {
 
             expect(
                 MissionObjectiveCriteriaService.isSatisfied(criteria, manager, {
-                    actionResult,
+                    resolvedAction,
                 })
             ).toBe(true)
         })
@@ -424,12 +425,13 @@ describe("SpecificSquaddiesInjuredCriteria", () => {
                     }
                 )
 
-            const actionResult: ActionResult = {
-                actorSquaddieKey: actorSquaddieKey,
+            const resolvedAction: ResolvedAction = {
+                actionId: "attack",
+                actorSquaddieKey,
                 targetResults: {
                     [actorSquaddieKey]: {
                         degreeOfSuccess: DegreeOfSuccess.SUCCESS,
-                        squaddieActionResults: [
+                        squaddieChanges: [
                             {
                                 battleSquaddieId: {
                                     inBattleSquaddieId: 0,
@@ -450,7 +452,7 @@ describe("SpecificSquaddiesInjuredCriteria", () => {
 
             expect(
                 MissionObjectiveCriteriaService.isSatisfied(criteria, manager, {
-                    actionResult,
+                    resolvedAction,
                 })
             ).toBe(false)
         })
@@ -468,7 +470,7 @@ describe("SpecificSquaddiesInjuredCriteria", () => {
                     }
                 )
 
-            const actionResult = makeActionResult([
+            const resolvedAction = makeResolvedAction([
                 {
                     battleSquaddieId: {
                         inBattleSquaddieId: 1,
@@ -486,7 +488,7 @@ describe("SpecificSquaddiesInjuredCriteria", () => {
 
             expect(
                 MissionObjectiveCriteriaService.isSatisfied(criteria, manager, {
-                    actionResult,
+                    resolvedAction,
                 })
             ).toBe(true)
         })
@@ -504,7 +506,7 @@ describe("SpecificSquaddiesInjuredCriteria", () => {
                     }
                 )
 
-            const actionResult = makeActionResult([
+            const resolvedAction = makeResolvedAction([
                 {
                     battleSquaddieId: {
                         inBattleSquaddieId: 1,
@@ -522,7 +524,7 @@ describe("SpecificSquaddiesInjuredCriteria", () => {
 
             expect(
                 MissionObjectiveCriteriaService.isSatisfied(criteria, manager, {
-                    actionResult,
+                    resolvedAction,
                 })
             ).toBe(false)
         })
@@ -535,7 +537,7 @@ describe("SpecificSquaddiesInjuredCriteria", () => {
                     }
                 )
 
-            const actionResult = makeActionResult([
+            const resolvedAction = makeResolvedAction([
                 {
                     battleSquaddieId: {
                         inBattleSquaddieId: 1,
@@ -564,7 +566,7 @@ describe("SpecificSquaddiesInjuredCriteria", () => {
 
             expect(
                 MissionObjectiveCriteriaService.isSatisfied(criteria, manager, {
-                    actionResult,
+                    resolvedAction,
                 })
             ).toBe(false)
         })
@@ -577,7 +579,7 @@ describe("SpecificSquaddiesInjuredCriteria", () => {
                     }
                 )
 
-            const actionResult = makeActionResult([
+            const resolvedAction = makeResolvedAction([
                 {
                     battleSquaddieId: {
                         inBattleSquaddieId: 1,
@@ -595,7 +597,7 @@ describe("SpecificSquaddiesInjuredCriteria", () => {
 
             expect(
                 MissionObjectiveCriteriaService.isSatisfied(criteria, manager, {
-                    actionResult,
+                    resolvedAction,
                 })
             ).toBe(false)
         })
@@ -613,12 +615,13 @@ describe("SpecificSquaddiesInjuredCriteria", () => {
                 outOfBattleSquaddieId: "goblin",
             })
 
-            const actionResult: ActionResult = {
-                actorSquaddieKey: actorSquaddieKey,
+            const resolvedAction: ResolvedAction = {
+                actionId: "attack",
+                actorSquaddieKey,
                 targetResults: {
                     [targetKey]: {
                         degreeOfSuccess: DegreeOfSuccess.SUCCESS,
-                        squaddieActionResults: [
+                        squaddieChanges: [
                             {
                                 battleSquaddieId: {
                                     inBattleSquaddieId: 1,
@@ -636,7 +639,7 @@ describe("SpecificSquaddiesInjuredCriteria", () => {
                     },
                     [goblinKey]: {
                         degreeOfSuccess: DegreeOfSuccess.FAILURE,
-                        squaddieActionResults: [
+                        squaddieChanges: [
                             {
                                 battleSquaddieId: {
                                     inBattleSquaddieId: 2,
@@ -650,7 +653,7 @@ describe("SpecificSquaddiesInjuredCriteria", () => {
 
             expect(
                 MissionObjectiveCriteriaService.isSatisfied(criteria, manager, {
-                    actionResult,
+                    resolvedAction,
                 })
             ).toBe(true)
         })

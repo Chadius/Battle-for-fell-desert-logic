@@ -2,34 +2,34 @@ import {
     type SerializedTargetResult,
     type TargetResult,
     TargetResultService,
-} from "./targetResult.js"
+} from "../squaddieAction/calculate/result/targetResult.js"
 
-export interface ActionResult {
-    actionId?: string
+export interface ResolvedAction {
+    actionId: string
     actorRoll?: [number, number]
-    actorSquaddieKey?: string
+    actorSquaddieKey: string
     targetResults: { [squaddieKey: string]: TargetResult }
 }
 
-export interface SerializedActionResult {
-    actionId?: string
+export interface SerializedResolvedAction {
+    actionId: string
     actorRoll?: [number, number]
-    actorSquaddieKey?: string
+    actorSquaddieKey: string
     targetResults: { [squaddieKey: string]: SerializedTargetResult }
 }
 
-export const ActionResultService = {
+export const ResolvedActionService = {
     new: ({
         actionId,
         actorRoll,
         actorSquaddieKey,
         targetResults,
     }: {
-        actionId?: string
+        actionId: string
         actorRoll?: [number, number]
-        actorSquaddieKey?: string
+        actorSquaddieKey: string
         targetResults: { [_: string]: TargetResult }
-    }): ActionResult => {
+    }): ResolvedAction => {
         return {
             actionId,
             actorRoll,
@@ -37,27 +37,27 @@ export const ActionResultService = {
             targetResults,
         }
     },
-    serialize: (actionResults: ActionResult): SerializedActionResult => {
+    serialize: (resolvedAction: ResolvedAction): SerializedResolvedAction => {
         const serializedTargetResults: {
             [squaddieKey: string]: SerializedTargetResult
         } = {}
 
         for (const [key, targetResult] of Object.entries(
-            actionResults.targetResults
+            resolvedAction.targetResults
         )) {
             serializedTargetResults[key] =
                 TargetResultService.serialize(targetResult)
         }
 
         return {
-            actionId: actionResults.actionId,
-            actorRoll: actionResults.actorRoll,
-            actorSquaddieKey: actionResults.actorSquaddieKey,
+            actionId: resolvedAction.actionId,
+            actorRoll: resolvedAction.actorRoll,
+            actorSquaddieKey: resolvedAction.actorSquaddieKey,
             targetResults: serializedTargetResults,
         }
     },
 
-    deserialize: (serializable: SerializedActionResult): ActionResult => {
+    deserialize: (serializable: SerializedResolvedAction): ResolvedAction => {
         const targetResults: { [squaddieKey: string]: TargetResult } = {}
 
         for (const [key, serializedTargetResult] of Object.entries(
@@ -68,7 +68,7 @@ export const ActionResultService = {
             )
         }
 
-        return ActionResultService.new({
+        return ResolvedActionService.new({
             actionId: serializable.actionId,
             actorRoll: serializable.actorRoll,
             actorSquaddieKey: serializable.actorSquaddieKey,

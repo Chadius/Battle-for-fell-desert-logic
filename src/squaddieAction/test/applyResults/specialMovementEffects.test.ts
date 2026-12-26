@@ -14,7 +14,7 @@ import { CoordinateMapCollectionManager } from "../../../coordinateMap/coordinat
 import { CoordinateMapCollectionService } from "../../../coordinateMap/coordinateMapCollection.js"
 import { CoordinateMapService } from "../../../coordinateMap/coordinateMap.js"
 import { SquaddieActionResultCalculator } from "../../calculate/result/squaddieActionResultCalculator.js"
-import { ApplyResultService } from "../../apply/applyResultService.js"
+import { ApplySquaddieChangeService } from "../../apply/applySquaddieChangeService"
 import { SquaddieAffiliation } from "../../../affiliation/affiliation.js"
 import { OutOfBattleSquaddieTestSetup } from "../../../testUtils/outOfBattleSquaddieTestSetup.js"
 import { OutOfBattleSquaddieManager } from "../../../squaddie/outOfBattle/outOfBattleSquaddieManager.js"
@@ -22,13 +22,13 @@ import {
     type BattleSquaddieId,
     BattleSquaddieIdService,
 } from "../../../squaddie/inBattle/battleSquaddieId.js"
-import type { SquaddieActionResult } from "../../calculate/result/squaddieActionResult.js"
+import type { SquaddieChange } from "../../calculate/result/squaddieChange.js"
 
 const movementResultFor = (
-    results: SquaddieActionResult[],
+    squaddieChanges: SquaddieChange[],
     battleSquaddieId: BattleSquaddieId
-): SquaddieActionResult | undefined =>
-    results.find(
+): SquaddieChange | undefined =>
+    squaddieChanges.find(
         (result) =>
             BattleSquaddieIdService.isSameSquaddie(
                 result.battleSquaddieId,
@@ -205,28 +205,31 @@ describe("Special movement effects", () => {
             })
             actionManager.addOrUpdate(leapAction)
 
-            const results = SquaddieActionResultCalculator.calculateResult({
-                degreeOfSuccess: DegreeOfSuccess.SUCCESS,
-                managers: {
-                    inBattleSquaddieManager,
-                    squaddieActionManager: actionManager,
-                    coordinateMapCollectionManager: mapManager,
-                },
-                actor: {
-                    inBattleSquaddieId: actorInBattleSquaddieId,
-                    outOfBattleSquaddieId: actorOutOfBattleSquaddieId,
-                },
-                targets: [],
-                map: { mapId: "map" },
-                action: {
-                    id: leapAction.id,
-                    decisions: {
-                        targetDestination: { row: 0, col: 2 },
+            const squaddieChanges =
+                SquaddieActionResultCalculator.calculateResult({
+                    degreeOfSuccess: DegreeOfSuccess.SUCCESS,
+                    managers: {
+                        inBattleSquaddieManager,
+                        squaddieActionManager: actionManager,
+                        coordinateMapCollectionManager: mapManager,
                     },
-                },
-            })
+                    actor: {
+                        inBattleSquaddieId: actorInBattleSquaddieId,
+                        outOfBattleSquaddieId: actorOutOfBattleSquaddieId,
+                    },
+                    targets: [],
+                    map: { mapId: "map" },
+                    action: {
+                        id: leapAction.id,
+                        decisions: {
+                            targetDestination: { row: 0, col: 2 },
+                        },
+                    },
+                })
 
-            const movementResult = results.find((r) => r.movement != undefined)
+            const movementResult = squaddieChanges.find(
+                (r) => r.movement != undefined
+            )
             expect(movementResult).toBeDefined()
             expect(
                 movementResult!.movement!.expectedPath.steps.length
@@ -235,9 +238,9 @@ describe("Special movement effects", () => {
                 expect.objectContaining({ row: 0, col: 2 })
             )
 
-            ApplyResultService.applyResultsToSquaddies({
+            ApplySquaddieChangeService.applyChangesToSquaddies({
                 inBattleSquaddieManager,
-                results,
+                squaddieChanges,
                 map: { mapId: "map", manager: mapManager },
             })
 
@@ -326,9 +329,9 @@ describe("Special movement effects", () => {
         }
 
         it("teleports the target to the actor's chosen destination", () => {
-            const results = calculateRescueResults()
+            const squaddieChanges = calculateRescueResults()
 
-            const targetMovementResult = movementResultFor(results, {
+            const targetMovementResult = movementResultFor(squaddieChanges, {
                 inBattleSquaddieId: targetInBattleSquaddieId,
                 outOfBattleSquaddieId: targetOutOfBattleSquaddieId,
             })
@@ -337,15 +340,15 @@ describe("Special movement effects", () => {
                 targetMovementResult!.movement!.expectedPath.steps.at(-1)
             ).toEqual(expect.objectContaining({ row: 0, col: 4 }))
 
-            const actorMovementResult = movementResultFor(results, {
+            const actorMovementResult = movementResultFor(squaddieChanges, {
                 inBattleSquaddieId: actorInBattleSquaddieId,
                 outOfBattleSquaddieId: actorOutOfBattleSquaddieId,
             })
             expect(actorMovementResult).toBeUndefined()
 
-            ApplyResultService.applyResultsToSquaddies({
+            ApplySquaddieChangeService.applyChangesToSquaddies({
                 inBattleSquaddieManager,
-                results,
+                squaddieChanges,
                 map: { mapId: "map", manager: mapManager },
             })
 
@@ -364,17 +367,17 @@ describe("Special movement effects", () => {
         })
 
         it("actor stays put", () => {
-            const results = calculateRescueResults()
+            const squaddieChanges = calculateRescueResults()
 
-            const actorMovementResult = movementResultFor(results, {
+            const actorMovementResult = movementResultFor(squaddieChanges, {
                 inBattleSquaddieId: actorInBattleSquaddieId,
                 outOfBattleSquaddieId: actorOutOfBattleSquaddieId,
             })
             expect(actorMovementResult).toBeUndefined()
 
-            ApplyResultService.applyResultsToSquaddies({
+            ApplySquaddieChangeService.applyChangesToSquaddies({
                 inBattleSquaddieManager,
-                results,
+                squaddieChanges,
                 map: { mapId: "map", manager: mapManager },
             })
 
@@ -985,20 +988,23 @@ describe("Special movement effects", () => {
             }
 
             it("pulls the target two steps closer to the actor", () => {
-                const results = calculateResults()
+                const squaddieChanges = calculateResults()
 
-                const targetMovementResult = movementResultFor(results, {
-                    inBattleSquaddieId: targetInBattleSquaddieId,
-                    outOfBattleSquaddieId: targetOutOfBattleSquaddieId,
-                })
+                const targetMovementResult = movementResultFor(
+                    squaddieChanges,
+                    {
+                        inBattleSquaddieId: targetInBattleSquaddieId,
+                        outOfBattleSquaddieId: targetOutOfBattleSquaddieId,
+                    }
+                )
                 expect(targetMovementResult).toBeDefined()
                 expect(
                     targetMovementResult!.movement!.expectedPath.steps.at(-1)
                 ).toEqual(expect.objectContaining({ row: 0, col: 2 }))
 
-                ApplyResultService.applyResultsToSquaddies({
+                ApplySquaddieChangeService.applyChangesToSquaddies({
                     inBattleSquaddieManager,
-                    results,
+                    squaddieChanges,
                     map: { mapId: "map", manager: mapManager },
                 })
 
@@ -1154,9 +1160,9 @@ describe("Special movement effects", () => {
                 map: { mapId: "map" },
                 action: { id: gravityPullAction.id },
             })
-            ApplyResultService.applyResultsToSquaddies({
+            ApplySquaddieChangeService.applyChangesToSquaddies({
                 inBattleSquaddieManager,
-                results,
+                squaddieChanges: results,
                 map: { mapId: "map", manager: mapManager },
             })
 

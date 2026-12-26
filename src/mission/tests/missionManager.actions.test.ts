@@ -210,10 +210,8 @@ describe("MissionManager", () => {
 
             for (const [_key, targetResult] of results.targetResults) {
                 expect(targetResult).toHaveProperty("degreeOfSuccess")
-                expect(targetResult).toHaveProperty("squaddieActionResults")
-                expect(Array.isArray(targetResult.squaddieActionResults)).toBe(
-                    true
-                )
+                expect(targetResult).toHaveProperty("squaddieChanges")
+                expect(Array.isArray(targetResult.squaddieChanges)).toBe(true)
             }
         })
 
@@ -458,7 +456,7 @@ describe("MissionManager", () => {
 
         it("returns undefined if no history exists", () => {
             const result = manager.undoLastAction({
-                reversingResults: [],
+                reversingSquaddieChanges: [],
             })
 
             expect(result.removedAction).toBeUndefined()
@@ -467,7 +465,7 @@ describe("MissionManager", () => {
         it("returns undefined if history exists but current turn is empty", () => {
             manager.recordAction({
                 action: squaddieActionManager.get("attack"),
-                results: [{ battleSquaddieId: squaddieId }],
+                squaddieChanges: [{ battleSquaddieId: squaddieId }],
             })
 
             expect(manager.missionState?.history).toBeDefined()
@@ -481,7 +479,7 @@ describe("MissionManager", () => {
             }
 
             const result = manager.undoLastAction({
-                reversingResults: [],
+                reversingSquaddieChanges: [],
             })
 
             expect(result.removedAction).toBeUndefined()
@@ -491,13 +489,13 @@ describe("MissionManager", () => {
             const action = squaddieActionManager.get("attack")
             manager.recordAction({
                 action,
-                results: [{ battleSquaddieId: squaddieId }],
+                squaddieChanges: [{ battleSquaddieId: squaddieId }],
             })
 
             expect(manager.getTotalActionCount()).toBe(1)
 
             const result = manager.undoLastAction({
-                reversingResults: [],
+                reversingSquaddieChanges: [],
             })
 
             expect(result.removedAction).toBeDefined()
@@ -510,13 +508,13 @@ describe("MissionManager", () => {
 
             manager.recordAction({
                 action,
-                results: [{ battleSquaddieId: squaddieId }],
+                squaddieChanges: [{ battleSquaddieId: squaddieId }],
             })
 
             expect(manager.getTotalActionCount()).toBe(1)
 
             manager.undoLastAction({
-                reversingResults: [
+                reversingSquaddieChanges: [
                     {
                         battleSquaddieId: squaddieId,
                         healing: {
@@ -535,23 +533,23 @@ describe("MissionManager", () => {
 
             manager.recordAction({
                 action,
-                results: [{ battleSquaddieId: squaddieId }],
+                squaddieChanges: [{ battleSquaddieId: squaddieId }],
             })
 
             manager.recordAction({
                 action,
-                results: [{ battleSquaddieId: squaddieId }],
+                squaddieChanges: [{ battleSquaddieId: squaddieId }],
             })
 
             manager.recordAction({
                 action,
-                results: [{ battleSquaddieId: squaddieId }],
+                squaddieChanges: [{ battleSquaddieId: squaddieId }],
             })
 
             expect(manager.getTotalActionCount()).toBe(3)
 
             manager.undoLastAction({
-                reversingResults: [],
+                reversingSquaddieChanges: [],
             })
 
             expect(manager.getTotalActionCount()).toBe(2)
@@ -562,7 +560,7 @@ describe("MissionManager", () => {
 
             manager.recordAction({
                 action,
-                results: [{ battleSquaddieId: squaddieId }],
+                squaddieChanges: [{ battleSquaddieId: squaddieId }],
             })
 
             expect(
@@ -570,7 +568,7 @@ describe("MissionManager", () => {
             ).toHaveLength(1)
 
             manager.undoLastAction({
-                reversingResults: [],
+                reversingSquaddieChanges: [],
             })
 
             expect(manager.missionState?.history?.turns).toHaveLength(1)
@@ -584,7 +582,7 @@ describe("MissionManager", () => {
 
             expect(() =>
                 manager.undoLastAction({
-                    reversingResults: [],
+                    reversingSquaddieChanges: [],
                 })
             ).toThrow("[MissionManager.undoLastAction]: state must be defined")
         })
@@ -594,7 +592,7 @@ describe("MissionManager", () => {
 
             expect(() =>
                 manager.undoLastAction({
-                    reversingResults: [],
+                    reversingSquaddieChanges: [],
                 })
             ).toThrow(
                 "[MissionManager.undoLastAction]: inBattleSquaddieManager must be defined"
@@ -606,7 +604,7 @@ describe("MissionManager", () => {
 
             expect(() =>
                 manager.undoLastAction({
-                    reversingResults: [],
+                    reversingSquaddieChanges: [],
                 })
             ).toThrow(
                 "[MissionManager.undoLastAction]: coordinateMapCollectionManager must be defined"

@@ -4,8 +4,8 @@ import { InBattleSquaddieCollectionService } from "../../../squaddie/inBattle/in
 import { OutOfBattleSquaddieService } from "../../../squaddie/outOfBattle/outOfBattleSquaddie.js"
 import { OutOfBattleSquaddieTestSetup } from "../../../testUtils/outOfBattleSquaddieTestSetup.js"
 import { SquaddieAffiliation } from "../../../affiliation/affiliation.js"
-import { ApplyResultService } from "../../apply/applyResultService.js"
-import type { SquaddieActionResult } from "../../calculate/result/squaddieActionResult.js"
+import { ApplySquaddieChangeService } from "../../apply/applySquaddieChangeService"
+import type { SquaddieChange } from "../../calculate/result/squaddieChange.js"
 import type { BattleSquaddieId } from "../../../squaddie/inBattle/battleSquaddieId.js"
 
 describe("ApplyResultService action use tracking", () => {
@@ -42,14 +42,14 @@ describe("ApplyResultService action use tracking", () => {
     })
 
     it("records an action use when the result has an actionUse field", () => {
-        const result: SquaddieActionResult = {
+        const squaddieChange: SquaddieChange = {
             battleSquaddieId: actorId,
             actionUse: { actionId },
         }
 
-        ApplyResultService.applyResultsToSquaddies({
+        ApplySquaddieChangeService.applyChangesToSquaddies({
             inBattleSquaddieManager,
-            results: [result],
+            squaddieChanges: [squaddieChange],
         })
 
         expect(
@@ -61,14 +61,14 @@ describe("ApplyResultService action use tracking", () => {
     })
 
     it("accumulates multiple uses from repeated results", () => {
-        const result: SquaddieActionResult = {
+        const squaddieChange: SquaddieChange = {
             battleSquaddieId: actorId,
             actionUse: { actionId },
         }
 
-        ApplyResultService.applyResultsToSquaddies({
+        ApplySquaddieChangeService.applyChangesToSquaddies({
             inBattleSquaddieManager,
-            results: [result, result],
+            squaddieChanges: [squaddieChange, squaddieChange],
         })
 
         expect(
@@ -80,13 +80,13 @@ describe("ApplyResultService action use tracking", () => {
     })
 
     it("does not record a use when actionUse is absent", () => {
-        const result: SquaddieActionResult = {
+        const squaddieChange: SquaddieChange = {
             battleSquaddieId: actorId,
         }
 
-        ApplyResultService.applyResultsToSquaddies({
+        ApplySquaddieChangeService.applyChangesToSquaddies({
             inBattleSquaddieManager,
-            results: [result],
+            squaddieChanges: [squaddieChange],
         })
 
         expect(

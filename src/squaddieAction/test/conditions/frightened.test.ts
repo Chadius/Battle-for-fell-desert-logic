@@ -22,7 +22,7 @@ import {
     SquaddieConditionType,
 } from "../../../proficiency/squaddieCondition.js"
 import { SquaddieActionResultCalculator } from "../../calculate/result/squaddieActionResultCalculator.js"
-import { ApplyResultService } from "../../apply/applyResultService.js"
+import { ApplySquaddieChangeService } from "../../apply/applySquaddieChangeService"
 import { SquaddieActionForecastCalculator } from "../../calculate/forecast/squaddieActionForecastCalculator.js"
 import { RollGenerator } from "../../calculate/roll/rollGenerator.js"
 import { SquaddieIdConverterService } from "../../../squaddie/idConverterService.js"
@@ -162,9 +162,9 @@ describe("FRIGHTENED condition", () => {
                 action: { id: intimidatingGlareAction.id },
             })
 
-            ApplyResultService.applyResultsToSquaddies({
+            ApplySquaddieChangeService.applyChangesToSquaddies({
                 inBattleSquaddieManager,
-                results,
+                squaddieChanges: results,
             })
 
             const conditions = inBattleSquaddieManager.getSquaddieConditions({
@@ -199,9 +199,9 @@ describe("FRIGHTENED condition", () => {
                 action: { id: intimidatingGlareAction.id },
             })
 
-            ApplyResultService.applyResultsToSquaddies({
+            ApplySquaddieChangeService.applyChangesToSquaddies({
                 inBattleSquaddieManager,
-                results,
+                squaddieChanges: results,
             })
 
             const conditions = inBattleSquaddieManager.getSquaddieConditions({
@@ -236,9 +236,9 @@ describe("FRIGHTENED condition", () => {
                 action: { id: intimidatingGlareAction.id },
             })
 
-            ApplyResultService.applyResultsToSquaddies({
+            ApplySquaddieChangeService.applyChangesToSquaddies({
                 inBattleSquaddieManager,
-                results,
+                squaddieChanges: results,
             })
 
             const conditions = inBattleSquaddieManager.getSquaddieConditions({

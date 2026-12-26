@@ -15,7 +15,7 @@ import {
 import { DegreeOfSuccess } from "../../degreesOfSuccess/degreeOfSuccess.js"
 import { SquaddieIdConverterService } from "../../squaddie/idConverterService.js"
 import type { BattleSquaddieId } from "../../squaddie/inBattle/battleSquaddieId.js"
-import type { SquaddieActionResult } from "../../squaddieAction/calculate/result/squaddieActionResult.js"
+import type { SquaddieChange } from "../../squaddieAction/calculate/result/squaddieChange.js"
 
 describe("SquaddieTurnActionRecordService.calculateUndoBlockedReasonForActionRecord", () => {
     const actor: BattleSquaddieId = {
@@ -38,22 +38,22 @@ describe("SquaddieTurnActionRecordService.calculateUndoBlockedReasonForActionRec
         effectOnActor: { [DegreeOfSuccess.SUCCESS]: {} },
     })
 
-    const actorSpendsActionPoint: SquaddieActionResult = {
+    const actorSpendsActionPoint: SquaddieChange = {
         battleSquaddieId: actor,
         actionPoints: { spent: 1 },
     }
-    const targetIsHealed: SquaddieActionResult = {
+    const targetIsHealed: SquaddieChange = {
         battleSquaddieId: target,
         healing: { net: 3, raw: 3 },
     }
 
     const recordOf = (
         squaddieAction: SquaddieAction,
-        results: SquaddieActionResult[]
+        results: SquaddieChange[]
     ): SquaddieTurnActionRecord =>
         SquaddieTurnActionRecordService.new({
             action: squaddieAction,
-            results,
+            squaddieChanges: results,
         })
 
     const affiliations = ({
@@ -81,7 +81,7 @@ describe("SquaddieTurnActionRecordService.calculateUndoBlockedReasonForActionRec
         targetAffiliation,
     }: {
         squaddieAction: SquaddieAction
-        results: SquaddieActionResult[]
+        results: SquaddieChange[]
         actorAffiliation: TSquaddieAffiliation
         targetAffiliation: TSquaddieAffiliation
     }) =>

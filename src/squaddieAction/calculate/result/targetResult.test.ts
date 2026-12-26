@@ -1,16 +1,16 @@
 import { describe, expect, it } from "vitest"
-import type { SquaddieActionResult } from "../squaddieAction/calculate/result/squaddieActionResult.js"
+import type { SquaddieChange } from "./squaddieChange.js"
 import {
     type SerializedTargetResult,
     type TargetResult,
     TargetResultService,
 } from "./targetResult.js"
-import { DegreeOfSuccess } from "../degreesOfSuccess/degreeOfSuccess.js"
+import { DegreeOfSuccess } from "../../../degreesOfSuccess/degreeOfSuccess.js"
 
 describe("TargetResultService", () => {
     describe("serialize", () => {
-        it("serializes a TargetResult with squaddieActionResults", () => {
-            const squaddieActionResult: SquaddieActionResult = {
+        it("serializes a TargetResult with squaddieChanges", () => {
+            const squaddieChange: SquaddieChange = {
                 battleSquaddieId: {
                     inBattleSquaddieId: 1,
                     outOfBattleSquaddieId: "target-1",
@@ -26,28 +26,28 @@ describe("TargetResultService", () => {
 
             const targetResult: TargetResult = {
                 degreeOfSuccess: DegreeOfSuccess.SUCCESS,
-                squaddieActionResults: [squaddieActionResult],
+                squaddieChanges: [squaddieChange],
             }
 
             const serialized = TargetResultService.serialize(targetResult)
 
             expect(serialized.degreeOfSuccess).toBe(DegreeOfSuccess.SUCCESS)
-            expect(serialized.squaddieActionResults).toHaveLength(1)
+            expect(serialized.squaddieChanges).toHaveLength(1)
             expect(
-                serialized.squaddieActionResults[0].battleSquaddieId
+                serialized.squaddieChanges[0].battleSquaddieId
                     .inBattleSquaddieId
             ).toBe(1)
             expect(
-                serialized.squaddieActionResults[0].battleSquaddieId
+                serialized.squaddieChanges[0].battleSquaddieId
                     .outOfBattleSquaddieId
             ).toBe("target-1")
-            expect(serialized.squaddieActionResults[0].damage?.net).toBe(5)
+            expect(serialized.squaddieChanges[0].damage?.net).toBe(5)
         })
 
-        it("serializes a TargetResult with multiple squaddieActionResults", () => {
+        it("serializes a TargetResult with multiple squaddieChanges", () => {
             const targetResult: TargetResult = {
                 degreeOfSuccess: DegreeOfSuccess.CRITICAL,
-                squaddieActionResults: [
+                squaddieChanges: [
                     {
                         battleSquaddieId: {
                             inBattleSquaddieId: 1,
@@ -73,11 +73,9 @@ describe("TargetResultService", () => {
 
             const serialized = TargetResultService.serialize(targetResult)
 
-            expect(serialized.squaddieActionResults).toHaveLength(2)
-            expect(serialized.squaddieActionResults[0].damage?.willKo).toBe(
-                true
-            )
-            expect(serialized.squaddieActionResults[1].healing?.net).toBe(5)
+            expect(serialized.squaddieChanges).toHaveLength(2)
+            expect(serialized.squaddieChanges[0].damage?.willKo).toBe(true)
+            expect(serialized.squaddieChanges[1].healing?.net).toBe(5)
         })
     })
 
@@ -85,7 +83,7 @@ describe("TargetResultService", () => {
         it("deserializes a SerializedTargetResult", () => {
             const serializable: SerializedTargetResult = {
                 degreeOfSuccess: DegreeOfSuccess.FAILURE,
-                squaddieActionResults: [
+                squaddieChanges: [
                     {
                         battleSquaddieId: {
                             inBattleSquaddieId: 3,
@@ -105,12 +103,12 @@ describe("TargetResultService", () => {
             const deserialized = TargetResultService.deserialize(serializable)
 
             expect(deserialized.degreeOfSuccess).toBe(DegreeOfSuccess.FAILURE)
-            expect(deserialized.squaddieActionResults).toHaveLength(1)
+            expect(deserialized.squaddieChanges).toHaveLength(1)
             expect(
-                deserialized.squaddieActionResults[0].battleSquaddieId
+                deserialized.squaddieChanges[0].battleSquaddieId
                     .inBattleSquaddieId
             ).toBe(3)
-            expect(deserialized.squaddieActionResults[0].damage?.net).toBe(0)
+            expect(deserialized.squaddieChanges[0].damage?.net).toBe(0)
         })
     })
 
@@ -118,7 +116,7 @@ describe("TargetResultService", () => {
         it("is undefined when not provided", () => {
             const targetResult = TargetResultService.new({
                 degreeOfSuccess: DegreeOfSuccess.SUCCESS,
-                squaddieActionResults: [],
+                squaddieChanges: [],
             })
 
             expect(targetResult.targetRoll).toBeUndefined()
@@ -127,7 +125,7 @@ describe("TargetResultService", () => {
         it("is preserved through serialize and deserialize", () => {
             const original = TargetResultService.new({
                 degreeOfSuccess: DegreeOfSuccess.FAILURE,
-                squaddieActionResults: [],
+                squaddieChanges: [],
                 targetRoll: [4, 3],
             })
 
@@ -140,10 +138,11 @@ describe("TargetResultService", () => {
     })
 
     describe("round-trip", () => {
-        it("preserves data through serialize and deserialize", () => {
-            const original: TargetResult = {
+        it("keeps every field through serialize and deserialize", () => {
+            const original: Required<TargetResult> = {
                 degreeOfSuccess: DegreeOfSuccess.SUCCESS,
-                squaddieActionResults: [
+                targetRoll: [4, 3],
+                squaddieChanges: [
                     {
                         battleSquaddieId: {
                             inBattleSquaddieId: 1,
@@ -173,12 +172,7 @@ describe("TargetResultService", () => {
             const serialized = TargetResultService.serialize(original)
             const deserialized = TargetResultService.deserialize(serialized)
 
-            expect(deserialized.degreeOfSuccess).toBe(original.degreeOfSuccess)
-            expect(deserialized.squaddieActionResults).toHaveLength(2)
-            expect(
-                deserialized.squaddieActionResults[0].actionPoints?.spent
-            ).toBe(1)
-            expect(deserialized.squaddieActionResults[1].damage?.net).toBe(3)
+            expect(deserialized).toEqual(original)
         })
     })
 })

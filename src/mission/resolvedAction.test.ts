@@ -1,20 +1,22 @@
 import { describe, expect, it } from "vitest"
 import {
-    type ActionResult,
-    ActionResultService,
-    type SerializedActionResult,
-} from "./actionResult.js"
+    type ResolvedAction,
+    ResolvedActionService,
+    type SerializedResolvedAction,
+} from "./resolvedAction.js"
 import { DegreeOfSuccess } from "../degreesOfSuccess/degreeOfSuccess.js"
 
-describe("ActionResultService", () => {
+describe("ResolvedActionService", () => {
     describe("serialize", () => {
-        it("serializes ActionResults with multiple targets", () => {
-            const actionResults: ActionResult = {
+        it("serializes ResolvedActions with multiple targets", () => {
+            const resolvedAction: ResolvedAction = {
+                actionId: "scimitar",
+                actorSquaddieKey: "actor-key",
                 actorRoll: [4, 5],
                 targetResults: {
                     "target-1": {
                         degreeOfSuccess: DegreeOfSuccess.SUCCESS,
-                        squaddieActionResults: [
+                        squaddieChanges: [
                             {
                                 battleSquaddieId: {
                                     inBattleSquaddieId: 1,
@@ -32,7 +34,7 @@ describe("ActionResultService", () => {
                     },
                     "target-2": {
                         degreeOfSuccess: DegreeOfSuccess.CRITICAL,
-                        squaddieActionResults: [
+                        squaddieChanges: [
                             {
                                 battleSquaddieId: {
                                     inBattleSquaddieId: 2,
@@ -51,7 +53,7 @@ describe("ActionResultService", () => {
                 },
             }
 
-            const serialized = ActionResultService.serialize(actionResults)
+            const serialized = ResolvedActionService.serialize(resolvedAction)
 
             expect(serialized.actorRoll).toEqual([4, 5])
             expect(Object.keys(serialized.targetResults)).toHaveLength(2)
@@ -63,13 +65,15 @@ describe("ActionResultService", () => {
             )
         })
 
-        it("serializes ActionResults with empty targetResults", () => {
-            const actionResults: ActionResult = {
+        it("serializes ResolvedActions with empty targetResults", () => {
+            const resolvedAction: ResolvedAction = {
+                actionId: "scimitar",
+                actorSquaddieKey: "actor-key",
                 actorRoll: [1, 1],
                 targetResults: {},
             }
 
-            const serialized = ActionResultService.serialize(actionResults)
+            const serialized = ResolvedActionService.serialize(resolvedAction)
 
             expect(serialized.actorRoll).toEqual([1, 1])
             expect(Object.keys(serialized.targetResults)).toHaveLength(0)
@@ -77,13 +81,15 @@ describe("ActionResultService", () => {
     })
 
     describe("deserialize", () => {
-        it("deserializes SerializedActionResults", () => {
-            const serializable: SerializedActionResult = {
+        it("deserializes SerializedResolvedActions", () => {
+            const serializable: SerializedResolvedAction = {
+                actionId: "scimitar",
+                actorSquaddieKey: "actor-key",
                 actorRoll: [3, 3],
                 targetResults: {
                     "enemy-1": {
                         degreeOfSuccess: DegreeOfSuccess.SUCCESS,
-                        squaddieActionResults: [
+                        squaddieChanges: [
                             {
                                 battleSquaddieId: {
                                     inBattleSquaddieId: 5,
@@ -102,37 +108,28 @@ describe("ActionResultService", () => {
                 },
             }
 
-            const deserialized = ActionResultService.deserialize(serializable)
+            const deserialized = ResolvedActionService.deserialize(serializable)
 
             expect(deserialized.actorRoll).toEqual([3, 3])
             expect(deserialized.targetResults["enemy-1"]).toBeDefined()
             expect(
-                deserialized.targetResults["enemy-1"].squaddieActionResults[0]
-                    .damage?.net
+                deserialized.targetResults["enemy-1"].squaddieChanges[0].damage
+                    ?.net
             ).toBe(4)
         })
     })
 
-    describe("round-trip", () => {
-        it("preserves the action id", () => {
-            const original: ActionResult = {
+    describe("when a resolved action is saved as JSON and loaded again", () => {
+        it("keeps every field", () => {
+            const original: Required<ResolvedAction> = {
                 actionId: "scimitar",
-                targetResults: {},
-            }
-
-            const serialized = ActionResultService.serialize(original)
-            const deserialized = ActionResultService.deserialize(serialized)
-
-            expect(deserialized.actionId).toBe("scimitar")
-        })
-
-        it("preserves data through serialize and deserialize", () => {
-            const original: ActionResult = {
                 actorRoll: [6, 5],
+                actorSquaddieKey: "actor-key",
                 targetResults: {
                     "target-a": {
                         degreeOfSuccess: DegreeOfSuccess.CRITICAL,
-                        squaddieActionResults: [
+                        targetRoll: [2, 3],
+                        squaddieChanges: [
                             {
                                 battleSquaddieId: {
                                     inBattleSquaddieId: 1,
@@ -150,7 +147,7 @@ describe("ActionResultService", () => {
                     },
                     "target-b": {
                         degreeOfSuccess: DegreeOfSuccess.FAILURE,
-                        squaddieActionResults: [
+                        squaddieChanges: [
                             {
                                 battleSquaddieId: {
                                     inBattleSquaddieId: 2,
@@ -162,56 +159,14 @@ describe("ActionResultService", () => {
                 },
             }
 
-            const serialized = ActionResultService.serialize(original)
-            const deserialized = ActionResultService.deserialize(serialized)
-
-            expect(deserialized.actorRoll).toEqual(original.actorRoll)
-            expect(Object.keys(deserialized.targetResults)).toEqual(
-                Object.keys(original.targetResults)
+            const json = JSON.stringify(
+                ResolvedActionService.serialize(original)
             )
-            expect(deserialized.targetResults["target-a"].degreeOfSuccess).toBe(
-                DegreeOfSuccess.CRITICAL
+            const loaded = ResolvedActionService.deserialize(
+                JSON.parse(json) as SerializedResolvedAction
             )
-            expect(deserialized.targetResults["target-b"].degreeOfSuccess).toBe(
-                DegreeOfSuccess.FAILURE
-            )
-        })
 
-        it("can be serialized to JSON and back", () => {
-            const original: ActionResult = {
-                actorRoll: [2, 4],
-                targetResults: {
-                    "enemy-1": {
-                        degreeOfSuccess: DegreeOfSuccess.SUCCESS,
-                        squaddieActionResults: [
-                            {
-                                battleSquaddieId: {
-                                    inBattleSquaddieId: 1,
-                                    outOfBattleSquaddieId: "enemy-1",
-                                },
-                                damage: {
-                                    net: 5,
-                                    raw: 5,
-                                    absorbed: 0,
-                                    willKo: false,
-                                    type: undefined,
-                                },
-                            },
-                        ],
-                    },
-                },
-            }
-
-            const serialized = ActionResultService.serialize(original)
-            const jsonString = JSON.stringify(serialized)
-            const parsed = JSON.parse(jsonString) as SerializedActionResult
-            const deserialized = ActionResultService.deserialize(parsed)
-
-            expect(deserialized.actorRoll).toEqual(original.actorRoll)
-            expect(
-                deserialized.targetResults["enemy-1"].squaddieActionResults[0]
-                    .damage?.net
-            ).toBe(5)
+            expect(loaded).toEqual(original)
         })
     })
 })

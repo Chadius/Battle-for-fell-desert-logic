@@ -22,7 +22,7 @@ import {
     SquaddieConditionType,
 } from "../../../proficiency/squaddieCondition.js"
 import { SquaddieActionResultCalculator } from "../../calculate/result/squaddieActionResultCalculator.js"
-import { ApplyResultService } from "../../apply/applyResultService.js"
+import { ApplySquaddieChangeService } from "../../apply/applySquaddieChangeService"
 import { SquaddieActionForecastCalculator } from "../../calculate/forecast/squaddieActionForecastCalculator.js"
 import { RollGenerator } from "../../calculate/roll/rollGenerator.js"
 import { SquaddieIdConverterService } from "../../../squaddie/idConverterService.js"
@@ -149,20 +149,21 @@ describe("OFF_GUARD condition", () => {
         })
 
         it("applies OFF_GUARD to the target on a successful hit", () => {
-            const results = SquaddieActionResultCalculator.calculateResult({
-                degreeOfSuccess: DegreeOfSuccess.SUCCESS,
-                managers: {
-                    inBattleSquaddieManager,
-                    squaddieActionManager: actionManager,
-                },
-                actor,
-                targets: [target],
-                action: { id: acidSpitAction.id },
-            })
+            const squaddieChanges =
+                SquaddieActionResultCalculator.calculateResult({
+                    degreeOfSuccess: DegreeOfSuccess.SUCCESS,
+                    managers: {
+                        inBattleSquaddieManager,
+                        squaddieActionManager: actionManager,
+                    },
+                    actor,
+                    targets: [target],
+                    action: { id: acidSpitAction.id },
+                })
 
-            ApplyResultService.applyResultsToSquaddies({
+            ApplySquaddieChangeService.applyChangesToSquaddies({
                 inBattleSquaddieManager,
-                results,
+                squaddieChanges,
             })
 
             const conditions = inBattleSquaddieManager.getSquaddieConditions({
@@ -173,20 +174,21 @@ describe("OFF_GUARD condition", () => {
         })
 
         it("does not apply OFF_GUARD when the attack fails", () => {
-            const results = SquaddieActionResultCalculator.calculateResult({
-                degreeOfSuccess: DegreeOfSuccess.FAILURE,
-                managers: {
-                    inBattleSquaddieManager,
-                    squaddieActionManager: actionManager,
-                },
-                actor,
-                targets: [target],
-                action: { id: acidSpitAction.id },
-            })
+            const squaddieChanges =
+                SquaddieActionResultCalculator.calculateResult({
+                    degreeOfSuccess: DegreeOfSuccess.FAILURE,
+                    managers: {
+                        inBattleSquaddieManager,
+                        squaddieActionManager: actionManager,
+                    },
+                    actor,
+                    targets: [target],
+                    action: { id: acidSpitAction.id },
+                })
 
-            ApplyResultService.applyResultsToSquaddies({
+            ApplySquaddieChangeService.applyChangesToSquaddies({
                 inBattleSquaddieManager,
-                results,
+                squaddieChanges,
             })
 
             const conditions = inBattleSquaddieManager.getSquaddieConditions({

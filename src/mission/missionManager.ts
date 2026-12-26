@@ -10,9 +10,9 @@ import {
     type MissionJsonData,
     type MissionLoadError,
     type MissionLoadResult,
+    MissionLoadWarningReason,
     type MissionOverridesCampaignEntryWarning,
     type MissionStateLoadResult,
-    MissionLoadWarningReason,
     type TMissionDataSource,
 } from "./missionJsonLoad.js"
 import type { MissionState } from "./missionState.js"
@@ -42,12 +42,11 @@ import {
     SquaddieActionResultCalculator,
 } from "../squaddieAction/calculate/result/squaddieActionResultCalculator.js"
 import type { RollGenerator } from "../squaddieAction/calculate/roll/rollGenerator.js"
-import type { TDegreeOfSuccess } from "../degreesOfSuccess/degreeOfSuccess.js"
 import {
-    type SquaddieActionResult,
-    SquaddieActionResultService,
-} from "../squaddieAction/calculate/result/squaddieActionResult.js"
-import { ApplyResultService } from "../squaddieAction/apply/applyResultService.js"
+    type SquaddieChange,
+    SquaddieChangeService,
+} from "../squaddieAction/calculate/result/squaddieChange.js"
+import { ApplySquaddieChangeService } from "../squaddieAction/apply/applySquaddieChangeService"
 import {
     type MissionHistory,
     MissionHistoryService,
@@ -95,7 +94,7 @@ import {
     MissionStatisticsService,
 } from "./missionStatistics.js"
 import { SquaddieIdConverterService } from "../squaddie/idConverterService.js"
-import type { TargetResult } from "./targetResult.js"
+import type { TargetResult } from "../squaddieAction/calculate/result/targetResult.js"
 import {
     type ChallengeModifierSetting,
     ChallengeModifierSettingService,
@@ -294,13 +293,7 @@ export class MissionManager {
         rollGenerator: RollGenerator
     }): {
         actorRoll?: [number, number]
-        targetResults: Map<
-            string,
-            {
-                degreeOfSuccess: TDegreeOfSuccess
-                squaddieActionResults: SquaddieActionResult[]
-            }
-        >
+        targetResults: Map<string, TargetResult>
     } {
         this.throwIfUnableToUseActions(this.useActionAndGetResults.name)
 
@@ -310,16 +303,16 @@ export class MissionManager {
             action,
             rollGenerator,
         })
-        const { resultsForAllTargets, missionStatisticsChange } =
+        const { squaddieChangesForAllTargets, missionStatisticsChange } =
             this.applyResultsToEachTarget({
                 actor,
                 targets,
                 targetResults: calculationResults.targetResults,
             })
-        this.recordActionIfItHadResults({
+        this.recordActionIfItChangedSquaddies({
             actionId: action.id,
             actor,
-            results: resultsForAllTargets,
+            squaddieChanges: squaddieChangesForAllTargets,
             missionStatisticsChange,
         })
         this.removeDefeatedSquaddiesFromMap(actor, targets)
@@ -375,7 +368,7 @@ export class MissionManager {
         targets: BattleSquaddieId[]
         targetResults: Map<string, TargetResult>
     }): {
-        resultsForAllTargets: SquaddieActionResult[]
+        squaddieChangesForAllTargets: SquaddieChange[]
         missionStatisticsChange: MissionStatistics
     } {
         const actorAffiliation =
@@ -387,11 +380,11 @@ export class MissionManager {
             ])
         )
 
-        const resultsForAllTargets: SquaddieActionResult[] = []
+        const squaddieChangesForAllTargets: SquaddieChange[] = []
         let missionStatisticsChange = MissionStatisticsService.new()
         for (const [targetKey, targetResult] of targetResults) {
-            this.applyResults(targetResult.squaddieActionResults)
-            resultsForAllTargets.push(...targetResult.squaddieActionResults)
+            this.applySquaddieChanges(targetResult.squaddieChanges)
+            squaddieChangesForAllTargets.push(...targetResult.squaddieChanges)
             missionStatisticsChange = MissionStatisticsService.add(
                 missionStatisticsChange,
                 this.recordMissionStatisticsForTarget({
@@ -402,13 +395,13 @@ export class MissionManager {
             )
         }
 
-        return { resultsForAllTargets, missionStatisticsChange }
+        return { squaddieChangesForAllTargets, missionStatisticsChange }
     }
 
-    private applyResults(results: SquaddieActionResult[]) {
-        ApplyResultService.applyResultsToSquaddies({
+    private applySquaddieChanges(squaddieChanges: SquaddieChange[]) {
+        ApplySquaddieChangeService.applyChangesToSquaddies({
             inBattleSquaddieManager: this.inBattleSquaddieManager!,
-            results,
+            squaddieChanges: squaddieChanges,
             map: {
                 mapId: this.missionState!.mapId,
                 manager: this.coordinateMapCollectionManager!,
@@ -416,22 +409,22 @@ export class MissionManager {
         })
     }
 
-    private recordActionIfItHadResults({
+    private recordActionIfItChangedSquaddies({
         actionId,
         actor,
-        results,
+        squaddieChanges,
         missionStatisticsChange,
     }: {
         actionId: string
         actor: BattleSquaddieId
-        results: SquaddieActionResult[]
+        squaddieChanges: SquaddieChange[]
         missionStatisticsChange: MissionStatistics
     }) {
-        if (results.length === 0) return
+        if (squaddieChanges.length === 0) return
 
         this.recordAction({
             action: this.squaddieActionManager!.get(actionId),
-            results,
+            squaddieChanges,
             actor,
             missionStatisticsChange,
         })
@@ -483,12 +476,12 @@ export class MissionManager {
 
     recordAction({
         action,
-        results,
+        squaddieChanges,
         actor,
         missionStatisticsChange,
     }: {
         action: SquaddieAction
-        results: SquaddieActionResult[]
+        squaddieChanges: SquaddieChange[]
         actor?: BattleSquaddieId
         missionStatisticsChange?: MissionStatistics
     }): void {
@@ -507,7 +500,7 @@ export class MissionManager {
         )
         const squaddieTurnActionRecord = SquaddieTurnActionRecordService.new({
             action,
-            results,
+            squaddieChanges,
             actor,
             sequenceNumber,
             missionStatisticsChange,
@@ -524,8 +517,8 @@ export class MissionManager {
             squaddieTurnRecords: [],
         })
 
-        for (const battleSquaddieId of SquaddieActionResultService.battleSquaddieIds(
-            results
+        for (const battleSquaddieId of SquaddieChangeService.battleSquaddieIds(
+            squaddieChanges
         )) {
             let squaddieTurnRecord =
                 MissionTurnHistoryEntryService.getSquaddieTurnRecord({
@@ -573,9 +566,7 @@ export class MissionManager {
         const targetAffiliation =
             this.inBattleSquaddieManager!.getSquaddieAffiliation(target)
         const { damageNet, damageAbsorbed, healingNet } =
-            MissionManager.damageAndHealingTotals(
-                targetResult.squaddieActionResults
-            )
+            MissionManager.damageAndHealingTotals(targetResult.squaddieChanges)
 
         const missionStatisticsChange =
             MissionStatisticsService.recordActionResult({
@@ -599,17 +590,19 @@ export class MissionManager {
         return missionStatisticsChange
     }
 
-    private static damageAndHealingTotals(results: SquaddieActionResult[]): {
+    private static damageAndHealingTotals(squaddieChanges: SquaddieChange[]): {
         damageNet: number
         damageAbsorbed: number
         healingNet: number
     } {
-        return results.reduce(
-            (totals, result) => ({
-                damageNet: totals.damageNet + (result.damage?.net ?? 0),
+        return squaddieChanges.reduce(
+            (totals, squaddieChange) => ({
+                damageNet: totals.damageNet + (squaddieChange.damage?.net ?? 0),
                 damageAbsorbed:
-                    totals.damageAbsorbed + (result.damage?.absorbed ?? 0),
-                healingNet: totals.healingNet + (result.healing?.net ?? 0),
+                    totals.damageAbsorbed +
+                    (squaddieChange.damage?.absorbed ?? 0),
+                healingNet:
+                    totals.healingNet + (squaddieChange.healing?.net ?? 0),
             }),
             { damageNet: 0, damageAbsorbed: 0, healingNet: 0 }
         )
@@ -644,9 +637,9 @@ export class MissionManager {
     }
 
     undoLastAction({
-        reversingResults,
+        reversingSquaddieChanges,
     }: {
-        reversingResults: SquaddieActionResult[]
+        reversingSquaddieChanges: SquaddieChange[]
     }): {
         removedAction: SquaddieTurnActionRecord | undefined
     } {
@@ -662,9 +655,9 @@ export class MissionManager {
             return { removedAction: undefined }
         }
 
-        ApplyResultService.applyResultsToSquaddies({
+        ApplySquaddieChangeService.applyChangesToSquaddies({
             inBattleSquaddieManager: this.inBattleSquaddieManager!,
-            results: reversingResults,
+            squaddieChanges: reversingSquaddieChanges,
             map: {
                 mapId: this.missionState!.mapId,
                 manager: this.coordinateMapCollectionManager!,
@@ -1008,7 +1001,7 @@ export class MissionManager {
         })
     }
 
-    transitionToNextPhase(): SquaddieActionResult[] {
+    transitionToNextPhase(): SquaddieChange[] {
         this.throwIfStateIsUndefined(this.transitionToNextPhase.name)
         this.throwIfInBattleSquaddieManagerIsUndefined(
             this.transitionToNextPhase.name
@@ -1035,7 +1028,7 @@ export class MissionManager {
 
     private decayConditionsForAffiliationIfNeeded(
         currentPhase: TMissionAffiliationTurn
-    ): SquaddieActionResult[] {
+    ): SquaddieChange[] {
         const turnEndPhases = new Set<TMissionAffiliationTurn>([
             MissionAffiliationTurn.PLAYER_TURN_END,
             MissionAffiliationTurn.ALLY_TURN_END,
@@ -1064,7 +1057,7 @@ export class MissionManager {
             )
         if (affiliation == undefined) return []
 
-        const results: SquaddieActionResult[] = []
+        const squaddieChanges: SquaddieChange[] = []
         const battleSquaddieIds =
             this.inBattleSquaddieManager!.getAllSquaddiesOfAffiliation(
                 affiliation
@@ -1103,7 +1096,7 @@ export class MissionManager {
                 ])
             )
 
-            results.push({
+            squaddieChanges.push({
                 battleSquaddieId,
                 dispel: {
                     dispelledConditions: dispelledConditionsMap,
@@ -1116,7 +1109,7 @@ export class MissionManager {
             })
         }
 
-        return results
+        return squaddieChanges
     }
 
     private resetActionPointsForNextAffiliationsIfNeeded(

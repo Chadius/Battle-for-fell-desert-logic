@@ -184,9 +184,17 @@ Collections are the equivalent of in-memory tables; Data Objects are pure value 
   `actionPointCostDependsOnMovementPath` (`SquaddieActionService.actionPointCostDependsOnMovementPath`):
   true when the action charges AP for the path moved (e.g. the default Move), so its `apCost` alone
   is not the full cost.
-- Every `ActionResult` carries the `actionId` that produced it, so consumers can look up these
-  facts (via `MissionEngine.getActionById`) after the readied action has been cleared.
-- Each `SquaddieActionResult` names the squaddie it affects with one `battleSquaddieId`. Saved
+- A `ReadiedAction` that has been used becomes a `ResolvedAction`: one action use, with its
+  `actionId`, `actorSquaddieKey`, `actorRoll` and one `TargetResult` per squaddie in `targetResults`.
+  Each `TargetResult` has the degree of success and, in `squaddieChanges`, a list of
+  `SquaddieChange`s. A `SquaddieChange` is what happened to one squaddie: damage, healing, movement,
+  conditions, action points. Forecasts, mission history and phase transitions use `SquaddieChange`
+  too, and a phase transition's changes come from no action. `SerializedResolvedAction` and
+  `SerializedSquaddieChange` are their JSON forms.
+- Every `ResolvedAction` carries the `actionId` that produced it and the `actorSquaddieKey` that
+  used it, so consumers can look up these facts (via `MissionEngine.getActionById`) after the
+  readied action has been cleared.
+- Each `SquaddieChange` names the squaddie it affects with one `battleSquaddieId`. Saved
   mission history uses the same shape; a save whose results carry separate `inBattleSquaddieId`
   and `outOfBattleSquaddieId` fields fails to load. Likewise, a saved coordinate map names each tile's
   squaddie with `battleSquaddieId`; a save whose tiles carry the old `squaddieId` field fails to load.
@@ -818,9 +826,9 @@ targetAffiliation, damageNet, damageAbsorbed, healingNet, degreeOfSuccess }) →
    tracking ALLY/ENEMY/NONE stats is a future extension, not required for parity).
 4. Call `recordActionResult` once per target from wherever `MissionManager.useActionAndGetResults`
    resolves its `targetResults` map (it already carries `degreeOfSuccess` and
-   `squaddieActionResults` per target; look up each squaddie's affiliation via
+   `squaddieChanges` per target; look up each squaddie's affiliation via
    `InBattleSquaddieManager.getSquaddieAffiliation`). Sum `damage.net` / `damage.absorbed` and
-   `healing.net` across a target's `squaddieActionResults` before recording. Increment the
+   `healing.net` across a target's `squaddieChanges` before recording. Increment the
    critical-hit counters when `degreeOfSuccess === DegreeOfSuccess.CRITICAL`.
 5. Add `src/movie/textSubstitution.ts`: `TextSubstitutionService.substitute(text, tokens:
 Record<string, string>) → string`. Do a single pass per token rather than the old prototype's

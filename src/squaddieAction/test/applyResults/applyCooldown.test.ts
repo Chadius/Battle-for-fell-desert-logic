@@ -4,8 +4,8 @@ import { InBattleSquaddieCollectionService } from "../../../squaddie/inBattle/in
 import { OutOfBattleSquaddieService } from "../../../squaddie/outOfBattle/outOfBattleSquaddie.js"
 import { OutOfBattleSquaddieTestSetup } from "../../../testUtils/outOfBattleSquaddieTestSetup.js"
 import { SquaddieAffiliation } from "../../../affiliation/affiliation.js"
-import { ApplyResultService } from "../../apply/applyResultService.js"
-import type { SquaddieActionResult } from "../../calculate/result/squaddieActionResult.js"
+import { ApplySquaddieChangeService } from "../../apply/applySquaddieChangeService"
+import type { SquaddieChange } from "../../calculate/result/squaddieChange.js"
 import type { BattleSquaddieId } from "../../../squaddie/inBattle/battleSquaddieId.js"
 
 describe("ApplyResultService cooldown", () => {
@@ -42,14 +42,14 @@ describe("ApplyResultService cooldown", () => {
 
     describe("when the actor's result has a cooldown field", () => {
         it("records the cooldown on the actor's in-battle squaddie", () => {
-            const actorResult: SquaddieActionResult = {
+            const actorSquaddieChange: SquaddieChange = {
                 battleSquaddieId: actorId,
                 cooldown: { actionId: "freeze-blast", turnsRemaining: 2 },
             }
 
-            ApplyResultService.applyResultsToSquaddies({
+            ApplySquaddieChangeService.applyChangesToSquaddies({
                 inBattleSquaddieManager,
-                results: [actorResult],
+                squaddieChanges: [actorSquaddieChange],
             })
 
             expect(

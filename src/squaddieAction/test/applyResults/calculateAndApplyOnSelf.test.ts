@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest"
 import {
-    type SquaddieAction,
     MovementEffectType,
+    type SquaddieAction,
     SquaddieActionService,
 } from "../../squaddieAction.js"
 import { SquaddieActionManager } from "../../squaddieActionManager.js"
@@ -29,13 +29,13 @@ import {
     SquaddieConditionSource,
     SquaddieConditionType,
 } from "../../../proficiency/squaddieCondition.js"
-import { ApplyResultService } from "../../apply/applyResultService.js"
+import { ApplySquaddieChangeService } from "../../apply/applySquaddieChangeService"
 import { CoordinateMapCollectionManager } from "../../../coordinateMap/coordinateMapManager.js"
 import { CoordinateMapCollectionService } from "../../../coordinateMap/coordinateMapCollection.js"
 import { CoordinateMapService } from "../../../coordinateMap/coordinateMap.js"
 import { CoordinateMovePathService } from "../../../coordinateMap/path/path.js"
 import { SquaddieActionResultCalculator } from "../../calculate/result/squaddieActionResultCalculator.js"
-import type { SquaddieActionResult } from "../../calculate/result/squaddieActionResult.js"
+import type { SquaddieChange } from "../../calculate/result/squaddieChange.js"
 import { SquaddieAffiliation } from "../../../affiliation/affiliation.js"
 import { OutOfBattleSquaddieTestSetup } from "../../../testUtils/outOfBattleSquaddieTestSetup.js"
 import type { OutOfBattleSquaddieManager } from "../../../squaddie/outOfBattle/outOfBattleSquaddieManager.js"
@@ -227,9 +227,9 @@ describe("Squaddie resolves actions on themself", () => {
             },
         })
 
-        ApplyResultService.applyResultsToSquaddies({
+        ApplySquaddieChangeService.applyChangesToSquaddies({
             inBattleSquaddieManager,
-            results,
+            squaddieChanges: results,
         })
 
         expect(
@@ -284,9 +284,9 @@ describe("Squaddie resolves actions on themself", () => {
             })
         ).toEqual(0)
 
-        ApplyResultService.applyResultsToSquaddies({
+        ApplySquaddieChangeService.applyChangesToSquaddies({
             inBattleSquaddieManager,
-            results,
+            squaddieChanges: results,
         })
 
         expect(
@@ -367,7 +367,7 @@ describe("Squaddie resolves actions on themself", () => {
         })
 
         describe("Generate and apply results", () => {
-            let results: SquaddieActionResult[]
+            let results: SquaddieChange[]
 
             beforeEach(() => {
                 results = SquaddieActionResultCalculator.calculateResult({
@@ -426,9 +426,9 @@ describe("Squaddie resolves actions on themself", () => {
 
             describe("can apply results to move the squaddie", () => {
                 beforeEach(() => {
-                    ApplyResultService.applyResultsToSquaddies({
+                    ApplySquaddieChangeService.applyChangesToSquaddies({
                         inBattleSquaddieManager,
-                        results,
+                        squaddieChanges: results,
                         map: {
                             manager: mapManager,
                             mapId: "map",

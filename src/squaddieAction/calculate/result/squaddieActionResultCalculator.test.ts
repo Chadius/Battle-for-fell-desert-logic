@@ -23,8 +23,30 @@ import { SquaddieActionCollectionService } from "../../squaddieActionCollection.
 import { SquaddieIdConverterService } from "../../../squaddie/idConverterService.js"
 import { SquaddieAffiliation } from "../../../affiliation/affiliation.js"
 import { OutOfBattleSquaddieTestSetup } from "../../../testUtils/outOfBattleSquaddieTestSetup.js"
-import { ApplyResultService } from "../../apply/applyResultService.js"
-import { BattleSquaddieIdService } from "../../../squaddie/inBattle/battleSquaddieId.js"
+import { ApplySquaddieChangeService } from "../../apply/applySquaddieChangeService"
+import {
+    type BattleSquaddieId,
+    BattleSquaddieIdService,
+} from "../../../squaddie/inBattle/battleSquaddieId.js"
+import type { SquaddieChange } from "./squaddieChange.js"
+import {
+    SquaddieConditionService,
+    SquaddieConditionSource,
+    SquaddieConditionType,
+} from "../../../proficiency/squaddieCondition.js"
+
+const getNetDamageTo = (
+    battleSquaddieId: BattleSquaddieId,
+    targetResult: { squaddieChanges: SquaddieChange[] } | undefined
+): number | undefined =>
+    targetResult?.squaddieChanges.find(
+        (change) =>
+            change.damage != undefined &&
+            BattleSquaddieIdService.isSameSquaddie(
+                change.battleSquaddieId,
+                battleSquaddieId
+            )
+    )?.damage?.net
 
 describe("SquaddieActionResultCalculator", () => {
     describe("calculateDegreeOfSuccessForTargets", () => {
@@ -406,7 +428,7 @@ describe("SquaddieActionResultCalculator", () => {
             )
         })
 
-        it("generates action results for targets", () => {
+        it("deals the action's damage to the target", () => {
             rollGenerator = new RollGenerator([3, 4])
 
             const result =
@@ -424,37 +446,55 @@ describe("SquaddieActionResultCalculator", () => {
             const targetKey = SquaddieIdConverterService.squaddieIdToKey(target)
             const targetResult = result.targetResults.get(targetKey)
 
-            expect(targetResult?.squaddieActionResults).toBeDefined()
-            expect(targetResult?.squaddieActionResults.length).toBeGreaterThan(
-                0
-            )
+            expect(getNetDamageTo(target, targetResult)).toBe(2)
         })
 
-        it("handles multiple targets independently", () => {
+        it("hits a lightly armored target and misses a heavily armored one with the same roll", () => {
             rollGenerator = new RollGenerator([3, 4])
 
-            const target2Squaddie = OutOfBattleSquaddieService.new({
-                id: "target2",
+            const armoredSquaddie = OutOfBattleSquaddieService.new({
+                id: "armored-target",
                 actionIds: [],
                 attributeSheetId: "soldier",
                 affiliation: SquaddieAffiliation.ENEMY,
             })
-            outOfBattleSquaddieManager.addOrUpdateSquaddie(target2Squaddie)
+            outOfBattleSquaddieManager.addOrUpdateSquaddie(armoredSquaddie)
 
-            const { inBattleSquaddieId: target2Id } =
+            const { inBattleSquaddieId: armoredTargetId } =
                 inBattleSquaddieManager.createNewSquaddie({
-                    outOfBattleSquaddieId: "target2",
+                    outOfBattleSquaddieId: "armored-target",
                 })
-            const target2 = {
-                inBattleSquaddieId: target2Id,
-                outOfBattleSquaddieId: "target2",
+            const armoredTarget = {
+                inBattleSquaddieId: armoredTargetId,
+                outOfBattleSquaddieId: "armored-target",
             }
+
+            inBattleSquaddieManager.addConditionsToSquaddie({
+                battleSquaddieId: armoredTarget,
+                conditions: [
+                    SquaddieConditionService.new({
+                        type: SquaddieConditionType.ARMOR,
+                        amount: { amount: 9 },
+                        duration: undefined,
+                        source: SquaddieConditionSource.PHYSICAL,
+                    }),
+                ],
+            })
+            const missableAction = SquaddieActionService.new({
+                ...testAction,
+                id: "missable-action",
+                degreesOfSuccess: [
+                    DegreeOfSuccess.SUCCESS,
+                    DegreeOfSuccess.FAILURE,
+                ],
+            })
+            actionManager.addOrUpdate(missableAction)
 
             const result =
                 SquaddieActionResultCalculator.calculateActionResultsWithRolls({
                     actor,
-                    targets: [target, target2],
-                    action: { id: testAction.id },
+                    targets: [target, armoredTarget],
+                    action: { id: missableAction.id },
                     managers: {
                         inBattleSquaddieManager,
                         squaddieActionManager: actionManager,
@@ -462,15 +502,20 @@ describe("SquaddieActionResultCalculator", () => {
                     rollGenerator,
                 })
 
-            expect(result.targetResults.size).toBe(2)
-
-            const targetKey1 =
+            const targetResult = result.targetResults.get(
                 SquaddieIdConverterService.squaddieIdToKey(target)
-            const targetKey2 =
-                SquaddieIdConverterService.squaddieIdToKey(target2)
-
-            expect(result.targetResults.has(targetKey1)).toBe(true)
-            expect(result.targetResults.has(targetKey2)).toBe(true)
+            )
+            const armoredTargetResult = result.targetResults.get(
+                SquaddieIdConverterService.squaddieIdToKey(armoredTarget)
+            )
+            expect(targetResult?.degreeOfSuccess).toBe(DegreeOfSuccess.SUCCESS)
+            expect(getNetDamageTo(target, targetResult)).toBe(2)
+            expect(armoredTargetResult?.degreeOfSuccess).toBe(
+                DegreeOfSuccess.FAILURE
+            )
+            expect(
+                getNetDamageTo(armoredTarget, armoredTargetResult)
+            ).toBeUndefined()
         })
 
         describe("when howToDetermineDegreeOfSuccess is AUTOMATIC_SUCCESS", () => {
@@ -544,7 +589,7 @@ describe("SquaddieActionResultCalculator", () => {
                 ).toBe(DegreeOfSuccess.SUCCESS)
             })
 
-            it("still calculates action results with effects applied", () => {
+            it("still deals the action's damage to the target", () => {
                 rollGenerator = new RollGenerator([4, 5])
 
                 const result =
@@ -564,10 +609,7 @@ describe("SquaddieActionResultCalculator", () => {
                 const targetKey =
                     SquaddieIdConverterService.squaddieIdToKey(target)
                 const targetResult = result.targetResults.get(targetKey)
-                expect(targetResult?.squaddieActionResults).toBeDefined()
-                expect(
-                    targetResult?.squaddieActionResults.length
-                ).toBeGreaterThan(0)
+                expect(getNetDamageTo(target, targetResult)).toBe(2)
             })
 
             it("does not consume the roll generator", () => {
@@ -862,9 +904,9 @@ describe("SquaddieActionResultCalculator", () => {
                     )
 
                 for (const [, targetResult] of result.targetResults) {
-                    ApplyResultService.applyResultsToSquaddies({
+                    ApplySquaddieChangeService.applyChangesToSquaddies({
                         inBattleSquaddieManager,
-                        results: targetResult.squaddieActionResults,
+                        squaddieChanges: targetResult.squaddieChanges,
                     })
                 }
 
@@ -934,7 +976,7 @@ describe("SquaddieActionResultCalculator", () => {
                 },
                 degreeOfSuccess: DegreeOfSuccess.SUCCESS,
                 chanceOutOf36: 21,
-                squaddieActionResults: [
+                squaddieChanges: [
                     {
                         battleSquaddieId: {
                             inBattleSquaddieId: 1,
@@ -962,8 +1004,8 @@ describe("SquaddieActionResultCalculator", () => {
             })
             expect(serialized.degreeOfSuccess).toBe(DegreeOfSuccess.SUCCESS)
             expect(serialized.chanceOutOf36).toBe(21)
-            expect(serialized.squaddieActionResults.length).toBe(1)
-            expect(serialized.squaddieActionResults[0].damage?.net).toBe(2)
+            expect(serialized.squaddieChanges.length).toBe(1)
+            expect(serialized.squaddieChanges[0].damage?.net).toBe(2)
         })
 
         it("converts array of results with serialize", () => {
@@ -975,7 +1017,7 @@ describe("SquaddieActionResultCalculator", () => {
                     },
                     degreeOfSuccess: DegreeOfSuccess.SUCCESS,
                     chanceOutOf36: 21,
-                    squaddieActionResults: [
+                    squaddieChanges: [
                         {
                             battleSquaddieId: {
                                 inBattleSquaddieId: 1,
@@ -991,7 +1033,7 @@ describe("SquaddieActionResultCalculator", () => {
                     },
                     degreeOfSuccess: DegreeOfSuccess.CRITICAL,
                     chanceOutOf36: 6,
-                    squaddieActionResults: [
+                    squaddieChanges: [
                         {
                             battleSquaddieId: {
                                 inBattleSquaddieId: 1,
@@ -1020,7 +1062,7 @@ describe("SquaddieActionResultCalculator", () => {
                 },
                 degreeOfSuccess: DegreeOfSuccess.SUCCESS,
                 chanceOutOf36: 21,
-                squaddieActionResults: [
+                squaddieChanges: [
                     {
                         battleSquaddieId: {
                             inBattleSquaddieId: 1,
@@ -1042,7 +1084,7 @@ describe("SquaddieActionResultCalculator", () => {
             expect(parsed.battleSquaddieId).toEqual(
                 forecastedResult.battleSquaddieId
             )
-            expect(parsed.squaddieActionResults[0].healing.net).toBe(3)
+            expect(parsed.squaddieChanges[0].healing.net).toBe(3)
         })
     })
 

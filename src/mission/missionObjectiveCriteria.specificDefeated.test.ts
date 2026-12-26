@@ -4,8 +4,8 @@ import {
     MissionObjectiveCriteriaType,
 } from "./missionObjectiveCriteria.js"
 import { SquaddieIdConverterService } from "../squaddie/idConverterService.js"
-import type { ActionResult } from "./actionResult.js"
-import type { SquaddieActionResult } from "../squaddieAction/calculate/result/squaddieActionResult.js"
+import type { ResolvedAction } from "./resolvedAction.js"
+import type { SquaddieChange } from "../squaddieAction/calculate/result/squaddieChange.js"
 import { DegreeOfSuccess } from "../degreesOfSuccess/degreeOfSuccess.js"
 import { InBattleSquaddieManager } from "../squaddie/inBattle/inBattleSquaddieManager.js"
 import { InBattleSquaddieCollectionService } from "../squaddie/inBattle/inBattleSquaddieCollection.js"
@@ -244,19 +244,20 @@ describe("SpecificSquaddiesDefeatedCriteria", () => {
             outOfBattleSquaddieId: "goblin",
         })
 
-        const makeActionResult = (
-            squaddieActionResults: SquaddieActionResult[]
-        ): ActionResult => ({
-            actorSquaddieKey: actorSquaddieKey,
+        const makeResolvedAction = (
+            squaddieChanges: SquaddieChange[]
+        ): ResolvedAction => ({
+            actionId: "attack",
+            actorSquaddieKey,
             targetResults: {
                 [targetKey]: {
                     degreeOfSuccess: DegreeOfSuccess.CRITICAL,
-                    squaddieActionResults,
+                    squaddieChanges,
                 },
             },
         })
 
-        it("returns false when no actionResult provided", () => {
+        it("returns false when no resolvedAction provided", () => {
             const criteria =
                 MissionObjectiveCriteriaService.newSpecificSquaddiesDefeatedCriteria(
                     { outOfBattleSquaddieIds: ["goblin"] }
@@ -267,13 +268,13 @@ describe("SpecificSquaddiesDefeatedCriteria", () => {
             ).toBe(false)
         })
 
-        it("returns false when actionResult has no KO", () => {
+        it("returns false when resolvedAction has no KO", () => {
             const criteria =
                 MissionObjectiveCriteriaService.newSpecificSquaddiesDefeatedCriteria(
                     { outOfBattleSquaddieIds: ["goblin"] }
                 )
 
-            const actionResult = makeActionResult([
+            const resolvedAction = makeResolvedAction([
                 {
                     battleSquaddieId: {
                         inBattleSquaddieId: 1,
@@ -285,7 +286,7 @@ describe("SpecificSquaddiesDefeatedCriteria", () => {
 
             expect(
                 MissionObjectiveCriteriaService.isSatisfied(criteria, manager, {
-                    actionResult,
+                    resolvedAction,
                 })
             ).toBe(false)
         })
@@ -296,7 +297,7 @@ describe("SpecificSquaddiesDefeatedCriteria", () => {
                     { outOfBattleSquaddieIds: ["goblin"] }
                 )
 
-            const actionResult = makeActionResult([
+            const resolvedAction = makeResolvedAction([
                 {
                     battleSquaddieId: {
                         inBattleSquaddieId: 1,
@@ -314,7 +315,7 @@ describe("SpecificSquaddiesDefeatedCriteria", () => {
 
             expect(
                 MissionObjectiveCriteriaService.isSatisfied(criteria, manager, {
-                    actionResult,
+                    resolvedAction,
                 })
             ).toBe(true)
         })
@@ -325,7 +326,7 @@ describe("SpecificSquaddiesDefeatedCriteria", () => {
                     { outOfBattleSquaddieIds: ["goblin"] }
                 )
 
-            const actionResult = makeActionResult([
+            const resolvedAction = makeResolvedAction([
                 {
                     battleSquaddieId: {
                         inBattleSquaddieId: 1,
@@ -343,7 +344,7 @@ describe("SpecificSquaddiesDefeatedCriteria", () => {
 
             expect(
                 MissionObjectiveCriteriaService.isSatisfied(criteria, manager, {
-                    actionResult,
+                    resolvedAction,
                 })
             ).toBe(false)
         })
@@ -354,12 +355,13 @@ describe("SpecificSquaddiesDefeatedCriteria", () => {
                     { outOfBattleSquaddieIds: ["attacker"] }
                 )
 
-            const actionResult: ActionResult = {
-                actorSquaddieKey: actorSquaddieKey,
+            const resolvedAction: ResolvedAction = {
+                actionId: "attack",
+                actorSquaddieKey,
                 targetResults: {
                     [actorSquaddieKey]: {
                         degreeOfSuccess: DegreeOfSuccess.CRITICAL,
-                        squaddieActionResults: [
+                        squaddieChanges: [
                             {
                                 battleSquaddieId: {
                                     inBattleSquaddieId: 0,
@@ -380,7 +382,7 @@ describe("SpecificSquaddiesDefeatedCriteria", () => {
 
             expect(
                 MissionObjectiveCriteriaService.isSatisfied(criteria, manager, {
-                    actionResult,
+                    resolvedAction,
                 })
             ).toBe(false)
         })
@@ -398,7 +400,7 @@ describe("SpecificSquaddiesDefeatedCriteria", () => {
                     }
                 )
 
-            const actionResult = makeActionResult([
+            const resolvedAction = makeResolvedAction([
                 {
                     battleSquaddieId: {
                         inBattleSquaddieId: 1,
@@ -416,7 +418,7 @@ describe("SpecificSquaddiesDefeatedCriteria", () => {
 
             expect(
                 MissionObjectiveCriteriaService.isSatisfied(criteria, manager, {
-                    actionResult,
+                    resolvedAction,
                 })
             ).toBe(true)
         })
@@ -434,7 +436,7 @@ describe("SpecificSquaddiesDefeatedCriteria", () => {
                     }
                 )
 
-            const actionResult = makeActionResult([
+            const resolvedAction = makeResolvedAction([
                 {
                     battleSquaddieId: {
                         inBattleSquaddieId: 1,
@@ -452,7 +454,7 @@ describe("SpecificSquaddiesDefeatedCriteria", () => {
 
             expect(
                 MissionObjectiveCriteriaService.isSatisfied(criteria, manager, {
-                    actionResult,
+                    resolvedAction,
                 })
             ).toBe(false)
         })
@@ -463,7 +465,7 @@ describe("SpecificSquaddiesDefeatedCriteria", () => {
                     { outOfBattleSquaddieIds: ["boss"] }
                 )
 
-            const actionResult = makeActionResult([
+            const resolvedAction = makeResolvedAction([
                 {
                     battleSquaddieId: {
                         inBattleSquaddieId: 1,
@@ -481,7 +483,7 @@ describe("SpecificSquaddiesDefeatedCriteria", () => {
 
             expect(
                 MissionObjectiveCriteriaService.isSatisfied(criteria, manager, {
-                    actionResult,
+                    resolvedAction,
                 })
             ).toBe(false)
         })
@@ -497,12 +499,13 @@ describe("SpecificSquaddiesDefeatedCriteria", () => {
                 outOfBattleSquaddieId: "survivor",
             })
 
-            const actionResult: ActionResult = {
-                actorSquaddieKey: actorSquaddieKey,
+            const resolvedAction: ResolvedAction = {
+                actionId: "attack",
+                actorSquaddieKey,
                 targetResults: {
                     [targetKey]: {
                         degreeOfSuccess: DegreeOfSuccess.CRITICAL,
-                        squaddieActionResults: [
+                        squaddieChanges: [
                             {
                                 battleSquaddieId: {
                                     inBattleSquaddieId: 1,
@@ -520,7 +523,7 @@ describe("SpecificSquaddiesDefeatedCriteria", () => {
                     },
                     [survivorKey]: {
                         degreeOfSuccess: DegreeOfSuccess.SUCCESS,
-                        squaddieActionResults: [
+                        squaddieChanges: [
                             {
                                 battleSquaddieId: {
                                     inBattleSquaddieId: 2,
@@ -541,7 +544,7 @@ describe("SpecificSquaddiesDefeatedCriteria", () => {
 
             expect(
                 MissionObjectiveCriteriaService.isSatisfied(criteria, manager, {
-                    actionResult,
+                    resolvedAction,
                 })
             ).toBe(true)
         })

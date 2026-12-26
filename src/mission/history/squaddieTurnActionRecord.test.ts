@@ -8,9 +8,9 @@ import {
     SquaddieActionService,
 } from "../../squaddieAction/squaddieAction.js"
 import {
-    type SerializedSquaddieActionResult,
-    type SquaddieActionResult,
-} from "../../squaddieAction/calculate/result/squaddieActionResult.js"
+    type SerializedSquaddieChange,
+    type SquaddieChange,
+} from "../../squaddieAction/calculate/result/squaddieChange.js"
 import { AttributeScore } from "../../proficiency/attributeScore.js"
 import {
     SquaddieConditionDecaysAt,
@@ -32,7 +32,7 @@ describe("SquaddieTurnActionRecordService", () => {
                 id: "action1",
             } as SquaddieAction
 
-            const result: SquaddieActionResult = {
+            const squaddieChange: SquaddieChange = {
                 battleSquaddieId: {
                     inBattleSquaddieId: 1,
                     outOfBattleSquaddieId: "squaddie1",
@@ -41,12 +41,12 @@ describe("SquaddieTurnActionRecordService", () => {
 
             const entry = SquaddieTurnActionRecordService.new({
                 action,
-                results: [result],
+                squaddieChanges: [squaddieChange],
             })
 
             expect(entry.action.id).toBe("action1")
-            expect(entry.results).toHaveLength(1)
-            expect(entry.results[0].battleSquaddieId).toEqual({
+            expect(entry.squaddieChanges).toHaveLength(1)
+            expect(entry.squaddieChanges[0].battleSquaddieId).toEqual({
                 inBattleSquaddieId: 1,
                 outOfBattleSquaddieId: "squaddie1",
             })
@@ -57,7 +57,7 @@ describe("SquaddieTurnActionRecordService", () => {
                 id: "action1",
             } as SquaddieAction
 
-            const result: SquaddieActionResult = {
+            const squaddieChange: SquaddieChange = {
                 battleSquaddieId: {
                     inBattleSquaddieId: 1,
                     outOfBattleSquaddieId: "squaddie1",
@@ -70,10 +70,10 @@ describe("SquaddieTurnActionRecordService", () => {
 
             const entry = SquaddieTurnActionRecordService.new({
                 action,
-                results: [result],
+                squaddieChanges: [squaddieChange],
             })
 
-            expect(entry.results[0].actionPoints).toEqual({
+            expect(entry.squaddieChanges[0].actionPoints).toEqual({
                 spent: 2,
                 restore: { net: 1, raw: 1 },
             })
@@ -84,7 +84,7 @@ describe("SquaddieTurnActionRecordService", () => {
                 id: "action1",
             } as SquaddieAction
 
-            const result: SquaddieActionResult = {
+            const squaddieChange: SquaddieChange = {
                 battleSquaddieId: {
                     inBattleSquaddieId: 1,
                     outOfBattleSquaddieId: "squaddie1",
@@ -100,10 +100,10 @@ describe("SquaddieTurnActionRecordService", () => {
 
             const entry = SquaddieTurnActionRecordService.new({
                 action,
-                results: [result],
+                squaddieChanges: [squaddieChange],
             })
 
-            expect(entry.results[0].damage).toEqual({
+            expect(entry.squaddieChanges[0].damage).toEqual({
                 net: 10,
                 raw: 12,
                 absorbed: 2,
@@ -117,7 +117,7 @@ describe("SquaddieTurnActionRecordService", () => {
                 id: "action1",
             } as SquaddieAction
 
-            const result: SquaddieActionResult = {
+            const squaddieChange: SquaddieChange = {
                 battleSquaddieId: {
                     inBattleSquaddieId: 1,
                     outOfBattleSquaddieId: "squaddie1",
@@ -127,10 +127,10 @@ describe("SquaddieTurnActionRecordService", () => {
 
             const entry = SquaddieTurnActionRecordService.new({
                 action,
-                results: [result],
+                squaddieChanges: [squaddieChange],
             })
 
-            expect(entry.results[0].healing).toEqual({ net: 5, raw: 5 })
+            expect(entry.squaddieChanges[0].healing).toEqual({ net: 5, raw: 5 })
         })
 
         it("creates entry with conditions added", () => {
@@ -138,7 +138,7 @@ describe("SquaddieTurnActionRecordService", () => {
                 id: "action1",
             } as SquaddieAction
 
-            const result: SquaddieActionResult = {
+            const squaddieChange: SquaddieChange = {
                 battleSquaddieId: {
                     inBattleSquaddieId: 1,
                     outOfBattleSquaddieId: "squaddie1",
@@ -158,11 +158,11 @@ describe("SquaddieTurnActionRecordService", () => {
 
             const entry = SquaddieTurnActionRecordService.new({
                 action,
-                results: [result],
+                squaddieChanges: [squaddieChange],
             })
 
-            expect(entry.results[0].conditionsAdded).toHaveLength(1)
-            expect(entry.results[0].conditionsAdded?.[0].type).toBe(
+            expect(entry.squaddieChanges[0].conditionsAdded).toHaveLength(1)
+            expect(entry.squaddieChanges[0].conditionsAdded?.[0].type).toBe(
                 SquaddieConditionType.HUSTLE
             )
         })
@@ -172,7 +172,7 @@ describe("SquaddieTurnActionRecordService", () => {
                 id: "action1",
             } as SquaddieAction
 
-            const result: SquaddieActionResult = {
+            const squaddieChange: SquaddieChange = {
                 battleSquaddieId: {
                     inBattleSquaddieId: 1,
                     outOfBattleSquaddieId: "squaddie1",
@@ -189,12 +189,17 @@ describe("SquaddieTurnActionRecordService", () => {
 
             const entry = SquaddieTurnActionRecordService.new({
                 action,
-                results: [result],
+                squaddieChanges: [squaddieChange],
             })
 
-            const clonedSteps = entry.results[0].movement?.expectedPath.steps
-            expect(clonedSteps).toEqual(result.movement?.expectedPath.steps)
-            expect(clonedSteps).not.toBe(result.movement?.expectedPath.steps)
+            const clonedSteps =
+                entry.squaddieChanges[0].movement?.expectedPath.steps
+            expect(clonedSteps).toEqual(
+                squaddieChange.movement?.expectedPath.steps
+            )
+            expect(clonedSteps).not.toBe(
+                squaddieChange.movement?.expectedPath.steps
+            )
         })
 
         it("throws error if action has no id", () => {
@@ -204,7 +209,7 @@ describe("SquaddieTurnActionRecordService", () => {
                     effectOnActor: { [DegreeOfSuccess.SUCCESS]: {} },
                 })
             )
-            const result: SquaddieActionResult = {
+            const squaddieChange: SquaddieChange = {
                 battleSquaddieId: {
                     inBattleSquaddieId: 1,
                     outOfBattleSquaddieId: "squaddie1",
@@ -214,7 +219,7 @@ describe("SquaddieTurnActionRecordService", () => {
             expect(() =>
                 SquaddieTurnActionRecordService.new({
                     action,
-                    results: [result],
+                    squaddieChanges: [squaddieChange],
                 })
             ).toThrow(
                 "[SquaddieTurnActionRecordService.new]: action must have id"
@@ -225,12 +230,12 @@ describe("SquaddieTurnActionRecordService", () => {
             const action: SquaddieAction = {
                 id: "action1",
             } as SquaddieAction
-            const result = {} as SquaddieActionResult
+            const squaddieChange = {} as SquaddieChange
 
             expect(() =>
                 SquaddieTurnActionRecordService.new({
                     action,
-                    results: [result],
+                    squaddieChanges: [squaddieChange],
                 })
             ).toThrow(
                 "[SquaddieTurnActionRecordService.new]: result must have a battleSquaddieId"
@@ -242,7 +247,7 @@ describe("SquaddieTurnActionRecordService", () => {
         it("deserializes valid data", () => {
             const data = {
                 action: { id: "action1", name: "Attack" },
-                results: [
+                squaddieChanges: [
                     {
                         battleSquaddieId: {
                             inBattleSquaddieId: 1,
@@ -262,14 +267,14 @@ describe("SquaddieTurnActionRecordService", () => {
             const entry = SquaddieTurnActionRecordService.createFromJSON(data)
 
             expect(entry.action.id).toBe("action1")
-            expect(entry.results).toHaveLength(1)
-            expect(entry.results[0].damage?.net).toBe(10)
+            expect(entry.squaddieChanges).toHaveLength(1)
+            expect(entry.squaddieChanges[0].damage?.net).toBe(10)
         })
 
         it("deserializes dispel with plain object", () => {
             const data = {
                 action: { id: "action1", name: "Dispel" },
-                results: [
+                squaddieChanges: [
                     {
                         battleSquaddieId: {
                             inBattleSquaddieId: 1,
@@ -303,9 +308,11 @@ describe("SquaddieTurnActionRecordService", () => {
 
             const entry = SquaddieTurnActionRecordService.createFromJSON(data)
 
-            expect(entry.results[0].dispel?.dispelledConditions).toBeDefined()
             expect(
-                entry.results[0].dispel?.dispelledConditions?.get(
+                entry.squaddieChanges[0].dispel?.dispelledConditions
+            ).toBeDefined()
+            expect(
+                entry.squaddieChanges[0].dispel?.dispelledConditions?.get(
                     SquaddieConditionType.SLOWED
                 )
             ).toHaveLength(1)
@@ -314,13 +321,13 @@ describe("SquaddieTurnActionRecordService", () => {
         it("throws error for invalid action data", () => {
             const data = {
                 action: withoutId({ id: "action1" }),
-                results: [
+                squaddieChanges: [
                     {
                         battleSquaddieId: {
                             inBattleSquaddieId: 1,
                             outOfBattleSquaddieId: "squaddie1",
                         },
-                    } as SerializedSquaddieActionResult,
+                    } as SerializedSquaddieChange,
                 ],
             }
 
@@ -334,7 +341,7 @@ describe("SquaddieTurnActionRecordService", () => {
         it("throws error for invalid result data", () => {
             const data = {
                 action: { id: "action1", name: "Attack" },
-                results: [{} as SerializedSquaddieActionResult],
+                squaddieChanges: [{} as SerializedSquaddieChange],
             }
 
             expect(() =>
@@ -353,7 +360,7 @@ describe("SquaddieTurnActionRecordService", () => {
                 id: "action1",
             } as SquaddieAction
 
-            const result: SquaddieActionResult = {
+            const squaddieChange: SquaddieChange = {
                 battleSquaddieId: {
                     inBattleSquaddieId: 1,
                     outOfBattleSquaddieId: "squaddie1",
@@ -369,7 +376,7 @@ describe("SquaddieTurnActionRecordService", () => {
 
             entry = SquaddieTurnActionRecordService.new({
                 action,
-                results: [result],
+                squaddieChanges: [squaddieChange],
             })
         })
 
@@ -419,7 +426,7 @@ describe("SquaddieTurnActionRecordService", () => {
                 },
             ])
 
-            const result: SquaddieActionResult = {
+            const squaddieChange: SquaddieChange = {
                 battleSquaddieId: {
                     inBattleSquaddieId: 1,
                     outOfBattleSquaddieId: "squaddie1",
@@ -463,7 +470,7 @@ describe("SquaddieTurnActionRecordService", () => {
 
             const entry = SquaddieTurnActionRecordService.new({
                 action,
-                results: [result],
+                squaddieChanges: [squaddieChange],
             })
 
             const serialized = SquaddieTurnActionRecordService.serialize(entry)
@@ -473,17 +480,19 @@ describe("SquaddieTurnActionRecordService", () => {
                 SquaddieTurnActionRecordService.createFromJSON(parsed)
 
             expect(deserialized.action.id).toBe("action1")
-            expect(deserialized.results).toHaveLength(1)
-            expect(deserialized.results[0].damage?.net).toBe(10)
-            expect(deserialized.results[0].healing?.net).toBe(5)
-            expect(deserialized.results[0].conditionsAdded).toHaveLength(1)
+            expect(deserialized.squaddieChanges).toHaveLength(1)
+            expect(deserialized.squaddieChanges[0].damage?.net).toBe(10)
+            expect(deserialized.squaddieChanges[0].healing?.net).toBe(5)
             expect(
-                deserialized.results[0].dispel?.dispelledConditions?.get(
+                deserialized.squaddieChanges[0].conditionsAdded
+            ).toHaveLength(1)
+            expect(
+                deserialized.squaddieChanges[0].dispel?.dispelledConditions?.get(
                     SquaddieConditionType.SLOWED
                 )
             ).toHaveLength(1)
             expect(
-                deserialized.results[0].movement?.expectedPath.steps
+                deserialized.squaddieChanges[0].movement?.expectedPath.steps
             ).toHaveLength(2)
         })
     })

@@ -314,7 +314,7 @@ The battle stage replays each melee attack after the fact. Next it should show t
 animation: the actor, the target, the action, the degree of success and the chance of success. After
 that it should show what the action did, such as an HP meter draining or the conditions added.
 
-Most of this is already in `ActionResult`. Two things are not:
+Most of this is already in `ResolvedAction`. Two things are not:
 
 - **The odds.** `chanceOutOf36` only exists in `previewReadiedActionAndForecastResults()`, while an
   action is readied. Once `useActionAndGetResults()` runs, the result keeps the rolls (`actorRoll`,
@@ -332,13 +332,13 @@ squaddie before every action.
 
 ### What's needed
 
-Two fields on `TargetResult` (`logic/src/mission/targetResult.ts`), filled in for every squaddie in
-`ActionResult.targetResults` by `useActionAndGetResults()`:
+Two fields on `TargetResult` (`logic/src/squaddieAction/calculate/result/targetResult.ts`), filled in for every squaddie in
+`ResolvedAction.targetResults` by `useActionAndGetResults()`:
 
 ```ts
 export interface TargetResult {
     degreeOfSuccess: TDegreeOfSuccess
-    squaddieActionResults: SquaddieActionResult[]
+    squaddieChanges: SquaddieChange[]
     targetRoll?: [number, number]
 
     chanceOutOf36ByDegreeOfSuccess: Record<TDegreeOfSuccess, number>
@@ -362,8 +362,8 @@ export interface TargetResult {
   through `getSquaddieInfo()` and `getActionById()` as it does now. This also keeps display text out
   of `logic`, in line with the direction that `logic` emits stable codes and the front end owns the
   wording.
-- **The action id.** `ActionResult.actionId` already carries it.
-- **Damage, healing and conditions.** `SquaddieActionResult` already carries `damage` (`net`, `raw`,
+- **The action id.** `ResolvedAction.actionId` already carries it.
+- **Damage, healing and conditions.** `SquaddieChange` already carries `damage` (`net`, `raw`,
   `absorbed`, `willKo`, `type`), `healing`, `conditionsAdded`, `dispel` and `treat`.
 - **A snapshot of each squaddie's conditions before and after.** The added, dispelled and treated
   lists describe the change. Raise it separately if the stage ever shows a target's whole condition
@@ -376,7 +376,7 @@ export interface TargetResult {
 ### Status
 
 Not started. Checked against `logic` @ `b2a9bbb`: `TargetResult` is
-`{ degreeOfSuccess, squaddieActionResults, targetRoll? }`, and `MissionEngine.useActionAndGetResults()`
+`{ degreeOfSuccess, squaddieChanges, targetRoll? }`, and `MissionEngine.useActionAndGetResults()`
 copies the manager's per-target results into it unchanged (`serializeTargetResults`).
 
 ---

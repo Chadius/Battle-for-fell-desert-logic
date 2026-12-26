@@ -1,3 +1,4 @@
+import type { BattleSquaddieId } from "../../../squaddie/inBattle/battleSquaddieId.js"
 import { BattleSquaddieIdService } from "../../../squaddie/inBattle/battleSquaddieId.js"
 import type { InBattleSquaddieManager } from "../../../squaddie/inBattle/inBattleSquaddieManager.js"
 import type { SquaddieActionManager } from "../../squaddieActionManager.js"
@@ -37,13 +38,12 @@ import {
 } from "../../../coordinateMap/offsetCoordinate.js"
 import type { AStarGraph } from "../../../aStarSearch/aStarGraph.js"
 import { DegreeOfSuccess } from "../../../degreesOfSuccess/degreeOfSuccess.js"
-import type { SquaddieActionResult } from "../result/squaddieActionResult.js"
+import type { SquaddieChange } from "../result/squaddieChange.js"
 import {
     type SquaddieActionRejection,
     SquaddieActionRejectionReason,
 } from "./squaddieActionRejection.js"
 import { SquaddieIdConverterService } from "../../../squaddie/idConverterService.js"
-import type { BattleSquaddieId } from "../../../squaddie/inBattle/battleSquaddieId.js"
 import type { InBattleSquaddie } from "../../../squaddie/inBattle/inBattleSquaddie.js"
 import { AoeTargetResolutionService } from "../aoe/aoeTargetResolutionService.js"
 import { LineOfSightService } from "../../../coordinateMap/lineOfSightService.js"
@@ -1437,31 +1437,37 @@ const applyMovementOverrides = ({
     return searchLimits
 }
 
-const squaddieActionResultHasEffect = (
-    result: SquaddieActionResult
-): boolean => {
-    if (result.damage?.net != undefined && result.damage.net > 0) return true
-    if (result.healing?.net != undefined && result.healing.net > 0) return true
+const squaddieChangeHasEffect = (squaddieChange: SquaddieChange): boolean => {
     if (
-        result.conditionsAdded != undefined &&
-        result.conditionsAdded.length > 0
+        squaddieChange.damage?.net != undefined &&
+        squaddieChange.damage.net > 0
     )
         return true
     if (
-        result.dispel?.dispelledConditions?.size != undefined &&
-        result.dispel.dispelledConditions.size > 0
+        squaddieChange.healing?.net != undefined &&
+        squaddieChange.healing.net > 0
     )
         return true
     if (
-        result.treat?.treatedConditions?.size != undefined &&
-        result.treat.treatedConditions.size > 0
+        squaddieChange.conditionsAdded != undefined &&
+        squaddieChange.conditionsAdded.length > 0
     )
         return true
-    if (result.movement?.expectedPath != undefined) return true
+    if (
+        squaddieChange.dispel?.dispelledConditions?.size != undefined &&
+        squaddieChange.dispel.dispelledConditions.size > 0
+    )
+        return true
+    if (
+        squaddieChange.treat?.treatedConditions?.size != undefined &&
+        squaddieChange.treat.treatedConditions.size > 0
+    )
+        return true
+    if (squaddieChange.movement?.expectedPath != undefined) return true
 
     return (
-        result.actionPoints?.restore?.net != undefined &&
-        result.actionPoints.restore.net > 0
+        squaddieChange.actionPoints?.restore?.net != undefined &&
+        squaddieChange.actionPoints.restore.net > 0
     )
 }
 
@@ -1515,7 +1521,7 @@ const validateTargetsCanBeAffected = ({
             )
         )
 
-        return targetResults.some(squaddieActionResultHasEffect)
+        return targetResults.some(squaddieChangeHasEffect)
     })
 
     if (!hasAffectedTarget) {
@@ -2364,7 +2370,7 @@ const checkIfActionHasEffectOnTargets = ({
             )
         )
 
-        return targetResults.some(squaddieActionResultHasEffect)
+        return targetResults.some(squaddieChangeHasEffect)
     })
 }
 

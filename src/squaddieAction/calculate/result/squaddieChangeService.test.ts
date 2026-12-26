@@ -1,20 +1,93 @@
-import { describe, expect, it } from "vitest"
+import { beforeEach, describe, expect, it } from "vitest"
 import {
-    type SquaddieActionResult,
-    SquaddieActionResultService,
-} from "./squaddieActionResult.js"
+    type SerializedSquaddieChange,
+    type SquaddieChange,
+    SquaddieChangeService,
+} from "./squaddieChange.js"
+import { AttributeScore } from "../../../proficiency/attributeScore.js"
+import { CoordinateMovePathMoveType } from "../../../coordinateMap/path/path.js"
 import {
     type SquaddieCondition,
+    SquaddieConditionDecaysAt,
     SquaddieConditionService,
     SquaddieConditionSource,
     SquaddieConditionType,
-    type TSquaddieConditionType,
 } from "../../../proficiency/squaddieCondition.js"
 
-describe("SquaddieActionResultService", () => {
+const createSlowed = (amount: number): SquaddieCondition =>
+    SquaddieConditionService.new({
+        type: SquaddieConditionType.SLOWED,
+        amount: { amount },
+        duration: { duration: 2, decaysAt: SquaddieConditionDecaysAt.TURN_END },
+        source: SquaddieConditionSource.PHYSICAL,
+    })
+
+const createChangeWithEveryField = (): Required<SquaddieChange> => ({
+    battleSquaddieId: {
+        inBattleSquaddieId: 1,
+        outOfBattleSquaddieId: "squaddie-1",
+    },
+    actionPoints: { spent: 2, restore: { net: 1, raw: 3 } },
+    damage: {
+        net: 5,
+        raw: 7,
+        absorbed: 2,
+        willKo: true,
+        type: AttributeScore.BODY,
+        sneakAttackDamage: 1,
+    },
+    healing: { net: 3, raw: 4 },
+    conditionsAdded: [createSlowed(3)],
+    dispel: {
+        dispelledConditions: new Map([
+            [SquaddieConditionType.SLOWED, [createSlowed(2)]],
+        ]),
+        conditionTypes: { types: [SquaddieConditionType.SLOWED] },
+        amount: 2,
+    },
+    treat: {
+        treatedConditions: new Map([
+            [SquaddieConditionType.SLOWED, [createSlowed(1)]],
+        ]),
+        conditionTypes: { all: true },
+        amount: 1,
+    },
+    movement: {
+        expectedPath: {
+            steps: [
+                {
+                    row: 0,
+                    col: 0,
+                    moveType: CoordinateMovePathMoveType.START,
+                    moveCost: 0,
+                },
+                {
+                    row: 0,
+                    col: 1,
+                    moveType: CoordinateMovePathMoveType.END,
+                    moveCost: 1,
+                },
+            ],
+        },
+    },
+    cooldown: { actionId: "cooldown-action", turnsRemaining: 2 },
+    actionUse: { actionId: "used-action" },
+    cooldownCleared: { actionId: "cleared-action" },
+    actionUseRefunded: { actionId: "refunded-action" },
+    multipleAttackPenalty: { contribution: 1 },
+    multipleAttackPenaltyRefunded: { contribution: 2 },
+})
+
+describe("SquaddieChangeService", () => {
     describe("clone", () => {
+        it("copies every field", () => {
+            const original = createChangeWithEveryField()
+
+            expect(SquaddieChangeService.clone(original)).toEqual(original)
+        })
+
         describe("when a result names only its squaddie", () => {
-            const original: SquaddieActionResult = {
+            const original: SquaddieChange = {
                 battleSquaddieId: {
                     inBattleSquaddieId: 1,
                     outOfBattleSquaddieId: "squaddie-1",
@@ -22,7 +95,7 @@ describe("SquaddieActionResultService", () => {
             }
 
             it("keeps the squaddie's ID", () => {
-                const cloned = SquaddieActionResultService.clone(original)
+                const cloned = SquaddieChangeService.clone(original)
 
                 expect(cloned.battleSquaddieId).toEqual(
                     original.battleSquaddieId
@@ -30,7 +103,7 @@ describe("SquaddieActionResultService", () => {
             })
 
             it("gives the clone its own battleSquaddieId", () => {
-                const cloned = SquaddieActionResultService.clone(original)
+                const cloned = SquaddieChangeService.clone(original)
 
                 expect(cloned.battleSquaddieId).not.toBe(
                     original.battleSquaddieId
@@ -39,7 +112,7 @@ describe("SquaddieActionResultService", () => {
         })
 
         it("deep clones damage field", () => {
-            const original: SquaddieActionResult = {
+            const original: SquaddieChange = {
                 battleSquaddieId: {
                     inBattleSquaddieId: 1,
                     outOfBattleSquaddieId: "squaddie-1",
@@ -53,14 +126,14 @@ describe("SquaddieActionResultService", () => {
                 },
             }
 
-            const cloned = SquaddieActionResultService.clone(original)
+            const cloned = SquaddieChangeService.clone(original)
 
             expect(cloned.damage?.net).toBe(5)
             expect(cloned.damage).not.toBe(original.damage)
         })
 
         it("deep clones healing field", () => {
-            const original: SquaddieActionResult = {
+            const original: SquaddieChange = {
                 battleSquaddieId: {
                     inBattleSquaddieId: 1,
                     outOfBattleSquaddieId: "squaddie-1",
@@ -68,14 +141,14 @@ describe("SquaddieActionResultService", () => {
                 healing: { net: 3, raw: 5 },
             }
 
-            const cloned = SquaddieActionResultService.clone(original)
+            const cloned = SquaddieChangeService.clone(original)
 
             expect(cloned.healing?.net).toBe(3)
             expect(cloned.healing).not.toBe(original.healing)
         })
 
         it("deep clones actionPoints field", () => {
-            const original: SquaddieActionResult = {
+            const original: SquaddieChange = {
                 battleSquaddieId: {
                     inBattleSquaddieId: 1,
                     outOfBattleSquaddieId: "squaddie-1",
@@ -86,144 +159,73 @@ describe("SquaddieActionResultService", () => {
                 },
             }
 
-            const cloned = SquaddieActionResultService.clone(original)
+            const cloned = SquaddieChangeService.clone(original)
 
             expect(cloned.actionPoints?.spent).toBe(2)
             expect(cloned.actionPoints?.restore?.net).toBe(1)
             expect(cloned.actionPoints).not.toBe(original.actionPoints)
         })
 
-        it("deep clones conditionsAdded field", () => {
-            const original: SquaddieActionResult = {
-                battleSquaddieId: {
-                    inBattleSquaddieId: 1,
-                    outOfBattleSquaddieId: "squaddie-1",
-                },
-                conditionsAdded: [
-                    SquaddieConditionService.new({
-                        type: SquaddieConditionType.SLOWED,
-                        amount: { amount: 3 },
-                        duration: undefined,
-                        source: SquaddieConditionSource.PHYSICAL,
-                    }),
-                ],
+        describe("when the clone's conditions are changed", () => {
+            let original: Required<SquaddieChange>
+            let cloned: SquaddieChange
+
+            beforeEach(() => {
+                original = createChangeWithEveryField()
+                cloned = SquaddieChangeService.clone(original)
+            })
+
+            const weaken = (condition: Omit<SquaddieCondition, "type">) => {
+                condition.amount!.current = 0
+                condition.limit.duration!.duration = 0
             }
 
-            const cloned = SquaddieActionResultService.clone(original)
+            it("leaves the original's added conditions alone", () => {
+                weaken(cloned.conditionsAdded![0])
 
-            expect(cloned.conditionsAdded?.length).toBe(1)
-            expect(cloned.conditionsAdded?.[0].type).toBe(
-                SquaddieConditionType.SLOWED
-            )
-            expect(cloned.conditionsAdded).not.toBe(original.conditionsAdded)
-        })
+                expect(original.conditionsAdded).toEqual([createSlowed(3)])
+            })
 
-        it("deep clones dispel field with Map", () => {
-            const dispelledConditions: Map<
-                TSquaddieConditionType,
-                Omit<SquaddieCondition, "type">[]
-            > = new Map([
-                [
-                    SquaddieConditionType.SLOWED,
-                    [
-                        SquaddieConditionService.new({
-                            type: SquaddieConditionType.SLOWED,
-                            duration: undefined,
-                            amount: { amount: 2 },
-                            source: SquaddieConditionSource.PHYSICAL,
-                        }),
-                    ],
-                ],
-            ])
-
-            const original: SquaddieActionResult = {
-                battleSquaddieId: {
-                    inBattleSquaddieId: 1,
-                    outOfBattleSquaddieId: "squaddie-1",
-                },
-                dispel: {
-                    dispelledConditions,
-                    conditionTypes: { types: [SquaddieConditionType.SLOWED] },
-                    amount: 2,
-                },
-            }
-
-            const cloned = SquaddieActionResultService.clone(original)
-
-            expect(cloned.dispel?.dispelledConditions).not.toBe(
-                original.dispel?.dispelledConditions
-            )
-            expect(
-                cloned.dispel?.dispelledConditions?.get(
-                    SquaddieConditionType.SLOWED
+            it("leaves the original's dispelled conditions alone", () => {
+                weaken(
+                    cloned.dispel!.dispelledConditions!.get(
+                        SquaddieConditionType.SLOWED
+                    )![0]
                 )
-            ).toEqual([
-                {
-                    amount: { current: 2, base: undefined },
-                    limit: { duration: undefined },
-                    source: SquaddieConditionSource.PHYSICAL,
-                    type: SquaddieConditionType.SLOWED,
-                },
-            ])
-        })
 
-        it("deep clones treat field with Map", () => {
-            const treatedConditions = new Map([
-                [
-                    SquaddieConditionType.SLOWED,
-                    [
-                        SquaddieConditionService.new({
-                            type: SquaddieConditionType.SLOWED,
-                            amount: { amount: 1 },
-                            duration: undefined,
-                            source: SquaddieConditionSource.PHYSICAL,
-                        }),
-                    ],
-                ],
-            ])
+                expect(
+                    original.dispel.dispelledConditions!.get(
+                        SquaddieConditionType.SLOWED
+                    )
+                ).toEqual([createSlowed(2)])
+            })
 
-            const original: SquaddieActionResult = {
-                battleSquaddieId: {
-                    inBattleSquaddieId: 1,
-                    outOfBattleSquaddieId: "squaddie-1",
-                },
-                treat: {
-                    treatedConditions,
-                    conditionTypes: { types: [SquaddieConditionType.SLOWED] },
-                    amount: 1,
-                },
-            }
-
-            const cloned = SquaddieActionResultService.clone(original)
-
-            expect(cloned.treat?.treatedConditions).not.toBe(
-                original.treat?.treatedConditions
-            )
-            expect(
-                cloned.treat?.treatedConditions?.get(
-                    SquaddieConditionType.SLOWED
+            it("leaves the original's treated conditions alone", () => {
+                weaken(
+                    cloned.treat!.treatedConditions!.get(
+                        SquaddieConditionType.SLOWED
+                    )![0]
                 )
-            ).toEqual([
-                {
-                    amount: { current: 1, base: undefined },
-                    limit: { duration: undefined },
-                    source: SquaddieConditionSource.PHYSICAL,
-                    type: SquaddieConditionType.SLOWED,
-                },
-            ])
+
+                expect(
+                    original.treat.treatedConditions!.get(
+                        SquaddieConditionType.SLOWED
+                    )
+                ).toEqual([createSlowed(1)])
+            })
         })
     })
 
     describe("serialize", () => {
         it("converts basic result to serializable format", () => {
-            const result: SquaddieActionResult = {
+            const squaddieChange: SquaddieChange = {
                 battleSquaddieId: {
                     inBattleSquaddieId: 1,
                     outOfBattleSquaddieId: "squaddie-1",
                 },
             }
 
-            const serialized = SquaddieActionResultService.serialize(result)
+            const serialized = SquaddieChangeService.serialize(squaddieChange)
 
             expect(serialized.battleSquaddieId).toEqual({
                 inBattleSquaddieId: 1,
@@ -246,7 +248,7 @@ describe("SquaddieActionResultService", () => {
                 ],
             ])
 
-            const result: SquaddieActionResult = {
+            const squaddieChange: SquaddieChange = {
                 battleSquaddieId: {
                     inBattleSquaddieId: 1,
                     outOfBattleSquaddieId: "squaddie-1",
@@ -258,7 +260,7 @@ describe("SquaddieActionResultService", () => {
                 },
             }
 
-            const serialized = SquaddieActionResultService.serialize(result)
+            const serialized = SquaddieChangeService.serialize(squaddieChange)
 
             expect(serialized.dispel?.dispelledConditions).not.toBeInstanceOf(
                 Map
@@ -292,7 +294,7 @@ describe("SquaddieActionResultService", () => {
                 ],
             ])
 
-            const result: SquaddieActionResult = {
+            const squaddieChange: SquaddieChange = {
                 battleSquaddieId: {
                     inBattleSquaddieId: 1,
                     outOfBattleSquaddieId: "squaddie-1",
@@ -304,7 +306,7 @@ describe("SquaddieActionResultService", () => {
                 },
             }
 
-            const serialized = SquaddieActionResultService.serialize(result)
+            const serialized = SquaddieChangeService.serialize(squaddieChange)
 
             expect(serialized.treat?.treatedConditions).not.toBeInstanceOf(Map)
             expect(
@@ -322,7 +324,7 @@ describe("SquaddieActionResultService", () => {
         })
 
         it("can be JSON stringified and parsed", () => {
-            const result: SquaddieActionResult = {
+            const squaddieChange: SquaddieChange = {
                 battleSquaddieId: {
                     inBattleSquaddieId: 1,
                     outOfBattleSquaddieId: "squaddie-1",
@@ -336,11 +338,13 @@ describe("SquaddieActionResultService", () => {
                 },
             }
 
-            const serialized = SquaddieActionResultService.serialize(result)
+            const serialized = SquaddieChangeService.serialize(squaddieChange)
             const jsonString = JSON.stringify(serialized)
             const parsed = JSON.parse(jsonString)
 
-            expect(parsed.battleSquaddieId).toEqual(result.battleSquaddieId)
+            expect(parsed.battleSquaddieId).toEqual(
+                squaddieChange.battleSquaddieId
+            )
             expect(parsed.damage.net).toBe(5)
         })
     })
@@ -354,7 +358,7 @@ describe("SquaddieActionResultService", () => {
                 },
             }
 
-            const result = SquaddieActionResultService.deserialize(serialized)
+            const result = SquaddieChangeService.deserialize(serialized)
 
             expect(result.battleSquaddieId).toEqual({
                 inBattleSquaddieId: 1,
@@ -383,7 +387,7 @@ describe("SquaddieActionResultService", () => {
                 },
             }
 
-            const result = SquaddieActionResultService.deserialize(serialized)
+            const result = SquaddieChangeService.deserialize(serialized)
 
             expect(result.dispel?.dispelledConditions).toBeInstanceOf(Map)
             expect(
@@ -428,7 +432,7 @@ describe("SquaddieActionResultService", () => {
                 },
             }
 
-            const result = SquaddieActionResultService.deserialize(serialized)
+            const result = SquaddieChangeService.deserialize(serialized)
 
             expect(result.treat?.treatedConditions).toBeInstanceOf(Map)
             expect(
@@ -452,68 +456,34 @@ describe("SquaddieActionResultService", () => {
                 )![0]
             ).toEqual(conditionExceptType)
         })
+    })
 
-        it("round trips serialize and deserialize", () => {
-            const dispelledConditions = new Map([
-                [
-                    SquaddieConditionType.SLOWED,
-                    [
-                        SquaddieConditionService.new({
-                            type: SquaddieConditionType.SLOWED,
-                            amount: { amount: 2 },
-                            duration: undefined,
-                            source: SquaddieConditionSource.PHYSICAL,
-                        }),
-                    ],
-                ],
-            ])
+    describe("when a serialized change is edited", () => {
+        it("leaves the original change alone", () => {
+            const original = createChangeWithEveryField()
 
-            const original: SquaddieActionResult = {
-                battleSquaddieId: {
-                    inBattleSquaddieId: 1,
-                    outOfBattleSquaddieId: "squaddie-1",
-                },
-                damage: {
-                    net: 5,
-                    raw: 7,
-                    absorbed: 2,
-                    willKo: false,
-                    type: undefined,
-                },
-                dispel: {
-                    dispelledConditions,
-                    conditionTypes: { types: [SquaddieConditionType.SLOWED] },
-                    amount: 2,
-                },
-            }
+            const serialized = SquaddieChangeService.serialize(original)
+            serialized.conditionsAdded![0].amount!.current = 0
+            serialized.dispel!.dispelledConditions![
+                SquaddieConditionType.SLOWED
+            ][0].amount!.current = 0
 
-            const serialized = SquaddieActionResultService.serialize(original)
-            const roundTripped =
-                SquaddieActionResultService.deserialize(serialized)
+            expect(original).toEqual(createChangeWithEveryField())
+        })
+    })
 
-            expect(roundTripped.battleSquaddieId).toEqual(
-                original.battleSquaddieId
+    describe("when a change is saved as JSON and loaded again", () => {
+        it("keeps every field", () => {
+            const original = createChangeWithEveryField()
+
+            const json = JSON.stringify(
+                SquaddieChangeService.serialize(original)
             )
-            expect(roundTripped.damage?.net).toBe(5)
-            expect(roundTripped.dispel?.dispelledConditions).toBeInstanceOf(Map)
-            expect(
-                roundTripped.dispel?.dispelledConditions?.get(
-                    SquaddieConditionType.SLOWED
-                )
-            ).toHaveLength(1)
-
-            expect(
-                roundTripped.dispel?.dispelledConditions?.get(
-                    SquaddieConditionType.SLOWED
-                )![0]
-            ).toEqual(
-                SquaddieConditionService.new({
-                    type: SquaddieConditionType.SLOWED,
-                    amount: { amount: 2 },
-                    duration: undefined,
-                    source: SquaddieConditionSource.PHYSICAL,
-                })
+            const loaded = SquaddieChangeService.deserialize(
+                JSON.parse(json) as SerializedSquaddieChange
             )
+
+            expect(loaded).toEqual(original)
         })
     })
 })
